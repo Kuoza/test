@@ -629,9 +629,29 @@ namespace Karst
                         WasClearPage = false;
                         Errors++;
 
-                        if (Device.Modbus.LastModbusResult == ModbusResult.WinError &&
-                            Device.TransportProtocol == TransportProtocol.TCP)
-                            Device.CheckSocketConnection();
+                        // when Stream.Write fails due to closed socket 
+                        if (Device.TransportProtocol == TransportProtocol.TCP &&
+                            Device.Modbus.LastModbusResult == ModbusResult.WinError
+                           )
+                        {
+                            if (!Device.CheckSocketConnection())
+                            {
+                                bool init = Device.Init();
+                                if (Errors % 20 == 1 || init)
+                                    App.Logger.Log(this.Name, "Сокет был закрыт удаленной стороной. Установка нового соединения с контроллером... " + init + "  (попытка #" + Errors + ")");
+                            }
+                        }                            
+                        // add more condition to reconnect socket after timeout or when ping works
+                        if (Device.TransportProtocol == TransportProtocol.TCP && 
+                            Device.Modbus.LastModbusResult == ModbusResult.NoAnswer &&                            
+                            Errors >= 3)
+                        {
+                            if (Device.CheckSocketByPing())
+                            {
+                                bool init = Device.Init();
+                                App.Logger.Log(this.Name, "Пинг идет, но данные не поступают. Установка нового соединения с контроллером... " + init);
+                            }
+                        }                            
 
                         double NoConnPeriod = (DateTime.Now - Device.Modbus.LastSuccessPostTime).TotalSeconds;
                         if (Errors == 5)
@@ -716,7 +736,7 @@ namespace Karst
                     {
                         dtWasClearPage = DateTime.Now;
                         // Синхронизация. 
-                        // TODO: Синхронизация<0 в ту же секунду после >0 (см. лог 2016_01)
+                        // TODO: !! Синхронизация<0 в ту же секунду после >0 (см. лог 2016_01)
                         long diff = actIndex - SafeIndex - addLength;
                         if (this.DoSynchronize && Math.Abs(diff) > (SyncTimeRange / Resolution))       // 200 мс = 20 индексов
                         {

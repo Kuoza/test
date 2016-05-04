@@ -102,7 +102,7 @@ namespace Karst
 
         private void btnClose_Click(object sender, RoutedEventArgs e)
         {
-            dtClosed = DateTime.Now.AddMinutes(2);
+            dtClosed = DateTime.Now.AddHours(1);
             LeftBattery = RightBattery = 0;     // обнуляем, что эти старые значения не учитывались при сравнении с новыми, когда выйдет время
             this.Hide();
         }
