@@ -1,0 +1,233 @@
+﻿using AtmelDevice;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using Karst.DB;
+using System.Data.Entity;
+
+namespace Karst
+{
+    /// <summary>
+    /// Interaction logic for App.xaml
+    /// </summary>
+    public partial class App : Application
+    {
+        //public static Device DeviceL = new Device();
+        //public static Device DeviceR = new Device();
+        //public static HVDevice DeviceHV = new RpuHVDevice();
+
+        public static DeviceAccel DeviceL;
+        public static DeviceAccel DeviceR;
+        public static HVDevice DeviceHV;
+
+        public static AccelInquiry AccelInquiryL;
+        public static AccelInquiry AccelInquiryR;
+        public static HVInquiry HVInquiry;
+
+        public static CombinedSignals CombSigs;
+
+        public static Archive Archive;
+
+        public static Logger Logger;
+
+        public static SaveProgressWindow SaveManager;
+        public static LowBatteryWindow LowBatteryManager;
+        
+        /// <summary>
+        /// Показывать статистику в главном окне (ось Y - число таймаутов, ось Z - время приема посл. посылки)
+        /// </summary>
+        public static bool StatMode = false;
+
+        /// <summary>
+        /// Пересчитывать положение скипа по верхней приемной площадке
+        /// </summary>
+        public static bool HUpDisplay = true;
+        /// <summary>
+        /// Высота скипа, используемая для пересчета
+        /// </summary>
+        public static double Hskip;
+
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            Properties.Settings Settings = Karst.Properties.Settings.Default;
+
+            // инициализация БД
+            if (Settings.DataSourceProvider != "") KarstContext.DataSource = Settings.DataSourceProvider;
+            System.IO.Directory.CreateDirectory(Settings.DataPath);
+            KarstContext.DataPath = Settings.DataPath;
+            Database.SetInitializer(new MigrateDatabaseToLatestVersion<KarstContext, Karst.Migrations.Configuration>());
+            //KarstContext db = new KarstContext();
+            //AlarmMessage msg = new AlarmMessage() { X = 50, Y = 20, Z = 30, Hsk = 0.0, Vsk = 0.0, Time = new DateTime(2000, 1, 1), Xalm = false, Yalm = false, Zalm = false, SkipName = "L" };
+            //db.AlarmMessages.Add(msg);
+            //db.SaveChanges();
+
+            if (e.Args.Any(arg => arg.ToUpper() == "-DEMO"))
+            {
+                DeviceL = new VirtualDevice();
+                DeviceR = new VirtualDevice();
+                DeviceHV = new VirtualHVDevice();
+            }
+            else
+            {
+                DeviceL = new DeviceAccel();
+                DeviceR = new DeviceAccel();
+                DeviceHV = new RpuHVDevice();
+                //DeviceHV = new VirtualHVDevice();
+            }
+
+            base.OnStartup(e);
+
+            // Задание параметров опроса
+            // 150, 500 - ok для докачки страниц в режиме 1/3
+            Device.ReadIntervalTimeout = 150;
+            Device.ReadIntervalTimeout = 250;
+            Device.ReadIntervalTimeout = 350;   // 12+2 страниц за раз
+            Device.ReadIntervalTimeout = 500;   // 14+2 страниц за раз
+            // поставить 4000мс для работы от ноутбука
+            // для чтения одной страницы оптимально 400 мс
+            Device.ReadTotalTimeoutConstant = 500;
+            Device.ReadTotalTimeoutConstant = 1000;
+
+            if (Settings.SkipPortL.Contains("COM"))
+            {
+                DeviceL.ComPortNumber = Settings.SkipPortL;
+                DeviceL.BaudRate = 115200;
+            }
+            else
+            {
+                DeviceL.IpEndPoint = Settings.SkipPortL;
+                DeviceL.TransportProtocol = TransportProtocol.TCP;
+                DeviceL.Modbus.HasEcho = false;
+            }
+
+            if (Settings.SkipPortR.Contains("COM"))
+            {
+                DeviceR.ComPortNumber = Settings.SkipPortR;
+                DeviceR.BaudRate = 115200;
+            }
+            else
+            {
+                DeviceR.IpEndPoint = Settings.SkipPortR;
+                DeviceR.TransportProtocol = TransportProtocol.TCP;
+                DeviceL.Modbus.HasEcho = false;
+            }
+
+            DeviceHV.ComPortNumber = Settings.HSkipPort;
+
+            // Иницализация Количества сигналов и Их номеров
+            AtmelDevice.Signals.FastSignalsCount = 4;
+            AtmelDevice.Signals.FastSignalsBin = 0x47;
+
+            AtmelDevice.Signals.SlowSignalsCount = 0;
+            AtmelDevice.Signals.SlowSignalsBin = 0x0;
+
+            // Настройки визуализации
+            Rpu.Program.TabletMode = true;
+            System.Windows.Forms.Application.EnableVisualStyles();
+
+            // Создание Опрашивателей
+            AccelInquiryL = new AccelInquiry(DeviceL);
+            AccelInquiry_LThread = new Thread(new ThreadStart(AccelInquiryL.Start));
+            AccelInquiry_LThread.Priority = ThreadPriority.Highest;
+            AccelInquiryL.Name = "Скип_" + Settings.SkipNameL;
+            AccelInquiryL.NoConnectionLegalSecs = Settings.NoConnectionLegalSecs;
+            AccelInquiryL.Xoffset = Settings.XlOffset;
+            AccelInquiryL.Yoffset = Settings.YlOffset;
+            AccelInquiryL.Zoffset = Settings.ZlOffset;
+            AccelInquiryL.Adc1000mg = Settings.Adc1000mg;
+            AccelInquiryL.Xmap = XyzToNum(Settings.Xl);
+            AccelInquiryL.Ymap = XyzToNum(Settings.Yl);
+            AccelInquiryL.Zmap = XyzToNum(Settings.Zl);
+            if (Settings.Zl[0] == '-') AccelInquiryL.Zsign = -1;
+
+            AccelInquiryR = new AccelInquiry(DeviceR);
+            AccelInquiry_RThread = new Thread(new ThreadStart(AccelInquiryR.Start));
+            AccelInquiry_RThread.Priority = ThreadPriority.Highest;
+            AccelInquiryR.Name = "Скип_" + Settings.SkipNameR;
+            AccelInquiryR.NoConnectionLegalSecs = Settings.NoConnectionLegalSecs;
+            AccelInquiryR.Xoffset = Settings.XrOffset;
+            AccelInquiryR.Yoffset = Settings.YrOffset;
+            AccelInquiryR.Zoffset = Settings.ZrOffset;
+            AccelInquiryR.Adc1000mg = Settings.Adc1000mg;
+            AccelInquiryR.Xmap = XyzToNum(Settings.Xr);
+            AccelInquiryR.Ymap = XyzToNum(Settings.Yr);
+            AccelInquiryR.Zmap = XyzToNum(Settings.Zr);
+            if (Settings.Zr[0] == '-') AccelInquiryR.Zsign = -1;
+
+            HVInquiry = new HVInquiry(DeviceHV);
+            HVInquiry_Thread = new Thread(new ThreadStart(HVInquiry.Start));
+            HVInquiry_Thread.Priority = ThreadPriority.Highest;
+            HVInquiry.Name = "РПУ";
+            HVInquiry.H0 = (int)(Settings.H0 * 1000);
+            HVInquiry.HL = (int)(Settings.HL * 1000);
+            HVInquiry.HSkipIndex = Settings.HSkipIndex;
+            App.Hskip = Settings.Hskip;
+
+            // задание времени старта опроса
+            DateTime startTime = DateTime.Now.AddSeconds(0.5);
+            AccelInquiryL.StartTime = AccelInquiryR.StartTime = HVInquiry.StartTime = startTime;
+
+            // Creating Combiner
+            CombSigs = new CombinedSignals(AccelInquiryL, AccelInquiryR, HVInquiry);
+
+            // Настройка и Запуск Архивации
+            Archive = new Archive();
+            Archive.DataPath = Settings.DataPath;
+            Archive.CopyPath = Settings.CopyPath;
+            Archive.AccelAlarmLimit = Settings.AccelAlarmLimit;
+            Thread Archive_Thread = new Thread(new ThreadStart(Archive.DoArchive));
+            //Archive_Thread.Start();
+
+            // Настройка и Запуск Логгера
+            Logger = new Logger();
+            Logger.LogsPath = Settings.DataPath;
+            Thread Logger_Thread = new Thread(new ThreadStart(Logger.DoLog));
+            
+            Logger_Thread.Start();
+            // App.StartInquiry();      // not stability start of MainWindow, now it calls after window initialization
+            
+            Logger.Log("Запуск программы");
+        }
+
+        private static Thread AccelInquiry_LThread, AccelInquiry_RThread, HVInquiry_Thread;
+        public static void StartInquiry()
+        {
+            // Starting the inquiry threads
+            App.AccelInquiry_LThread.Start();
+            App.AccelInquiry_RThread.Start();
+            App.HVInquiry_Thread.Start();            
+        }
+
+        protected override void OnExit(ExitEventArgs e)
+        {
+            Logger.Log(
+                "Завершение программы\r\n" +
+                "---------------------------------------------------------------------\r\n");
+
+            SaveManager.Stop();
+
+            AccelInquiryL.Stop();
+            AccelInquiryR.Stop();
+            HVInquiry.Stop();
+
+            Archive.Stop();
+            Logger.Stop();
+
+            base.OnExit(e);
+        }
+
+        private int XyzToNum(string Axis)
+        {
+            if (Axis.Length > 1) Axis = Axis.Substring(1);
+            if (Axis == "X") return 0;
+            else if (Axis == "Y") return 1;
+            else if (Axis == "Z") return 2;
+            else throw new ArgumentException("Неправильно указана ось: " + Axis, Axis);
+        }
+    }
+}

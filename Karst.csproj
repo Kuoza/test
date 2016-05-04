@@ -1,0 +1,334 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{DCA1AF59-0629-417E-B815-D6028A86D108}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Karst</RootNamespace>
+    <AssemblyName>Karst</AssemblyName>
+    <TargetFrameworkVersion>v4.5.1</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <WarningLevel>4</WarningLevel>
+    <TargetFrameworkProfile />
+    <ExpressionBlendVersion>12.0.41002.1</ExpressionBlendVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>x86</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>TRACE;DEBUG</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Remote Debug|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>x86</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>Icons\app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>packages\EntityFramework.6.0.2\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>packages\EntityFramework.6.0.2\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="PresentationFramework.Aero2">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Xaml">
+      <RequiredTargetFramework>4.0</RequiredTargetFramework>
+    </Reference>
+    <Reference Include="UIAutomationProvider" />
+    <Reference Include="Windows7.Multitouch, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\PC Viewer\Mutitouch\Windows7.Multitouch\bin\Debug\Windows7.Multitouch.dll</HintPath>
+    </Reference>
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="WindowsFormsIntegration" />
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Compile Include="AccelControl.xaml.cs">
+      <DependentUpon>AccelControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Archive\Archive.cs" />
+    <Compile Include="Archive\SaveProgressWindow.xaml.cs">
+      <DependentUpon>SaveProgressWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ConfigViewPage.xaml.cs">
+      <DependentUpon>ConfigViewPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="DB\AlarmMessage.cs" />
+    <Compile Include="DB\Context.cs" />
+    <Compile Include="GraphArchiveControl.xaml.cs">
+      <DependentUpon>GraphArchiveControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="GraphToolbarControl.xaml.cs">
+      <DependentUpon>GraphToolbarControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Inquiry\AccelInquiry.cs" />
+    <Compile Include="Inquiry\CombinedSignals.cs" />
+    <Compile Include="Inquiry\CycledArray.cs" />
+    <Compile Include="GraphViewPage.xaml.cs">
+      <DependentUpon>GraphViewPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Inquiry\HVDevice.cs" />
+    <Compile Include="Inquiry\HVInquiry.cs" />
+    <Compile Include="Inquiry\InquiredSignals.cs" />
+    <Compile Include="Inquiry\RpuHVDevice.cs" />
+    <Compile Include="Inquiry\VirtualDevice.cs" />
+    <Compile Include="Inquiry\VirtualHVDevice.cs" />
+    <Compile Include="AlarmsViewPage.xaml.cs">
+      <DependentUpon>AlarmsViewPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Inquiry\Inquirer.cs" />
+    <Compile Include="Logger.cs" />
+    <Compile Include="LowBatteryWindow.xaml.cs">
+      <DependentUpon>LowBatteryWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\Configuration.cs" />
+    <Compile Include="PasswordViewPage.xaml.cs">
+      <DependentUpon>PasswordViewPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="SkipViewer.xaml.cs">
+      <DependentUpon>SkipViewer.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Inquiry\TimeElapsed.cs" />
+    <Compile Include="StackWait.cs" />
+    <Compile Include="TabTip.cs" />
+    <Compile Include="UpdatableGraphView.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UpdatableGraphView.Designer.cs">
+      <DependentUpon>UpdatableGraphView.cs</DependentUpon>
+    </Compile>
+    <Page Include="AccelControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Archive\SaveProgressWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="ConfigViewPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="GraphArchiveControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="GraphToolbarControl.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="GraphViewPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="LowBatteryWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="MainWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="App.xaml.cs">
+      <DependentUpon>App.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="MainWindow.xaml.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Page Include="AlarmsViewPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="PasswordViewPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="SkipViewer.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Themes\Generic - win8.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Themes\Generic.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Themes\Generic - win7.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Properties\AssemblyInfo.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UpdatableGraphView.resx">
+      <DependentUpon>UpdatableGraphView.cs</DependentUpon>
+    </EmbeddedResource>
+    <None Include="packages.config" />
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <AppDesigner Include="Properties\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config">
+      <SubType>Designer</SubType>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PC Viewer\AtmelDevice\AtmelDevice.csproj">
+      <Project>{98c5f533-2cf9-4161-85b2-87d99f05803a}</Project>
+      <Name>AtmelDevice</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\PC Viewer\PCRpuBaseWPF\PCRpuBaseWPF.csproj">
+      <Project>{584e8f08-0ec3-4fbb-a196-044dd257fb40}</Project>
+      <Name>PCRpuBaseWPF</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\PC Viewer\PCRpuBase\PCRpuBase.csproj">
+      <Project>{1c5a77cc-a89e-44a2-b74b-a95b6b2aa5f4}</Project>
+      <Name>PCRpuBase</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\left_round-26.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\right_round-26.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\Unused\private-26.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\save-26-blue.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\Unused\electrical_threshold-26-Color.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\electrical_threshold-26-Color-yellow.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\Unused\Actions-office-chart-line-icon-24.png" />
+    <Resource Include="Icons\Unused\Actions-office-chart-line-stacked-icon.png" />
+    <Resource Include="Icons\table-icon.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\Unused\chart_bar-32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\chart_bar-32-2.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\database-26-color.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\Unused\private-26-white.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\Unused\private-26-yellow.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\private-26-blue.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\warning-26.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\error-26.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\cancel-16.png" />
+    <Resource Include="Icons\ok-16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\app.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\settings-24-blue.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\collapse-26-blue.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\battery_empty-48.png" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <PropertyGroup>
+    <PostBuildEvent>IF "$(ConfigurationName)"=="Remote Debug"  xcopy "$(TargetDir)*" "\\Karst-2\_work\Karst\bin\Debug" /Y</PostBuildEvent>
+  </PropertyGroup>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

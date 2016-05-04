@@ -1,0 +1,453 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Data.Entity;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+
+namespace Karst
+{
+    /// <summary>
+    /// Interaction logic for MainWindow.xaml
+    /// </summary>
+    public partial class MainWindow : Window
+    {
+        /// <summary>
+        /// Период обновления таблиц алармов - 5 мин.
+        /// </summary>
+        private TimeSpan alarmUpdatePeriod = new TimeSpan(0, 5, 0);
+
+        AutoResetEvent invokeUpdateEvent = new AutoResetEvent(true);
+
+        GraphView GraphViewPage = new GraphView();
+        AlarmsViewPage AlarmsViewPage = new AlarmsViewPage();
+        PasswordViewPage PasswordViewPage = null;
+
+        /// <summary>
+        /// Счетчик, позволяющий контроллировать частоту обновления данных на экране (UpdateWindow)
+        /// </summary>
+        Stopwatch swUpdateWindow = new Stopwatch();
+
+        /// <summary>
+        /// Таймер для обновления таблицы событий
+        /// </summary>
+        private DispatcherTimer alarmTimer = new DispatcherTimer();
+
+        private DispatcherTimer clockTimer = new DispatcherTimer();
+        private int clockMinutes = -1;
+
+        /// <summary>
+        /// Настройки приложения
+        /// </summary>
+        Properties.Settings Settings;
+
+        public MainWindow()
+        {
+            InitializeComponent();
+
+            Settings = Properties.Settings.Default;
+            LeftSkip.Header = "Скип " + Settings.SkipNameL;
+            RightSkip.Header = "Скип " + Settings.SkipNameR;
+
+            UpdatableGraphView.AccelColors = new System.Drawing.Color[] { 
+                ToOldColor((LeftSkip.BrushX as SolidColorBrush).Color),
+                ToOldColor((LeftSkip.BrushY as SolidColorBrush).Color),
+                ToOldColor((LeftSkip.BrushZ as SolidColorBrush).Color),
+                ToOldColor((RightSkip.BrushX as SolidColorBrush).Color),
+                ToOldColor((RightSkip.BrushY as SolidColorBrush).Color),
+                ToOldColor((RightSkip.BrushZ as SolidColorBrush).Color),
+             };
+        }
+
+        // ------------ SCALE AREA
+        #region ScaleValue Depdency Property
+        public static readonly DependencyProperty ScaleValueProperty = DependencyProperty.Register("ScaleValue", typeof(double), typeof(MainWindow), new UIPropertyMetadata(1.0, new PropertyChangedCallback(OnScaleValueChanged), new CoerceValueCallback(OnCoerceScaleValue)));
+
+        private static object OnCoerceScaleValue(DependencyObject o, object value)
+        {
+            MainWindow mainWindow = o as MainWindow;
+            if (mainWindow != null)
+                return mainWindow.OnCoerceScaleValue((double)value);
+            else
+                return value;
+        }
+
+        private static void OnScaleValueChanged(DependencyObject o, DependencyPropertyChangedEventArgs e)
+        {
+            MainWindow mainWindow = o as MainWindow;
+            if (mainWindow != null)
+                mainWindow.OnScaleValueChanged((double)e.OldValue, (double)e.NewValue);
+        }
+
+        protected virtual double OnCoerceScaleValue(double value)
+        {
+            if (double.IsNaN(value))
+                return 1.0f;
+
+            value = Math.Max(0.1, value);
+            return value;
+        }
+
+        protected virtual void OnScaleValueChanged(double oldValue, double newValue)
+        {
+
+        }
+
+        public double ScaleValue
+        {
+            get
+            {
+                return (double)GetValue(ScaleValueProperty);
+            }
+            set
+            {
+                SetValue(ScaleValueProperty, value);
+            }
+        }
+        #endregion
+
+        private void MainGrid_SizeChanged(object sender, EventArgs e)
+        {
+            CalculateScale();
+        }
+
+        private void CalculateScale()
+        {
+            double yScale = ActualHeight / 600f;
+            double xScale = ActualWidth / 800f;
+            // TODO: window size to Title
+            //mainWindow.Title = String.Format("{0}x{1}", ActualWidth, ActualHeight);
+            double value = Math.Min(xScale, yScale);
+            ScaleValue = (double)OnCoerceScaleValue(mainWindow, value);
+        }
+        // --- END OF SCALE AREA
+
+        private System.Drawing.Color ToOldColor(Color color)
+        {
+            return System.Drawing.Color.FromArgb(color.R, color.G, color.B);
+        }
+
+        private void Window_Initialized(object sender, EventArgs e)
+        {
+            //App.CombSigs.DataReceived += CombSigs_DataReceived;
+            App.CombSigs.AnyDataReceived += CombSigs_DataReceived;
+
+            // подписка на добавление нового аларма
+            App.Archive.NewAlarmAdded += Archive_NewAlarmAdded;
+            // и таймер для убирания старых событий (если новые не возникли)
+            alarmTimer.Interval = new TimeSpan(0, 0, 2);    // первый раз обновляем через 2 сек
+            alarmTimer.Tick += alarmTimer_Tick;
+            alarmTimer.Start();
+            // первый раз обновить вручную
+            //UpdateAlarmGrids();
+
+            // таймер Часы
+            clockTimer.Interval = new TimeSpan(0, 0, 1);
+            clockTimer.Tick += clockTimer_Tick;
+            clockTimer.Start();
+
+            UpdateActualInfo();
+            App.StartInquiry();
+        }
+
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            // создать SaveProgressWindow
+            App.SaveManager = new SaveProgressWindow();
+            App.SaveManager.Owner = this;
+
+            // создать LowBatteryWindow
+            App.LowBatteryManager = new LowBatteryWindow();
+            App.LowBatteryManager.Owner = this;
+        }
+
+        private void Window_Unloaded(object sender, RoutedEventArgs e)
+        {
+            
+        }
+
+        void CombSigs_DataReceived(object sender, EventArgs e)
+        {
+            // получены новые данные - обновить форму
+            if (!this.Dispatcher.HasShutdownStarted)
+            {
+                // если UpdateWindow не запланировно, запланировать его выполнение (даже если он выполняется)
+                // если UpdateWindow уже запланировано - уйти
+                // Смысл: не планировать обновление > 1 раза, т.к. это бессмысленно
+                // никаких блокировок, просто проверка
+                if (invokeUpdateEvent.WaitOne(0))   // тест состояния события синхронизации
+                {
+                    Dispatcher.InvokeAsync(UpdateWindow);   // 0.02 мс
+                    // Dispatcher.Invoke(UpdateWindow);     // 0.2 мс
+                }
+            }
+        }
+
+        private void UpdateAccelData(AccelInquiry inquirer, SkipViewer skip)
+        {
+            long i = inquirer.Index - 1;
+            skip.X = inquirer.X[i];
+            skip.Y = inquirer.Y[i];
+            skip.Z = inquirer.Z[i];
+            if (App.StatMode)
+            {
+                skip.Y = inquirer.Device.Modbus.NoAnswerCount;
+                skip.Z = (int)inquirer.LastResponseTime.TotalMilliseconds;
+            }
+
+            // вывод при потере соединения с устройством
+            skip.NoConnectionAccel = (inquirer.Status == InquirerStatus.NoConnection);
+            
+            // при задержке данных более 2-х сек - уведомление оператору
+            TimeSpan AccelLagTime = inquirer.GetDataLagTime();
+            if (AccelLagTime.TotalSeconds > 2 /*&& inquirer.Status != InquirerStatus.Downloading */)
+                skip.AccelLagTime = AccelLagTime;
+            else skip.AccelLagTime = TimeSpan.Zero;
+
+            skip.AccelDownloadTime = inquirer.GetDownloadLag();
+        }
+
+        private void UpdateActualInfo()
+        {
+            // данные по ускорениям левого скипа
+            UpdateAccelData(App.AccelInquiryL, LeftSkip);
+
+            // данные по ускорениям правого скипа
+            UpdateAccelData(App.AccelInquiryR, RightSkip);
+
+            // данные по положению и скорости
+            long i = App.HVInquiry.Index - 1;
+            LeftSkip.V = (double)App.HVInquiry.Vl(i) / 100;
+            RightSkip.V = (double)App.HVInquiry.Vr(i) / 100;
+            LeftSkip.H = (double)App.HVInquiry.Hl[i] / 1000;
+            RightSkip.H = (double)App.HVInquiry.Hr[i] / 1000;
+
+            // отсутствие связи
+            LeftSkip.NoConnectionHV = RightSkip.NoConnectionHV = (App.HVInquiry.Status == InquirerStatus.NoConnection);
+
+            //TODO: // статистика
+            
+            RightSkip.X = App.AccelInquiryL.LastCyclePeriod.TotalMilliseconds;
+            //RightSkip.Y = App.AccelInquiryL.LastResponseTime.TotalMilliseconds;
+            RightSkip.Y = App.AccelInquiryL.LastDataPeriod.TotalMilliseconds;
+            //RightSkip.Z = Math.Round(tsUpdatePeriod.TotalMilliseconds, 2);
+            RightSkip.Z = App.AccelInquiryL.Device.Modbus.BytesPerSecond;
+            
+
+            //// Отображние инфы о комбинаторе
+            //RightSkip.X = App.CombSigs.iAl;
+            //RightSkip.Y = App.CombSigs.iAr;
+            //RightSkip.Z = App.CombSigs.iHV;
+
+            //// Батарея
+            //LeftSkip.Z = App.AccelInquiryL.BatteryVolts * 1000;
+            //RightSkip.Z = App.AccelInquiryR.BatteryVolts * 1000;
+        }
+
+        private void UpdateWindow()
+        {
+            // разрешить планировать выполнение метода по событию DataReceived
+            invokeUpdateEvent.Set();
+
+            try
+            {
+                // обновление не чаще раза в 100 мс
+                if (!swUpdateWindow.IsRunning) swUpdateWindow.Start();
+                TimeSpan tsUpdatePeriod = swUpdateWindow.Elapsed;   // сколько прошло с предыдущего обновления
+                if (tsUpdatePeriod.TotalMilliseconds < 100) return;
+                swUpdateWindow.Restart();
+
+                if (PageFrame.Visibility == System.Windows.Visibility.Hidden)
+                {
+                    UpdateActualInfo();
+                }
+
+                // обновить графики, если они видимы
+                if ((PageFrame.Content == GraphViewPage) && (PageFrame.Visibility == System.Windows.Visibility.Visible))
+                    this.GraphViewPage.RealtimeUpdate();
+
+                // TODO: здесь обновляется состояние батарей
+                App.LowBatteryManager.UpdateVolts(App.AccelInquiryL.BatteryVolts, App.AccelInquiryR.BatteryVolts);
+            }
+            catch (SystemException exc)
+            {
+                string msg = App.Logger.LogError("MainWindow.UpdateWindow: ОШИБКА ОТОБРАЖЕНИЯ ДАННЫХ! Необходимо перезапустить программу.", exc);
+                MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                throw exc;
+            }
+        }
+
+        private void btnViewGraph_Click(object sender, RoutedEventArgs e)
+        {
+            // Вид - Графики
+            PageFrame.Content = GraphViewPage;
+            PageFrame.Visibility = System.Windows.Visibility.Visible;
+        }
+
+        private void btnViewAlarms_Click(object sender, RoutedEventArgs e)
+        {
+            // Вид - Сообщения
+            Mouse.OverrideCursor = Cursors.Wait;
+            PageFrame.Content = AlarmsViewPage;
+            PageFrame.Visibility = System.Windows.Visibility.Visible;
+            Mouse.OverrideCursor = null;
+        }
+
+        private void btnViewActualInfo_Click(object sender, RoutedEventArgs e)
+        {
+            // Вид - Реальное время
+            Mouse.OverrideCursor = Cursors.Wait;
+            UpdateActualInfo();
+            PageFrame.Visibility = System.Windows.Visibility.Hidden;
+            UpdateAlarmGrids();
+            Mouse.OverrideCursor = null;
+        }
+
+        private void btnConfig_Click(object sender, RoutedEventArgs e)
+        {
+            // Вид - Конфиг
+            if (PasswordViewPage == null)
+            {
+                PasswordViewPage = new PasswordViewPage();
+                PasswordViewPage.PasswordEntered += PasswordViewPage_PasswordEntered;
+            }
+            else
+                PasswordViewPage.ResetPassword();
+
+            PageFrame.Content = PasswordViewPage;
+            PageFrame.Visibility = Visibility.Visible;
+        }
+
+        /// <summary>
+        /// Проверка введенного пароля. Если правильный - к странице Конфигурации
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void PasswordViewPage_PasswordEntered(object sender, EventArgs e)
+        {
+            if (PasswordViewPage.Password == Settings.Password)
+            {
+                ConfigViewPage config = new ConfigViewPage();
+                PageFrame.Content = config;
+            }
+        }
+
+        /// <summary>
+        /// Событие: Появился новый аларм - обновить таблицы алармов
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void Archive_NewAlarmAdded(object sender, EventArgs e)
+        {
+            if (!Dispatcher.HasShutdownStarted) Dispatcher.InvokeAsync(UpdateAlarmGrids);
+        }
+
+        void alarmTimer_Tick(object sender, EventArgs e)
+        {
+            // периодическое обновление алармов
+            UpdateAlarmGrids();
+            // если первый раз - устанавливаем правильный период обновления
+            if (alarmTimer.Interval < alarmUpdatePeriod)
+            {
+                alarmTimer.Interval = alarmUpdatePeriod;    // раз в 5 минут
+                alarmTimer.Stop();
+                alarmTimer.Start();
+            }
+        }
+        /// <summary>
+        /// Обновляем аларм-данные по левому и правому скипам
+        /// </summary>
+        private void UpdateAlarmGrids()
+        {
+            if (PageFrame.IsVisible) return;
+            //UpdateAlarmGrid("L", LeftSkip.AlarmsGrid);
+            //UpdateAlarmGrid("R", RightSkip.AlarmsGrid);
+
+            Task.Factory.StartNew(() => 
+                {
+                    UpdateAlarmGrid("L", LeftSkip.AlarmsGrid);
+                    UpdateAlarmGrid("R", RightSkip.AlarmsGrid);
+                }
+            );
+        }
+
+        private void UpdateAlarmGrid(string skipName, DataGrid dataGrid)
+        {
+            // период, за который отображаются алармы
+            TimeSpan AlarmsPeriod = new TimeSpan(0, 30, 0);     // 30 минут
+
+            try
+            {
+                using (DB.KarstContext db = new DB.KarstContext())
+                {
+                    DateTime FromTime = DateTime.Now.Subtract(AlarmsPeriod);
+
+                    var msgs = from m in db.AlarmMessages
+                               where m.Time >= FromTime
+                               where m.SkipName == skipName
+                               select m;
+
+                    // сортировка по времени
+                    msgs = msgs.OrderByDescending(m => m.Time);
+                    // взять TOP N шт.
+                    msgs = msgs.Take(2);
+                    msgs.Load();
+
+                    Dispatcher.Invoke(() =>
+                        {
+                            if (Dispatcher.HasShutdownStarted) return;
+
+                            // обновление таблиц на экране
+                            if (db.AlarmMessages.Local.Count > 0)
+                            {
+                                dataGrid.ItemsSource = db.AlarmMessages.Local;
+                                dataGrid.Visibility = Visibility.Visible;
+                            }
+                            else
+                                dataGrid.Visibility = Visibility.Hidden;
+                        }
+                    );
+                }
+            }
+            catch (System.Data.Entity.Core.ProviderIncompatibleException exc)
+            {
+                string msg = App.Logger.LogError("UpdateAlarmGrid ProviderIncompatibleException: Не удается найти MS SQL LocalDB.", exc);
+                MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            catch (SystemException exc)
+            {
+                string msg = App.Logger.LogError("MainWindow.UpdateAlarmGrid: Неожиданная ошибка. Необходимо перезапустить программу", exc);
+                MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                //throw exc;
+            }
+
+        }
+
+
+        /// <summary>
+        /// Таймер Часов
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void clockTimer_Tick(object sender, EventArgs e)
+        {
+            if (DateTime.Now.Minute != clockMinutes)
+            {
+                clockMinutes = DateTime.Now.Minute;
+                lblTime.Content = DateTime.Now.ToString("HH:mm");
+            }
+        }
+    }
+}

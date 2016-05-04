@@ -1,0 +1,60 @@
+﻿<Page x:Class="Karst.ConfigViewPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      mc:Ignorable="d" 
+      d:DesignHeight="550" d:DesignWidth="800"
+	Title="ConfigViewPage" Background="White" IsVisibleChanged="Page_IsVisibleChanged">
+
+    <Grid>
+        <TextBlock HorizontalAlignment="Center" Margin="0,20,0,0" TextWrapping="Wrap" Text="Страница Конфигурации" VerticalAlignment="Top" FontSize="24"/>
+        <Button x:Name="btnRunExplorer" Content="Открыть проводник" HorizontalAlignment="Left" Margin="599,271,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnRunExplorer_Click" RenderTransformOrigin="1.429,1.711"/>
+        <Button x:Name="btnExploreDataPath" Content="Папка с данными" HorizontalAlignment="Left" Margin="599,329,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnExploreDataPath_Click"/>
+        <Button x:Name="btnExploreAppPath" Content="Папка с программой" HorizontalAlignment="Left" Margin="599,387,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnExploreAppPath_Click"/>
+        <Button x:Name="btnRunTaskMgr" Content="Диспетчер задач" HorizontalAlignment="Left" Margin="28,406,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnRunTaskMgr_Click"/>
+        <Button x:Name="btnRunControlPanel" Content="Панель управления" HorizontalAlignment="Left" Margin="28,464,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnRunControlPanel_Click"/>
+        <Button x:Name="btnCloseApp" Content="Выход из программы" HorizontalAlignment="Left" Margin="657,502,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnCloseApp_Click"/>
+
+        <Button x:Name="btnRestartComp" Content="Перезагрузка компьютера" HorizontalAlignment="Left" Margin="263,406,0,0" VerticalAlignment="Top" Width="153" Height="38" Click="btnRestartComp_Click"/>
+        <Button x:Name="btnShutdownComp" Content="Выключение компьютера" HorizontalAlignment="Left" Margin="263,464,0,0" VerticalAlignment="Top" Width="153" Height="38" Click="btnShutdownComp_Click"/>
+
+
+
+        <GroupBox Header="При включении компьютера" HorizontalAlignment="Left" Margin="26,98,0,0" VerticalAlignment="Top" Height="146" Width="352" FontSize="18">
+            <Grid>
+                <RadioButton x:Name="rbShellExplorer" Content="Запускать оболочку Windows" HorizontalAlignment="Left" Margin="14,23,0,0" VerticalAlignment="Top" GroupName="Shell" Checked="rbShell_Checked" FontSize="12">
+                    <RadioButton.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform ScaleX="1.5" ScaleY="1.5"/>
+                        </TransformGroup>
+                    </RadioButton.RenderTransform>
+                </RadioButton>
+                <RadioButton x:Name="rbShellKarst" Content="Запускать программу КАРСТ" HorizontalAlignment="Left" Margin="14,61,0,0" VerticalAlignment="Top" GroupName="Shell" Checked="rbShell_Checked" FontSize="12">
+                    <RadioButton.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform ScaleX="1.5" ScaleY="1.5"/>
+                        </TransformGroup>
+                    </RadioButton.RenderTransform>
+                </RadioButton>
+            </Grid>
+        </GroupBox>
+
+        <GroupBox Header="Аккумулятор" HorizontalAlignment="Left" Margin="446,104,0,0" VerticalAlignment="Top" Height="140" Width="286" FontSize="18" >
+            <Grid>
+                <TextBlock x:Name="tbLeftSkipName" HorizontalAlignment="Left" Margin="30,20,0,0" TextWrapping="Wrap" Text="левый" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+                <TextBlock x:Name="tbLeftBattery" HorizontalAlignment="Left" Margin="30,43,0,0" TextWrapping="Wrap" Text="3.02 V" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+                <TextBlock x:Name="tbRightSkipName" HorizontalAlignment="Left" Margin="178,20,0,0" TextWrapping="Wrap" Text="правый" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+                <TextBlock x:Name="tbRightBattery" HorizontalAlignment="Left" Margin="178,43,0,0" TextWrapping="Wrap" Text="3.03 V" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+            </Grid>
+        </GroupBox>
+
+        <TextBlock HorizontalAlignment="Left" Margin="25,273,0,0" TextWrapping="Wrap" Text="Фильтры" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+        <TextBox x:Name="tbFilter1" HorizontalAlignment="Left" Height="23" Margin="79,271,0,0" TextWrapping="Wrap" Text="00" VerticalAlignment="Top" Width="120"/>
+        <TextBox x:Name="tbFilter2" HorizontalAlignment="Left" Height="23" Margin="204,271,0,0" TextWrapping="Wrap" Text="00" VerticalAlignment="Top" Width="120"/>
+        <Button x:Name="btnSetFilter" Content="применить" HorizontalAlignment="Left" Margin="338,271,0,0" VerticalAlignment="Top" Width="75" Click="btnSetFilter_Click"/>
+        <Button x:Name="btnReboot" Content="Перезагрузить контроллер" HorizontalAlignment="Left" Margin="79,317,0,0" VerticalAlignment="Top" Width="162" Height="38" Click="btnReboot_Click"/>
+        <Button x:Name="btnStopMeasure" Content="Остановить замер" HorizontalAlignment="Left" Margin="263,317,0,0" VerticalAlignment="Top" Width="162" Height="38" Click="btnStopMeasure_Click"/>
+
+    </Grid>
+</Page>

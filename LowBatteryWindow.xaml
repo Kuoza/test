@@ -1,0 +1,18 @@
+﻿<Window x:Class="Karst.LowBatteryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LowBatteryWindow" Height="105" Width="800" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="False" WindowStartupLocation="Manual" Background="#FFB82832" BorderThickness="1" Activated="Window_Activated" Closing="Window_Closing" BorderBrush="#FF688CAF">
+    <Grid>
+        <Image Source="/Icons/warning-26.png" Width="26" Height="26" Margin="110,5,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" ></Image>
+        <Label Height="40" Margin="0,0,0,0" Content="Внимание! Аккумуляторы почти полностью разряжены." VerticalAlignment="Top" HorizontalAlignment="Center" FontSize="20" Background="{x:Null}" Foreground="White" />
+
+        <Image Source="/Icons/battery_empty-48.png" Width="48" Height="48" Margin="50,41,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" ></Image>
+        <Label x:Name="lbLeft" Height="40" Margin="100,45,0,0" Content="15%" VerticalAlignment="Top" HorizontalAlignment="Left" FontSize="22" Background="{x:Null}" Foreground="White" />
+
+        <Image Source="/Icons/battery_empty-48.png" Width="48" Height="48" Margin="600,41,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" ></Image>
+        <Label x:Name="lbRight" Height="40" Margin="650,45,0,0" Content="15%" VerticalAlignment="Top" HorizontalAlignment="Left" FontSize="22" Background="{x:Null}" Foreground="White" HorizontalContentAlignment="Right" />
+
+        <Button x:Name="btnClose" Content="Временно закрыть" HorizontalAlignment="Center" Margin="0,0,0,5" VerticalAlignment="Bottom" Width="137" Height="29" Click="btnClose_Click"/>
+
+    </Grid>
+</Window>

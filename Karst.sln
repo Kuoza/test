@@ -1,0 +1,84 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 2013
+VisualStudioVersion = 12.0.30110.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Karst", "Karst.csproj", "{DCA1AF59-0629-417E-B815-D6028A86D108}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PCRpuBase", "..\PC Viewer\PCRpuBase\PCRpuBase.csproj", "{1C5A77CC-A89E-44A2-B74B-A95B6B2AA5F4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AtmelDevice", "..\PC Viewer\AtmelDevice\AtmelDevice.csproj", "{98C5F533-2CF9-4161-85B2-87D99F05803A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PCRpuBaseWPF", "..\PC Viewer\PCRpuBaseWPF\PCRpuBaseWPF.csproj", "{584E8F08-0EC3-4FBB-A196-044DD257FB40}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Armir Viewer Debug|Any CPU = Armir Viewer Debug|Any CPU
+		CSV Viewer Debug|Any CPU = CSV Viewer Debug|Any CPU
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+		Remote Debug|Any CPU = Remote Debug|Any CPU
+		Silkan Release|Any CPU = Silkan Release|Any CPU
+		Vetlan Viewer Debug|Any CPU = Vetlan Viewer Debug|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DCA1AF59-0629-417E-B815-D6028A86D108}.Armir Viewer Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DCA1AF59-0629-417E-B815-D6028A86D108}.Armir Viewer Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DCA1AF59-0629-417E-B815-D6028A86D108}.CSV Viewer Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DCA1AF59-0629-417E-B815-D6028A86D108}.CSV Viewer Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DCA1AF59-0629-417E-B815-D6028A86D108}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DCA1AF59-0629-417E-B815-D6028A86D108}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DCA1AF59-0629-417E-B815-D6028A86D108}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DCA1AF59-0629-417E-B815-D6028A86D108}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DCA1AF59-0629-417E-B815-D6028A86D108}.Remote Debug|Any CPU.ActiveCfg = Remote Debug|Any CPU
+		{DCA1AF59-0629-417E-B815-D6028A86D108}.Remote Debug|Any CPU.Build.0 = Remote Debug|Any CPU
+		{DCA1AF59-0629-417E-B815-D6028A86D108}.Silkan Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DCA1AF59-0629-417E-B815-D6028A86D108}.Silkan Release|Any CPU.Build.0 = Release|Any CPU
+		{DCA1AF59-0629-417E-B815-D6028A86D108}.Vetlan Viewer Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DCA1AF59-0629-417E-B815-D6028A86D108}.Vetlan Viewer Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1C5A77CC-A89E-44A2-B74B-A95B6B2AA5F4}.Armir Viewer Debug|Any CPU.ActiveCfg = Armir Viewer Debug|Any CPU
+		{1C5A77CC-A89E-44A2-B74B-A95B6B2AA5F4}.Armir Viewer Debug|Any CPU.Build.0 = Armir Viewer Debug|Any CPU
+		{1C5A77CC-A89E-44A2-B74B-A95B6B2AA5F4}.CSV Viewer Debug|Any CPU.ActiveCfg = CSV Viewer Debug|Any CPU
+		{1C5A77CC-A89E-44A2-B74B-A95B6B2AA5F4}.CSV Viewer Debug|Any CPU.Build.0 = CSV Viewer Debug|Any CPU
+		{1C5A77CC-A89E-44A2-B74B-A95B6B2AA5F4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1C5A77CC-A89E-44A2-B74B-A95B6B2AA5F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1C5A77CC-A89E-44A2-B74B-A95B6B2AA5F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1C5A77CC-A89E-44A2-B74B-A95B6B2AA5F4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1C5A77CC-A89E-44A2-B74B-A95B6B2AA5F4}.Remote Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1C5A77CC-A89E-44A2-B74B-A95B6B2AA5F4}.Silkan Release|Any CPU.ActiveCfg = Silkan Release|Any CPU
+		{1C5A77CC-A89E-44A2-B74B-A95B6B2AA5F4}.Silkan Release|Any CPU.Build.0 = Silkan Release|Any CPU
+		{1C5A77CC-A89E-44A2-B74B-A95B6B2AA5F4}.Vetlan Viewer Debug|Any CPU.ActiveCfg = Vetlan Viewer Debug|Any CPU
+		{1C5A77CC-A89E-44A2-B74B-A95B6B2AA5F4}.Vetlan Viewer Debug|Any CPU.Build.0 = Vetlan Viewer Debug|Any CPU
+		{98C5F533-2CF9-4161-85B2-87D99F05803A}.Armir Viewer Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{98C5F533-2CF9-4161-85B2-87D99F05803A}.Armir Viewer Debug|Any CPU.Build.0 = Debug|Any CPU
+		{98C5F533-2CF9-4161-85B2-87D99F05803A}.CSV Viewer Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{98C5F533-2CF9-4161-85B2-87D99F05803A}.CSV Viewer Debug|Any CPU.Build.0 = Debug|Any CPU
+		{98C5F533-2CF9-4161-85B2-87D99F05803A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{98C5F533-2CF9-4161-85B2-87D99F05803A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{98C5F533-2CF9-4161-85B2-87D99F05803A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{98C5F533-2CF9-4161-85B2-87D99F05803A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{98C5F533-2CF9-4161-85B2-87D99F05803A}.Remote Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{98C5F533-2CF9-4161-85B2-87D99F05803A}.Remote Debug|Any CPU.Build.0 = Debug|Any CPU
+		{98C5F533-2CF9-4161-85B2-87D99F05803A}.Silkan Release|Any CPU.ActiveCfg = Release|Any CPU
+		{98C5F533-2CF9-4161-85B2-87D99F05803A}.Silkan Release|Any CPU.Build.0 = Release|Any CPU
+		{98C5F533-2CF9-4161-85B2-87D99F05803A}.Vetlan Viewer Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{98C5F533-2CF9-4161-85B2-87D99F05803A}.Vetlan Viewer Debug|Any CPU.Build.0 = Debug|Any CPU
+		{584E8F08-0EC3-4FBB-A196-044DD257FB40}.Armir Viewer Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{584E8F08-0EC3-4FBB-A196-044DD257FB40}.Armir Viewer Debug|Any CPU.Build.0 = Debug|Any CPU
+		{584E8F08-0EC3-4FBB-A196-044DD257FB40}.CSV Viewer Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{584E8F08-0EC3-4FBB-A196-044DD257FB40}.CSV Viewer Debug|Any CPU.Build.0 = Debug|Any CPU
+		{584E8F08-0EC3-4FBB-A196-044DD257FB40}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{584E8F08-0EC3-4FBB-A196-044DD257FB40}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{584E8F08-0EC3-4FBB-A196-044DD257FB40}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{584E8F08-0EC3-4FBB-A196-044DD257FB40}.Release|Any CPU.Build.0 = Release|Any CPU
+		{584E8F08-0EC3-4FBB-A196-044DD257FB40}.Remote Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{584E8F08-0EC3-4FBB-A196-044DD257FB40}.Remote Debug|Any CPU.Build.0 = Debug|Any CPU
+		{584E8F08-0EC3-4FBB-A196-044DD257FB40}.Silkan Release|Any CPU.ActiveCfg = Release|Any CPU
+		{584E8F08-0EC3-4FBB-A196-044DD257FB40}.Silkan Release|Any CPU.Build.0 = Release|Any CPU
+		{584E8F08-0EC3-4FBB-A196-044DD257FB40}.Vetlan Viewer Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{584E8F08-0EC3-4FBB-A196-044DD257FB40}.Vetlan Viewer Debug|Any CPU.Build.0 = Debug|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

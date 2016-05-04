@@ -1,0 +1,99 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="Karst.Properties" GeneratedClassName="Settings">
+  <Profiles />
+  <Settings>
+    <Setting Name="SkipPortL" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">192.168.1.109:8000</Value>
+    </Setting>
+    <Setting Name="HSkipPort" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">COM5</Value>
+    </Setting>
+    <Setting Name="SkipPortR" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">COM6</Value>
+    </Setting>
+    <Setting Name="H0" Type="System.Double" Scope="Application">
+      <Value Profile="(Default)">23</Value>
+    </Setting>
+    <Setting Name="HL" Type="System.Double" Scope="Application">
+      <Value Profile="(Default)">-457.8</Value>
+    </Setting>
+    <Setting Name="HSkipIndex" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">L</Value>
+    </Setting>
+    <Setting Name="SkipNameL" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Левый</Value>
+    </Setting>
+    <Setting Name="SkipNameR" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Правый</Value>
+    </Setting>
+    <Setting Name="DataPath" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">C:\KarstData</Value>
+    </Setting>
+    <Setting Name="CopyPath" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">auto:\КАРСТ</Value>
+    </Setting>
+    <Setting Name="XlOffset" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">170</Value>
+    </Setting>
+    <Setting Name="YlOffset" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">170</Value>
+    </Setting>
+    <Setting Name="ZlOffset" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">1170</Value>
+    </Setting>
+    <Setting Name="XrOffset" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">170</Value>
+    </Setting>
+    <Setting Name="YrOffset" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">170</Value>
+    </Setting>
+    <Setting Name="ZrOffset" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">1170</Value>
+    </Setting>
+    <Setting Name="Adc1000mg" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">625</Value>
+    </Setting>
+    <Setting Name="Password" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">trifanov</Value>
+    </Setting>
+    <Setting Name="Xl" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">X</Value>
+    </Setting>
+    <Setting Name="Yl" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Y</Value>
+    </Setting>
+    <Setting Name="Zl" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Z</Value>
+    </Setting>
+    <Setting Name="Xr" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">X</Value>
+    </Setting>
+    <Setting Name="Yr" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Y</Value>
+    </Setting>
+    <Setting Name="Zr" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Z</Value>
+    </Setting>
+    <Setting Name="AccelAlarmLimit" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">1400</Value>
+    </Setting>
+    <Setting Name="MaxVolts" Type="System.Double" Scope="Application">
+      <Value Profile="(Default)">13</Value>
+    </Setting>
+    <Setting Name="MinVolts" Type="System.Double" Scope="Application">
+      <Value Profile="(Default)">11</Value>
+    </Setting>
+    <Setting Name="LowVoltsThreshold" Type="System.Double" Scope="Application">
+      <Value Profile="(Default)">11.1</Value>
+    </Setting>
+    <Setting Name="NoConnectionLegalSecs" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">0</Value>
+    </Setting>
+    <Setting Name="Hskip" Type="System.Double" Scope="Application">
+      <Value Profile="(Default)">11.9</Value>
+    </Setting>
+    <Setting Name="DataSourceProvider" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">(localdb)\MSSQLLocalDB</Value>
+    </Setting>
+  </Settings>
+</SettingsFile>
