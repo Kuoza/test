@@ -108,7 +108,7 @@ namespace Karst
             if (Settings.SkipPortR.Contains("COM"))
             {
                 DeviceR.ComPortNumber = Settings.SkipPortR;
-                DeviceR.BaudRate = 115200;
+                DeviceR.BaudRate = 115200;      // 921600;
             }
             else
             {
@@ -134,6 +134,7 @@ namespace Karst
             AccelInquiryL = new AccelInquiry(DeviceL);
             AccelInquiry_LThread = new Thread(new ThreadStart(AccelInquiryL.Start));
             AccelInquiry_LThread.Priority = ThreadPriority.Highest;
+            AccelInquiryL.Resolution = Settings.Resolution;
             AccelInquiryL.Name = "Скип_" + Settings.SkipNameL;
             AccelInquiryL.NoConnectionLegalSecs = Settings.NoConnectionLegalSecs;
             AccelInquiryL.Xoffset = Settings.XlOffset;
@@ -148,6 +149,7 @@ namespace Karst
             AccelInquiryR = new AccelInquiry(DeviceR);
             AccelInquiry_RThread = new Thread(new ThreadStart(AccelInquiryR.Start));
             AccelInquiry_RThread.Priority = ThreadPriority.Highest;
+            AccelInquiryR.Resolution = Settings.Resolution;
             AccelInquiryR.Name = "Скип_" + Settings.SkipNameR;
             AccelInquiryR.NoConnectionLegalSecs = Settings.NoConnectionLegalSecs;
             AccelInquiryR.Xoffset = Settings.XrOffset;
@@ -162,6 +164,7 @@ namespace Karst
             HVInquiry = new HVInquiry(DeviceHV);
             HVInquiry_Thread = new Thread(new ThreadStart(HVInquiry.Start));
             HVInquiry_Thread.Priority = ThreadPriority.Highest;
+            HVInquiry.Resolution = Settings.Resolution;
             HVInquiry.Name = "РПУ";
             HVInquiry.H0 = (int)(Settings.H0 * 1000);
             HVInquiry.HL = (int)(Settings.HL * 1000);

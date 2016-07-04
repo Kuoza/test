@@ -206,6 +206,7 @@ namespace Karst
                     // появились новые данные
                     if (DataReceived != null) DataReceived(this, drea);
 
+                    // TODO: пауза между посылками к РПУ сейчас не менее 10 мс - может убрать Thread.Sleep?
                     Thread.Sleep(PauseBetweenPosts);
                 }
             }

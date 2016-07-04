@@ -20,7 +20,7 @@ namespace Karst
         /// </summary>
         public long Index { get; set; }
         /// <summary>
-        /// Время между ближайшими индексами данных, мс
+        /// Время между ближайшими индексами данных, мс, по умолчанию 50 Гц
         /// </summary>
         public int Resolution = 20;
 

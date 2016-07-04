@@ -301,5 +301,14 @@ namespace Karst.Properties {
                 return ((string)(this["DataSourceProvider"]));
             }
         }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("10")]
+        public int Resolution {
+            get {
+                return ((int)(this["Resolution"]));
+            }
+        }
     }
 }

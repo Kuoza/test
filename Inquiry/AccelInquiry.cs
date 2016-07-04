@@ -337,23 +337,22 @@ namespace Karst
             //    RetryTimes)
             //    ) return false;
 
-            // перед запуском замера можно еще посмотреть, не идет ли очистка флэш в данный момент
-            if (Status == InquirerStatus.FlashErasing)
+            // перед запуском замера смотрим, не идет ли очистка флэш в данный момент
+            bool? isErasing;
+            if (!TryTimes(
+                (isErasing = Device.ReadIsFlashErasing()) != null, RetryTimes)
+                ) return false;
+            if (isErasing == true && Status != InquirerStatus.FlashErasing)
             {
-                bool? isErasing;
-                if (!TryTimes(
-                    (isErasing = Device.ReadIsFlashErasing()) != null, RetryTimes)
-                    ) return false;
-                if (isErasing == true)
-                    Status = InquirerStatus.FlashErasing;
-                else if (isErasing == false)
-                {
-                    App.Logger.Log(this.Name, "Флэш-память очищена.");
-                    Status = InquirerStatus.NoConnection;
-                }
-                return false;
+                Status = InquirerStatus.FlashErasing;
+                App.Logger.Log(this.Name, "Флэш-память начала очищаться.");
             }
-
+            if (isErasing == false && Status == InquirerStatus.FlashErasing)
+            {
+                App.Logger.Log(this.Name, "Флэш-память очищена.");
+                Status = InquirerStatus.NoConnection;
+            }
+            if (isErasing != false) return false;
 
             // проверка флага необходимости очистки флэш
             bool? needErase;
@@ -649,7 +648,8 @@ namespace Karst
                             if (Device.CheckSocketByPing())
                             {
                                 bool init = Device.Init();
-                                App.Logger.Log(this.Name, "Пинг идет, но данные не поступают. Установка нового соединения с контроллером... " + init);
+                                if (Errors % 20 == 1 || init)
+                                    App.Logger.Log(this.Name, "Пинг идет, но данные не поступают. Установка нового соединения с контроллером... " + init + "  (попытка #" + Errors + ")");
                             }
                         }                            
 
