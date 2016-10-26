@@ -216,6 +216,7 @@ namespace Karst
                 skip.AccelLagTime = AccelLagTime;
             else skip.AccelLagTime = TimeSpan.Zero;
 
+            skip.AccelDownloadAmount = inquirer.GetDownloadAmount();
             skip.AccelDownloadTime = inquirer.GetDownloadLag();
         }
 

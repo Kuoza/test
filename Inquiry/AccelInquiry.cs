@@ -155,6 +155,14 @@ namespace Karst
         /// </summary>
         public int SyncTimeRange = 0;     // Resolution * 20 в конструкторе
         /// <summary>
+        /// Время, когда произошла последняя синхронизация времени
+        /// </summary>
+        public DateTime LastSyncTime = DateTime.Now;
+        /// <summary>
+        /// Период времени между событияим синхронизации времени
+        /// </summary>
+        public TimeSpan MinSyncPeriod = new TimeSpan(0, 0, 30);     // синхронизация не чаще 1 раза за 30 сек.
+        /// <summary>
         /// Общее количество страниц в контроллере
         /// </summary>
         public const int TotalPages = 65536 * 2;
@@ -736,9 +744,9 @@ namespace Karst
                     {
                         dtWasClearPage = DateTime.Now;
                         // Синхронизация. 
-                        // TODO: !! Синхронизация<0 в ту же секунду после >0 (см. лог 2016_01)
                         long diff = actIndex - SafeIndex - addLength;
-                        if (this.DoSynchronize && Math.Abs(diff) > (SyncTimeRange / Resolution))       // 200 мс = 20 индексов
+                        if (this.DoSynchronize && Math.Abs(diff) > (SyncTimeRange / Resolution) &&      // 200 мс = 20 индексов
+                            (LastSyncTime + MinSyncPeriod) < DateTime.Now)      // синхронизация не чаще, чем один раз в MinSyncPeriod
                         {
                             // подправить индекс на величину, не превышающей addLength - длины одной посылки
                             if (diff > addLength) diff = addLength;
@@ -746,6 +754,7 @@ namespace Karst
                             addLength += diff;
                             // логирование
                             App.Logger.Log(this.Name, "Синхронизация = " + diff * Resolution + " мс", LogMessageType.Synchronizing);
+                            LastSyncTime = DateTime.Now;
                         }
                     }
 
@@ -877,6 +886,26 @@ namespace Karst
         {
             if (Status == InquirerStatus.Downloading)
                 return this.Indexes2Time(GetActualIndex() - LagIndex);
+            else
+                return TimeSpan.Zero;
+        }
+
+        /// <summary>
+        /// How much data should be downloaded
+        /// </summary>
+        /// <returns></returns>
+        public TimeSpan GetDownloadAmount()
+        {
+            if (Status == InquirerStatus.Downloading && MinLagFlashPage < Int32.MaxValue)
+            {
+                // count pages to download
+                int totalPages = 0;
+                // think about performance issues (maximum cycles in TotalPages / 4 = 32768 - not so much, but it's called very often)
+                for (int i = MinLagFlashPage; i <= LagFlashPage; i++)
+                    if (!ReceivedPages[i]) totalPages++;
+                
+                return this.Indexes2Time(DeviceAccel.SamplesPerPage * totalPages);
+            }
             else
                 return TimeSpan.Zero;
         }

@@ -64,6 +64,8 @@ namespace Karst
             Toolbar.StopButtonPressed += Toolbar_StopButtonPressed;
             //Toolbar.ArchiveButtonPressed += Toolbar_ArchiveButtonPressed;
             Toolbar.ZoomResetPressed += Toolbar_ZoomResetPressed;
+            Toolbar.ZoomInPressed += Toolbar_ZoomInPressed;
+            Toolbar.ZoomOutPressed += Toolbar_ZoomOutPressed;
 
             GraphForm.ArchiveToolbar.ArchiveButtonPressed += Toolbar_ArchiveButtonPressed;
             GraphForm.ArchiveToolbar.SaveWindowPressed += ArchiveToolbar_SaveWindowPressed;
@@ -152,6 +154,16 @@ namespace Karst
         {
             GraphForm.ResetZoom();
         }
+
+        void Toolbar_ZoomInPressed(object sender, EventArgs e)
+        {
+            GraphForm.ZoomInX();
+        }
+        void Toolbar_ZoomOutPressed(object sender, EventArgs e)
+        {
+            GraphForm.ZoomOutX();
+        }
+
 
         void Toolbar_ArchiveButtonPressed(object sender, EventArgs e)
         {

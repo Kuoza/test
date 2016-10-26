@@ -22,6 +22,8 @@ namespace Karst
         public event EventHandler StopButtonPressed;
         public event EventHandler ArchiveButtonPressed;
         public event EventHandler ZoomResetPressed;
+        public event EventHandler ZoomInPressed;
+        public event EventHandler ZoomOutPressed;
 
         /// <summary>
         /// Нажата ли кнопка Стоп
@@ -62,5 +64,14 @@ namespace Karst
             if (ZoomResetPressed != null) ZoomResetPressed(this, e);
         }
 
+        private void btnZoomIn_Click(object sender, RoutedEventArgs e)
+        {
+            if (ZoomInPressed != null) ZoomInPressed(this, e);
+        }
+
+        private void btnZoomOut_Click(object sender, RoutedEventArgs e)
+        {
+            if (ZoomOutPressed != null) ZoomOutPressed(this, e);
+        }
     }
 }

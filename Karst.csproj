@@ -78,6 +78,10 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\PC Viewer\Mutitouch\Windows7.Multitouch\bin\Debug\Windows7.Multitouch.dll</HintPath>
     </Reference>
+    <Reference Include="Windows7.Multitouch.WinForms, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\Debug\Windows7.Multitouch.WinForms.dll</HintPath>
+    </Reference>
     <Reference Include="WindowsBase" />
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
@@ -319,6 +323,12 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Icons\battery_empty-48.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\zoom-in-x.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\zoom-out-x.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>

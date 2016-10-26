@@ -111,7 +111,7 @@ namespace Karst
 
                 if (!NoConnectionAccel && (value > TimeSpan.Zero) && _AccelLagTime == TimeSpan.Zero)
                 {
-                    txtAccelDataDownload.Text = "Докачка данных " + (int)value.TotalSeconds + " сек.";
+                    txtAccelDataDownload.Text = "Докачка данных: " + (int)value.TotalSeconds + " сек.  (осталось " + (int)AccelDownloadAmount.TotalSeconds + " сек)";
                     msgAccelDataDownload.Visibility = Visibility.Visible;
                     msgAccelDataLag.Visibility = Visibility.Hidden;
                 }
@@ -121,6 +121,11 @@ namespace Karst
                 }
             }
         }
+
+        /// <summary>
+        /// How much data should be downloaded (in time units)
+        /// </summary>
+        public TimeSpan AccelDownloadAmount { get; internal set; }
 
         private bool _NoConnectionAccel = false;
         /// <summary>

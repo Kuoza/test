@@ -137,7 +137,20 @@ namespace Karst
         /// </summary>
         public void RepaintGraphs()
         {
-            graphExplorer.Repaint();
+            // обработка случая для DEBUG
+            // at System.Drawing.Bitmap..ctor(Int32 width, Int32 height)
+            // at Rpu.GraphExplorer.Repaint()
+            try
+            {
+                graphExplorer.Repaint();
+            }
+            catch (SystemException e)
+            {
+                int width = graphExplorer.Width;
+                int height = graphExplorer.Height;
+                string msg = App.Logger.LogError("UpdateGraphView.RepaintGraphs: ОШИБКА graphExplorer.Repaint()! " + width + " x " + height, e);
+                throw e;        // передаем ошибку следующему обработчику
+            }
             this.UpdateLabels();
         }
 
@@ -161,6 +174,7 @@ namespace Karst
         /// </summary>
         public void ResetZoom()
         {
+            ScaleIndex = ScalesX.Length - 1;
             graphExplorer.Viewable = Length;
         }
 

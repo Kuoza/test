@@ -74,8 +74,8 @@ namespace Karst
         public string LogError(string ErrName, Exception exc)
         {
             string msg = String.Format(
-                "{0}\r\n{1}\r\n{2}\r\n",
-                ErrName, exc.Message,
+                "{0}\r\n{1}: {2}\r\n{3}\r\n",
+                ErrName, exc.GetType().ToString(), exc.Message, 
                 "InnerMessage: " + ((exc.InnerException != null) ? exc.InnerException.Message : "null")
                 );
             string msgWithStack = "\r\n" + msg + exc.StackTrace + "\r\n";
