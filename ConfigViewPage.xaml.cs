@@ -212,7 +212,10 @@ namespace Karst
             App.AccelInquiryR.StopMeasure();
         }
 
-
-
+        private void btnRebootWifi_Click(object sender, RoutedEventArgs e)
+        {
+            App.AccelInquiryL.RebootWifi();
+            App.AccelInquiryR.RebootWifi();
+        }
     }
 }

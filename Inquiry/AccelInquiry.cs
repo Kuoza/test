@@ -289,6 +289,11 @@ namespace Karst
                 Y[i] = 0; 
                 Z[i] = 0;
             }
+            // данные пропущены - запись в лог
+            double skipSec = Indexes2Time(newIndex - Index).TotalSeconds;
+            if (skipSec > 1.9)
+                App.Logger.Log(this.Name, "Пропуск данных без возможности докачки, не будет докачено: " + skipSec.ToString("F2") + " сек.");
+
             // обновляем индекс, возбуждаем событие
             DataRecievedEventArgs drea = new DataRecievedEventArgs(Index, newIndex - Index);
             Index = newIndex;
@@ -577,7 +582,10 @@ namespace Karst
                             FlashPage = curPage;
                             newBlock = true;
 
-                            App.Logger.Log(this.Name, "Переход в режим докачки. Лаг = " + lagTime.TotalSeconds.ToString("F2") + " сек; СurPage = " + curPage + "; LagFlashPage = " + LagFlashPage);
+                            App.Logger.Log(this.Name, 
+                                "Переход в режим докачки. Лаг = " + lagTime.TotalSeconds.ToString("F2") + " сек; " + 
+                                "Всего нужно выкачать = " + this.GetDownloadAmount().TotalSeconds.ToString("F2") + " сек; " +
+                                " СurPage = " + curPage + "; LagFlashPage = " + LagFlashPage);
 
                             // если всё качнётся, надо передвинуть индекс
                         }
@@ -646,6 +654,12 @@ namespace Karst
                                 bool init = Device.Init();
                                 if (Errors % 20 == 1 || init)
                                     App.Logger.Log(this.Name, "Сокет был закрыт удаленной стороной. Установка нового соединения с контроллером... " + init + "  (попытка #" + Errors + ")");
+                                // determine the case when socket can't be opened but ping is ok (then Wifi-com module is broken)
+                                if (!init && Device.CheckSocketByPing())
+                                {
+                                    bool rebootResult = Device.RebootWifi();
+                                    App.Logger.Log(this.Name, "Сокет не открывается, но пинг идет (попытка #" + Errors + "). Перезагрузка WiFi модуля... " + rebootResult);
+                                }
                             }
                         }                            
                         // add more condition to reconnect socket after timeout or when ping works
@@ -832,7 +846,9 @@ namespace Karst
                         }
 
                         if (shift)
-                            App.Logger.Log(this.Name, "Докачен блок. Переход от oldLagFlashPage = " + oldLagFlashPage + " к LagFlashPage = " + LagFlashPage);
+                            App.Logger.Log(this.Name, "Докачен блок. " + 
+                                "Еще нужно докачать = " + this.GetDownloadAmount().TotalSeconds.ToString("F2") + " сек.  " +
+                                "Переход от oldLagFlashPage = " + oldLagFlashPage + " к LagFlashPage = " + LagFlashPage);
 
                         // if (LagFlashPage >= oldFlashPage) // докачка вперед
                         if (end)
@@ -978,6 +994,15 @@ namespace Karst
         {
             DoStop = true;
         }
+
+        /// <summary>
+        /// Перезагружает Wifi модуль
+        /// </summary>
+        public void RebootWifi()
+        {
+            this.Device.RebootWifi();
+        }
+
     }
 
     public class DataRecievedEventArgs : EventArgs
