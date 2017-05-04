@@ -108,6 +108,7 @@ namespace Karst
                 DeviceL.TransportProtocol = TransportProtocol.TCP;
                 DeviceL.Modbus.HasEcho = false;
             }
+            DeviceL.ModbusAddr = Settings.ModbusAddrL;
             // right device initialization
             if (Settings.SkipPortR.Contains("COM"))
             {
@@ -118,8 +119,9 @@ namespace Karst
             {
                 DeviceR.IpEndPoint = Settings.SkipPortR;
                 DeviceR.TransportProtocol = TransportProtocol.TCP;
-                DeviceL.Modbus.HasEcho = false;
+                DeviceR.Modbus.HasEcho = false;
             }
+            DeviceR.ModbusAddr = Settings.ModbusAddrR;
 
             DeviceHV.ComPortNumber = Settings.HSkipPort;
 

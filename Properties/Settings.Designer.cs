@@ -346,5 +346,23 @@ namespace Karst.Properties {
                 return ((bool)(this["DebugModeEnabled"]));
             }
         }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("12")]
+        public byte ModbusAddrL {
+            get {
+                return ((byte)(this["ModbusAddrL"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("13")]
+        public byte ModbusAddrR {
+            get {
+                return ((byte)(this["ModbusAddrR"]));
+            }
+        }
     }
 }
