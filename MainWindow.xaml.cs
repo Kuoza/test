@@ -238,14 +238,19 @@ namespace Karst
             // отсутствие связи
             LeftSkip.NoConnectionHV = RightSkip.NoConnectionHV = (App.HVInquiry.Status == InquirerStatus.NoConnection);
 
-            //TODO: // статистика
-            
-            RightSkip.X = App.AccelInquiryL.LastCyclePeriod.TotalMilliseconds;
-            //RightSkip.Y = App.AccelInquiryL.LastResponseTime.TotalMilliseconds;
-            RightSkip.Y = App.AccelInquiryL.LastDataPeriod.TotalMilliseconds;
-            //RightSkip.Z = Math.Round(tsUpdatePeriod.TotalMilliseconds, 2);
-            RightSkip.Z = App.AccelInquiryL.Device.Modbus.BytesPerSecond;
-            
+            // debug: статистика по связи с левым скипом в показаниях правого скипа
+            if (Settings != null && Settings.DebugModeEnabled)
+            {
+                RightSkip.X = App.AccelInquiryL.LastCyclePeriod.TotalMilliseconds;
+                //RightSkip.Y = App.AccelInquiryL.LastResponseTime.TotalMilliseconds;
+                RightSkip.Y = App.AccelInquiryL.LastDataPeriod.TotalMilliseconds;
+                RightSkip.Z = App.AccelInquiryL.Device.Modbus.BytesPerSecond;
+                //RightSkip.Z = Math.Round(tsUpdatePeriod.TotalMilliseconds, 2);
+                RightSkip.H = (double)App.AccelInquiryL.Device.Modbus.NoAnswerCount;
+
+                cbDownloadDebug.Visibility = Visibility.Visible;
+                App.AccelInquiryL.DownloadModeDebug = (cbDownloadDebug.IsChecked == true);
+            }
 
             //// Отображние инфы о комбинаторе
             //RightSkip.X = App.CombSigs.iAl;
@@ -282,11 +287,12 @@ namespace Karst
                 // TODO: здесь обновляется состояние батарей
                 App.LowBatteryManager.UpdateVolts(App.AccelInquiryL.BatteryVolts, App.AccelInquiryR.BatteryVolts);
             }
-            catch (SystemException exc)
+            catch (Exception exc)
             {
-                string msg = App.Logger.LogError("MainWindow.UpdateWindow: ОШИБКА ОТОБРАЖЕНИЯ ДАННЫХ! Необходимо перезапустить программу.", exc);
+                //string msg = App.Logger.LogError("MainWindow.UpdateWindow: ОШИБКА ОТОБРАЖЕНИЯ ДАННЫХ! Необходимо перезапустить программу.", exc);
+                string msg = App.Logger.LogError("MainWindow.UpdateWindow: ОШИБКА ОТОБРАЖЕНИЯ ДАННЫХ! ", exc);
                 MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
-                throw exc;
+                //throw exc;
             }
         }
 
@@ -429,9 +435,14 @@ namespace Karst
             }
             catch (SystemException exc)
             {
-                string msg = App.Logger.LogError("MainWindow.UpdateAlarmGrid: Неожиданная ошибка. Необходимо перезапустить программу", exc);
+                string msg = App.Logger.LogError("MainWindow.UpdateAlarmGrid: Не удается обновить таблицу последних сообшений на главном экране. Пожалуйста, проверьте загрузку таблицы на вкладке Сообщения и затем вернитесь на вкладку Основного вида.", exc);
                 MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 //throw exc;
+            }
+            catch (Exception exc)
+            {
+                string msg = App.Logger.LogError("MainWindow.UpdateAlarmGrid: КРИТИЧЕСКАЯ ОШИБКА. Не удается обновить таблицу последних сообшений на главном экране. Пожалуйста, проверьте загрузку таблицы на вкладке Сообщения и затем вернитесь на вкладку Основного вида.", exc);
+                MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
 
         }

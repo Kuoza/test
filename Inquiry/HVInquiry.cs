@@ -220,7 +220,12 @@ namespace Karst
                     string msg = App.Logger.LogError(this.Name + ": ОШИБКА В ПОТОКЕ! Необходимо перезапустить программу.", exc);
                     MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
-            }            
+            }
+            catch (Exception exc)
+            {
+                string msg = App.Logger.LogError(this.Name + ": СЕРЬЕЗНАЯ ОШИБКА В ПОТОКЕ! Необходимо перезапустить программу.", exc);
+                MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
             finally
             {
                 if (Device != null)

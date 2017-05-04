@@ -13,38 +13,39 @@
         </Grid.LayoutTransform>
         <Grid>
 
-        <local:SkipViewer x:Name="LeftSkip"  BorderBrush="#FF688CAF" HorizontalAlignment="Left" Header="Скип Левый" Width="400" Height="550" VerticalAlignment="Top" BrushX="#FF5B9BD5" BrushY="#FFD26012" BrushZ="#FF636363"/>
-        <local:SkipViewer x:Name="RightSkip" BorderBrush="#FF688CAF" HorizontalAlignment="Right" Margin="0,0,0,0" VerticalAlignment="Top" Header="Скип Правый" H="-130.4" Width="400" Height="550" BrushX="#FFFFC000" BrushY="#FF264478" BrushZ="#FF70AD47" />
-        <Rectangle Width="2"  Height="550" Margin="2,0,0,0" Stroke="#FF688CAF" VerticalAlignment="Top" HorizontalAlignment="Center"  />
+            <local:SkipViewer x:Name="LeftSkip"  BorderBrush="#FF688CAF" HorizontalAlignment="Left" Header="Скип Левый" Width="400" Height="550" VerticalAlignment="Top" BrushX="#FF5B9BD5" BrushY="#FFD26012" BrushZ="#FF636363"/>
+            <local:SkipViewer x:Name="RightSkip" BorderBrush="#FF688CAF" HorizontalAlignment="Right" Margin="0,0,0,0" VerticalAlignment="Top" Header="Скип Правый" H="-130.4" Width="400" Height="550" BrushX="#FFFFC000" BrushY="#FF264478" BrushZ="#FF70AD47" />
+            <Rectangle Width="2"  Height="550" Margin="2,0,0,0" Stroke="#FF688CAF" VerticalAlignment="Top" HorizontalAlignment="Center"  />
 
-        <Frame x:Name="PageFrame" HorizontalAlignment="Left" Height="550" VerticalAlignment="Top" Width="800" Visibility="Hidden" NavigationUIVisibility="Hidden"/>
+            <Frame x:Name="PageFrame" HorizontalAlignment="Left" Height="550" VerticalAlignment="Top" Width="800" Visibility="Hidden" NavigationUIVisibility="Hidden"/>
 
-        <Button x:Name="btnViewActualInfo" HorizontalAlignment="Left" Margin="4,0,0,0" VerticalAlignment="Bottom" Click="btnViewActualInfo_Click" Style="{StaticResource PageSelectorButtonStyle}">
-            <StackPanel Orientation="Horizontal">
-                <Image Source="Icons/chart_bar-32-2.png" Width="32" Height="32" />
-                <TextBlock VerticalAlignment="Top" Margin="15,0,0,0">Основной вид</TextBlock>
-            </StackPanel>
-        </Button>
-        <Button x:Name="btnViewGraph" HorizontalAlignment="Left" Margin="249,0,0,0" VerticalAlignment="Bottom" Click="btnViewGraph_Click" Style="{StaticResource PageSelectorButtonStyle}">
-            <StackPanel Orientation="Horizontal">
-                <Image Source="Icons/electrical_threshold-26-Color-yellow.png" Width="24" Height="24" />
-                <TextBlock VerticalAlignment="Top" Margin="15,0,0,0">Графики</TextBlock>
-            </StackPanel>
-        </Button>
-        <Button x:Name="btnViewAlarms" HorizontalAlignment="Left" Margin="494,0,0,0" VerticalAlignment="Bottom" Click="btnViewAlarms_Click" Style="{StaticResource PageSelectorButtonStyle}">
-            <StackPanel Orientation="Horizontal">
-                <Image Source="Icons/table-icon.png" Width="24" Height="24" />
-                <TextBlock VerticalAlignment="Top" Margin="15,0,0,0">Сообщения</TextBlock>
-            </StackPanel>
-        </Button>
-        <Button x:Name="btnConfig" HorizontalAlignment="Left" Margin="739,0,0,0" VerticalAlignment="Bottom" Click="btnConfig_Click" Style="{StaticResource PageSelectorButtonStyle}" Width="55">
-            <StackPanel Orientation="Horizontal">
-                <Image Source="Icons/settings-24-blue.png" Width="24" Height="24" />
-            </StackPanel>
-        </Button>
+            <Button x:Name="btnViewActualInfo" HorizontalAlignment="Left" Margin="4,0,0,0" VerticalAlignment="Bottom" Click="btnViewActualInfo_Click" Style="{StaticResource PageSelectorButtonStyle}">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="Icons/chart_bar-32-2.png" Width="32" Height="32" />
+                    <TextBlock VerticalAlignment="Top" Margin="15,0,0,0">Основной вид</TextBlock>
+                </StackPanel>
+            </Button>
+            <Button x:Name="btnViewGraph" HorizontalAlignment="Left" Margin="249,0,0,0" VerticalAlignment="Bottom" Click="btnViewGraph_Click" Style="{StaticResource PageSelectorButtonStyle}">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="Icons/electrical_threshold-26-Color-yellow.png" Width="24" Height="24" />
+                    <TextBlock VerticalAlignment="Top" Margin="15,0,0,0">Графики</TextBlock>
+                </StackPanel>
+            </Button>
+            <Button x:Name="btnViewAlarms" HorizontalAlignment="Left" Margin="494,0,0,0" VerticalAlignment="Bottom" Click="btnViewAlarms_Click" Style="{StaticResource PageSelectorButtonStyle}">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="Icons/table-icon.png" Width="24" Height="24" />
+                    <TextBlock VerticalAlignment="Top" Margin="15,0,0,0">Сообщения</TextBlock>
+                </StackPanel>
+            </Button>
+            <Button x:Name="btnConfig" HorizontalAlignment="Left" Margin="739,0,0,0" VerticalAlignment="Bottom" Click="btnConfig_Click" Style="{StaticResource PageSelectorButtonStyle}" Width="55">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="Icons/settings-24-blue.png" Width="24" Height="24" />
+                </StackPanel>
+            </Button>
 
-        <Label x:Name="lblTime" Margin="0,-5,-5,0" Content="00:00" HorizontalAlignment="Right" VerticalAlignment="Top" Width="55" Height="30" BorderBrush="#FF688CAF" BorderThickness="1,0,0,1" Foreground="#FF00498A" FontSize="16" FontWeight="Bold" />
+            <Label x:Name="lblTime" Margin="0,-5,-5,0" Content="00:00" HorizontalAlignment="Right" VerticalAlignment="Top" Width="55" Height="30" BorderBrush="#FF688CAF" BorderThickness="1,0,0,1" Foreground="#FF00498A" FontSize="16" FontWeight="Bold" />
+            <CheckBox x:Name="cbDownloadDebug" Content="Докачка Debug" Visibility="Hidden" HorizontalAlignment="Left" Margin="56,154,0,0" VerticalAlignment="Top" Height="18" Width="144"/>
 
-    </Grid>
+        </Grid>
     </Grid>
 </Window>

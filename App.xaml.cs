@@ -90,9 +90,13 @@ namespace Karst
             Device.ReadIntervalTimeout = 500;   // 14+2 страниц за раз
             // поставить 4000мс для работы от ноутбука
             // для чтения одной страницы оптимально 400 мс
-            Device.ReadTotalTimeoutConstant = 500;
+            //Device.ReadTotalTimeoutConstant = 500;
             Device.ReadTotalTimeoutConstant = 1000;
 
+            Device.ReadIntervalTimeout = (uint)Settings.ReadIntervalTimeout;
+            Device.ReadTimeoutBeforeFirstByte = (uint)Settings.ReadTimeoutBeforeFirstByte;
+
+            // left device initialization
             if (Settings.SkipPortL.Contains("COM"))
             {
                 DeviceL.ComPortNumber = Settings.SkipPortL;
@@ -104,7 +108,7 @@ namespace Karst
                 DeviceL.TransportProtocol = TransportProtocol.TCP;
                 DeviceL.Modbus.HasEcho = false;
             }
-
+            // right device initialization
             if (Settings.SkipPortR.Contains("COM"))
             {
                 DeviceR.ComPortNumber = Settings.SkipPortR;
@@ -145,6 +149,7 @@ namespace Karst
             AccelInquiryL.Ymap = XyzToNum(Settings.Yl);
             AccelInquiryL.Zmap = XyzToNum(Settings.Zl);
             if (Settings.Zl[0] == '-') AccelInquiryL.Zsign = -1;
+            AccelInquiryL.LagPagesPerRequest = Settings.LagPagesPerRequest;
 
             AccelInquiryR = new AccelInquiry(DeviceR);
             AccelInquiry_RThread = new Thread(new ThreadStart(AccelInquiryR.Start));
@@ -160,6 +165,7 @@ namespace Karst
             AccelInquiryR.Ymap = XyzToNum(Settings.Yr);
             AccelInquiryR.Zmap = XyzToNum(Settings.Zr);
             if (Settings.Zr[0] == '-') AccelInquiryR.Zsign = -1;
+            AccelInquiryR.LagPagesPerRequest = Settings.LagPagesPerRequest;
 
             HVInquiry = new HVInquiry(DeviceHV);
             HVInquiry_Thread = new Thread(new ThreadStart(HVInquiry.Start));
@@ -193,7 +199,9 @@ namespace Karst
             
             Logger_Thread.Start();
             // App.StartInquiry();      // not stability start of MainWindow, now it calls after window initialization
-            
+            DeviceL.LogMessageMethod = App.Logger.LogError;
+            DeviceR.LogMessageMethod = App.Logger.LogError;
+
             Logger.Log("Запуск программы");
         }
 

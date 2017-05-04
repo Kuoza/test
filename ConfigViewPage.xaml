@@ -56,6 +56,7 @@
         <Button x:Name="btnReboot" Content="Перезагрузить контроллер" HorizontalAlignment="Left" Margin="79,303,0,0" VerticalAlignment="Top" Width="162" Height="38" Click="btnReboot_Click"/>
         <Button x:Name="btnStopMeasure" Content="Остановить замер" HorizontalAlignment="Left" Margin="263,303,0,0" VerticalAlignment="Top" Width="162" Height="38" Click="btnStopMeasure_Click"/>
         <Button x:Name="btnRebootWifi" Content="Перезагрузить WiFi модуль" HorizontalAlignment="Left" Margin="79,358,0,0" VerticalAlignment="Top" Width="162" Height="38" Click="btnRebootWifi_Click"/>
+        <Button x:Name="btnRestartMeasure" Content="Перезапустить замер" HorizontalAlignment="Left" Margin="263,358,0,0" VerticalAlignment="Top" Width="162" Height="38" Click="btnRestartMeasure_Click"/>
 
     </Grid>
 </Page>

@@ -3,7 +3,7 @@
   <Profiles />
   <Settings>
     <Setting Name="SkipPortL" Type="System.String" Scope="Application">
-      <Value Profile="(Default)">192.168.1.109:8000</Value>
+      <Value Profile="(Default)">192.168.1.10:1001</Value>
     </Setting>
     <Setting Name="HSkipPort" Type="System.String" Scope="Application">
       <Value Profile="(Default)">COM5</Value>
@@ -97,6 +97,18 @@
     </Setting>
     <Setting Name="Resolution" Type="System.Int32" Scope="Application">
       <Value Profile="(Default)">10</Value>
+    </Setting>
+    <Setting Name="LagPagesPerRequest" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">14</Value>
+    </Setting>
+    <Setting Name="ReadIntervalTimeout" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">200</Value>
+    </Setting>
+    <Setting Name="ReadTimeoutBeforeFirstByte" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">250</Value>
+    </Setting>
+    <Setting Name="DebugModeEnabled" Type="System.Boolean" Scope="Application">
+      <Value Profile="(Default)">True</Value>
     </Setting>
   </Settings>
 </SettingsFile>

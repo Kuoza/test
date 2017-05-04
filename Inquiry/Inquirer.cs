@@ -6,7 +6,7 @@ using System.Threading;
 
 namespace Karst
 {
-    public enum InquirerStatus { Ok, ComPortError, Initialization, NoConnection, FlashEraseNeeding, FlashErasing, Downloading }
+    public enum InquirerStatus { Ok, InitConnectionError, Initialization, NoConnection, FlashEraseNeeding, FlashErasing, Downloading }
 
     public abstract class Inquirer
     {

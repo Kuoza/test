@@ -25,7 +25,7 @@ namespace Karst.Properties {
         
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("192.168.1.109:8000")]
+        [global::System.Configuration.DefaultSettingValueAttribute("192.168.1.10:1001")]
         public string SkipPortL {
             get {
                 return ((string)(this["SkipPortL"]));
@@ -308,6 +308,42 @@ namespace Karst.Properties {
         public int Resolution {
             get {
                 return ((int)(this["Resolution"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("14")]
+        public int LagPagesPerRequest {
+            get {
+                return ((int)(this["LagPagesPerRequest"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("200")]
+        public int ReadIntervalTimeout {
+            get {
+                return ((int)(this["ReadIntervalTimeout"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("250")]
+        public int ReadTimeoutBeforeFirstByte {
+            get {
+                return ((int)(this["ReadTimeoutBeforeFirstByte"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool DebugModeEnabled {
+            get {
+                return ((bool)(this["DebugModeEnabled"]));
             }
         }
     }

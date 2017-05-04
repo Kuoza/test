@@ -145,7 +145,7 @@ namespace Karst
         /// <summary>
         /// Сколько страниц флэш (256 б.) читаем за один запрос
         /// </summary>
-        public const int LagPagesPerRequest = 14;
+        public int LagPagesPerRequest = 14;
         /// <summary>
         /// Задержка перед выполнением следующего цикла чтения данных (мс)
         /// </summary>
@@ -201,6 +201,11 @@ namespace Karst
         /// Флаг, позволяющий перезагрузить контроллера
         /// </summary>
         protected bool DoReboot = false;
+
+        /// <summary>
+        /// Синтетическая проверка Докачки
+        /// </summary>
+        public bool DownloadModeDebug = false;
 
         /// <summary>
         /// Метка времени, когда произошла перезагрузка
@@ -288,6 +293,13 @@ namespace Karst
                 X[i] = 0; 
                 Y[i] = 0; 
                 Z[i] = 0;
+
+                // TODO: in case of DEBUG mode - put download speed for left controller to graphs of right one
+                if (DownloadModeDebug && this == App.AccelInquiryR)
+                {
+                    Z[i] = App.AccelInquiryL.Device.Modbus.BytesPerSecond;
+                }
+                // DEBUG END
             }
             // данные пропущены - запись в лог
             double skipSec = Indexes2Time(newIndex - Index).TotalSeconds;
@@ -314,7 +326,7 @@ namespace Karst
             bool init = Device.Init();
             if (!init)
             {
-                Status = InquirerStatus.ComPortError;
+                Status = InquirerStatus.InitConnectionError;
                 return false;
             }
 
@@ -504,7 +516,7 @@ namespace Karst
                         }
                         else
                         {
-                            if (Status == InquirerStatus.ComPortError)
+                            if (Status == InquirerStatus.InitConnectionError)
                             {
                                 Status = InquirerStatus.NoConnection;
                                 Thread.Sleep(1000);
@@ -591,6 +603,9 @@ namespace Karst
                         }
                     }
 
+                    // debug case: forcing download run
+                    if (DownloadModeDebug && FlashPage > 20) Status = InquirerStatus.Downloading;
+
                     int pagesRead2 = 0;
                     int wantReadLagPages = 0;
                     if (Status == InquirerStatus.Downloading)
@@ -601,6 +616,13 @@ namespace Karst
                         {   // не качаем уже скачанные страницы (уменьшаем число страниц для скачивания)
                             LagFlashPage++;
                             wantReadLagPages--;
+                        }
+
+                        // debug case: forcing download
+                        if (DownloadModeDebug && FlashPage > 20)
+                        {
+                            LagFlashPage = 1;
+                            wantReadLagPages = LagPagesPerRequest;
                         }
 
                         Signals[][] twoR = Device.ReadManyFlashPages(FlashAddr, FlashPage, 2, LagFlashPage, wantReadLagPages, ref pagesRead, ref pagesRead2);
@@ -644,36 +666,48 @@ namespace Karst
                         WasClearPage = false;
                         Errors++;
 
-                        // when Stream.Write fails due to closed socket 
-                        if (Device.TransportProtocol == TransportProtocol.TCP &&
+                        try
+                        {
+                            // when Stream.Write fails due to closed socket 
+                            if (Device.TransportProtocol == TransportProtocol.TCP &&
                             Device.Modbus.LastModbusResult == ModbusResult.WinError
                            )
-                        {
-                            if (!Device.CheckSocketConnection())
                             {
-                                bool init = Device.Init();
-                                if (Errors % 20 == 1 || init)
-                                    App.Logger.Log(this.Name, "Сокет был закрыт удаленной стороной. Установка нового соединения с контроллером... " + init + "  (попытка #" + Errors + ")");
-                                // determine the case when socket can't be opened but ping is ok (then Wifi-com module is broken)
-                                if (!init && Device.CheckSocketByPing())
+                                if (!Device.CheckSocketConnection())
                                 {
-                                    bool rebootResult = Device.RebootWifi();
-                                    App.Logger.Log(this.Name, "Сокет не открывается, но пинг идет (попытка #" + Errors + "). Перезагрузка WiFi модуля... " + rebootResult);
+                                    bool init = Device.Init();
+                                    if (Errors % 20 == 1 || init)
+                                        App.Logger.Log(this.Name, "Сокет был закрыт удаленной стороной. Установка нового TCP-соединения... " + init + "  (попытка #" + Errors + ")");
+
+                                    /*
+                                    // determine the case when socket can't be opened but ping is ok (then Wifi-com module is broken)
+                                    if (!init && Device.CheckSocketByPing())
+                                    {
+                                        bool rebootResult = Device.RebootWifi();
+                                        App.Logger.Log(this.Name, "Сокет не открывается, но пинг идет (попытка #" + Errors + "). Перезагрузка WiFi модуля... " + rebootResult);
+                                    }
+                                    */
                                 }
                             }
-                        }                            
-                        // add more condition to reconnect socket after timeout or when ping works
-                        if (Device.TransportProtocol == TransportProtocol.TCP && 
-                            Device.Modbus.LastModbusResult == ModbusResult.NoAnswer &&                            
-                            Errors >= 3)
-                        {
-                            if (Device.CheckSocketByPing())
+                            // add more condition to reconnect socket after timeout or when ping works
+                            if (Device.TransportProtocol == TransportProtocol.TCP &&
+                                Device.Modbus.LastModbusResult == ModbusResult.NoAnswer &&
+                                Errors >= 3)
                             {
-                                bool init = Device.Init();
-                                if (Errors % 20 == 1 || init)
-                                    App.Logger.Log(this.Name, "Пинг идет, но данные не поступают. Установка нового соединения с контроллером... " + init + "  (попытка #" + Errors + ")");
+                                if (Device.CheckSocketByPing())
+                                {
+                                    bool init = Device.Init();
+                                    if (Errors % 20 == 1 || init)
+                                        App.Logger.Log(this.Name, "Пинг идет, но данные не поступают. Установка нового TCP-соединения... " + init + "  (попытка #" + Errors + ")");
+                                    // here was a hypothesis that connection brakes due to too ofter queries. Hopefully that's not true
+                                    // Thread.Sleep(1000);
+                                }
                             }
-                        }                            
+                        }
+                        catch (Exception exc)
+                        {
+                            App.Logger.LogError(this.Name + "Системная ошибка при проверке сокета... ", exc);
+                        }                        
 
                         double NoConnPeriod = (DateTime.Now - Device.Modbus.LastSuccessPostTime).TotalSeconds;
                         if (Errors == 5)
@@ -884,8 +918,14 @@ namespace Karst
                     MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
+            catch (Exception exc)
+            {
+                string msg = App.Logger.LogError(this.Name + ": СЕРЬЕЗНАЯ ОШИБКА В ПОТОКЕ! Необходимо перезапустить программу.", exc);
+                MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
             finally
             {
+                App.Logger.Log(this.Name, "--- ЗАВЕРШЕНИЕ ПОТОКА ОПРОСА ---");
                 if (Device != null)
                 {
                     if (DoStopWhenExit) TryTimes(Device.StopMeasure(), 6);
