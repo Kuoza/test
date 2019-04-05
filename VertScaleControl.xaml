@@ -1,0 +1,16 @@
+﻿<UserControl x:Class="Karst.VertScaleControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="540" d:DesignWidth="80">
+    <Grid x:Name="grid">
+        <Canvas x:Name="canvas">
+        </Canvas>
+        <Label x:Name="lbH0" Content="+H0" Height="40" FontSize="16" Padding="0,0,0,0" VerticalContentAlignment="Center" HorizontalContentAlignment="Left" VerticalAlignment="Top" />
+        <Label x:Name="lbZero" Content="+0" Height="40" FontSize="16" Padding="0,0,0,0" VerticalContentAlignment="Center" HorizontalContentAlignment="Left" VerticalAlignment="Top"/>
+        <Label x:Name="lbHL" Content="-HL"  FontSize="16" Padding="0,0,0,0" VerticalContentAlignment="Center" HorizontalContentAlignment="Left" VerticalAlignment="Bottom" />
+
+    </Grid>
+</UserControl>

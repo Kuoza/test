@@ -66,6 +66,8 @@ namespace Karst
             SetShellRb();
             // напряжение аккуумулятора
             UpdateBatteryVolts();
+            // update start forbid status
+            UpdateForbidState();
         }
 
         private void btnRunExplorer_Click(object sender, RoutedEventArgs e)
@@ -222,6 +224,17 @@ namespace Karst
         {
             App.AccelInquiryL.RestartInquiry();
             App.AccelInquiryR.RestartInquiry();
+        }
+
+
+        private void UpdateForbidState()
+        {
+            cbForbidStart.IsChecked = App.DioDevice.ForbiddenState;
+        }
+
+        private void cbForbidStart_CheckedChanged(object sender, RoutedEventArgs e)
+        {
+            App.DioDevice.SetStartForbState(cbForbidStart.IsChecked.Value);
         }
     }
 }

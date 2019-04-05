@@ -11,7 +11,7 @@
     </UserControl.Resources>
     <Grid >
         <Label x:Name="lbHeader" Content="Скип &lt;Название&gt;" VerticalAlignment="Top" Height="40" BorderBrush="Black" BorderThickness="0,0,0,1" FontSize="22" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
-        
+
         <StackPanel x:Name="msgHVNoConn" HorizontalAlignment="Left" VerticalAlignment="Top" Orientation="Horizontal" Margin="20,40,0,0" Visibility="Visible">
             <Image Source="Icons/error-26.png" Width="26" Height="26"></Image>
             <TextBlock x:Name="txtHVNoConn" VerticalAlignment="Center" Margin="5,0,0,0">Нет связи с устройством...</TextBlock>
@@ -33,7 +33,7 @@
             <Image Source="Icons/error-26.png" Width="26" Height="26"></Image>
             <TextBlock x:Name="txtAccelNoConn" VerticalAlignment="Center" Margin="5,0,0,0">Нет связи с устройством...</TextBlock>
         </StackPanel>
-        
+
         <Label Content="X, Лобовые ускорения (mG)" HorizontalAlignment="Center" Margin="20,185,27,0" VerticalAlignment="Top" Height="35" Width="354" VerticalContentAlignment="Center" FontSize="18" HorizontalContentAlignment="Center"/>
         <local:AccelControl x:Name="acX" x:FieldModifier="private" HorizontalAlignment="Left" Margin="20,220,0,0" VerticalAlignment="Top" Foreground="#FF5B9BD5" Value="1200" BorderThickness="0"/>
         <Label Content="Y, Боковые ускорения (mG)" HorizontalAlignment="Center" Margin="20,275,26,0" VerticalAlignment="Top" Height="35" Width="354" VerticalContentAlignment="Center" FontSize="18" HorizontalContentAlignment="Center"/>
@@ -75,5 +75,8 @@
                 </DataGridTextColumn>
             </DataGrid.Columns>
         </DataGrid>
+        <Label x:Name="lbXmax" Content="1800" HorizontalAlignment="Left" Margin="322,260,0,0" VerticalAlignment="Top" Height="30" Width="53" FontSize="16" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" BorderThickness="1" BorderBrush="Black"/>
+        <Label x:Name="lbYmax" Content="1800" HorizontalAlignment="Left" Margin="322,350,0,0" VerticalAlignment="Top" Height="30" Width="53" FontSize="16" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" BorderThickness="1" BorderBrush="Black"/>
+        <Label x:Name="lbZmax" Content="1800" HorizontalAlignment="Left" Margin="322,440,0,0" VerticalAlignment="Top" Height="30" Width="53" FontSize="16" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" BorderThickness="1" BorderBrush="Black"/>
     </Grid>
 </UserControl>

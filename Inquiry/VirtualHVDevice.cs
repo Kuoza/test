@@ -30,7 +30,7 @@ namespace Karst
         {
             DateTime Now = DateTime.Now;
             int ticks = (int)((Now - StartTime).TotalMilliseconds / 100);   // 0.1sec quantums
-            int period = 600;   // 60 sec period
+            int period = 800;   // 60 sec period
             int ta = (ticks % period);   // diagram absolute time
             int t = ta % 100;   //  diagram relative range time
             
@@ -39,7 +39,8 @@ namespace Karst
 
             if (ta < 100)        {   Vsk = t * 10;   Hsk = (Vsk / 2) * t; }
             else if (ta < 200) { Vsk = 1000; Hsk = 1000 / 2 * 100 + 1000 * t; }
-            else { Vsk = 1000 - t * 10; Hsk = 1000 * 100 * 3 / 2 + (1000 + Vsk) / 2 * t; }
+            else if (ta < 300) { Vsk = 1000 - t * 10; Hsk = 1000 * 100 * 3 / 2 + (1000 + Vsk) / 2 * t; }
+            else { Vsk = 0; Hsk = 1000 * 100 * 4 / 2; }
 
             Vsk *= sign * -1;
             Hsk *= sign;
@@ -47,6 +48,10 @@ namespace Karst
 
             Hsk = -Hsk;
 
+            // shift Hsk
+            Hsk += (int)(App.Settings.H0 * 1000);
+
+            this._LastReceivedDate = DateTime.Now;
             return true;
         }
     }

@@ -60,6 +60,11 @@ namespace Karst.DB
         /// </summary>
         public double Vsk { get; set; }
 
+        /// <summary>
+        /// Absolute number of skip movement cycle
+        /// </summary>
+        public int AbsNsk { get; set; }
+
         public string Prop { get { return (SkipName == "L") ? "Л" : "П"; } }
 
         public string Direction
@@ -77,6 +82,19 @@ namespace Karst.DB
             get
             {
                 return (App.HUpDisplay) ? Hsk + App.Hskip : Hsk;
+            }
+        }
+
+        //public delegate int HskToStageDelegate(double Hsk);
+        //public HskToStageDelegate HskToStage;
+
+        public int StageNum
+        {
+            get
+            {
+                return HVInquiry.GetStageNum(this.Hsk);
+                //if (HskToStage != null) return HskToStage(this.Hsk);
+                //else return (int)Hsk;
             }
         }
 

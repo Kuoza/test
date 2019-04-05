@@ -25,6 +25,18 @@ namespace Karst
         /// </summary>
         public bool CanReadHVSimultaneous { get { return _CanReadHVSimultaneous; } }
 
+        protected bool _ProcessingNeeded = false;
+        /// <summary>
+        /// Requires processing
+        /// </summary>
+        public bool ProcessingNeeded { get { return _ProcessingNeeded; } }
+
+        protected DateTime _LastReceivedDate = new DateTime();
+        /// <summary>
+        /// datetime of last received package
+        /// </summary>
+        public DateTime LastReceivedDate { get { return _LastReceivedDate; } }
+
         // дескриптор COM-порта
         protected IntPtr Port;
         /// <summary>
@@ -37,9 +49,9 @@ namespace Karst
         // поток, ассоциированный с COM-портом или NetworkStream
         protected Stream Stream;
 
-        protected const int ReadIntervalTimeout = 40;
-        protected const int ReadTotalTimeoutConstant = 50;
-        protected const int WriteTotalTimeoutConstant = 40;
+        protected uint ReadIntervalTimeout = 40;
+        protected uint ReadTotalTimeoutConstant = 50;
+        protected uint WriteTotalTimeoutConstant = 40;
 
         public HVDevice()
         {

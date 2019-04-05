@@ -142,6 +142,8 @@ namespace Karst
         /// </summary>
         internal DeviceAccel Device;
 
+        internal InquirySync InquirySync;
+
         /// <summary>
         /// Сколько страниц флэш (256 б.) читаем за один запрос
         /// </summary>
@@ -221,6 +223,8 @@ namespace Karst
         /// Флаг, дающий команду останавить замер и заснуть
         /// </summary>
         protected bool DoStop = false;
+
+        public DateTime NextMaxUpdate = new DateTime();
 
         public override event EventHandler<DataRecievedEventArgs> DataReceived;
         public event EventHandler<DataRecievedEventArgs> OldDataReceived;
@@ -445,6 +449,9 @@ namespace Karst
             //buf = new short[DataStep * 2];
             int Errors = 0;             // число ошибок подряд
             int DataSpaceCount = 0;     // количество раз отставания данных (возвратов подряд пустых страниц)
+            int RebootsCount = 0;       // counter of sending Defrag command which reboots WiFi module
+            int InitInquiryAttempts = 0;
+
             TimeElapsed teCycle = new TimeElapsed(), 
                 teResponse = new TimeElapsed(), 
                 teData = new TimeElapsed();
@@ -468,6 +475,33 @@ namespace Karst
                 {
                     CheckTimeChange();
                     LastCyclePeriod = teCycle.Elapsed();
+
+                    // ask Sync manager to get access to port
+                    bool wasActive = this.InquirySync.IsActive(this);
+                    if (this.InquirySync.HandleConnection(this))
+                    {
+                        if (!wasActive)
+                        {
+                            // if we just handle port (become active), we have to init it
+                            bool init = Device.Init();
+                            App.Logger.Log(this.Name, "Получил управление соединением, инициализация соединения: " + (init ? "ОК" : "ошибка"));
+                        }
+                    }
+                    else
+                    {
+                        // another thread handles connection port
+                        if (wasActive)
+                        {
+                            string moreInfo = "";
+                            if (this.Device.Modbus.LastModbusResult == ModbusResult.BadSize)
+                            {
+                                moreInfo = "  (bytes = " + this.Device.Modbus.LastReadBytes + ")";
+                            }
+                            App.Logger.Log(this.Name, "Передал управление соединением, статус опроса: " + this.Status + ".   Соединение: " + this.Device.Modbus.LastModbusResult + moreInfo );
+                        }
+                        Thread.Sleep(PauseBetweenPosts);
+                        continue;
+                    }
 
                     // Перезагрузка, если требуется
                     if (DoReboot)
@@ -511,11 +545,14 @@ namespace Karst
                             DoRestartInquiry = false;
                             WasClearPage = false;
                             DataSpaceCount = 0;
+                            InitInquiryAttempts = 0;
                             // логирование
                             App.Logger.Log(this.Name, "Замер запущен. Стартовая страница = " + (FlashAddr >> 8));
                         }
                         else
                         {
+                            InitInquiryAttempts++;
+
                             if (Status == InquirerStatus.InitConnectionError)
                             {
                                 Status = InquirerStatus.NoConnection;
@@ -523,6 +560,15 @@ namespace Karst
                             }
                             if (Status != InquirerStatus.FlashEraseNeeding && Status != InquirerStatus.FlashErasing)
                                 Status = InquirerStatus.NoConnection;
+
+                            if (Status == InquirerStatus.NoConnection && InitInquiryAttempts % 300 == 3)
+                            {
+                                bool sent = Device.SendString("\n");
+                                Thread.Sleep(200);
+                                sent = Device.SendString("DEFRAG\n");
+                                App.Logger.Log(this.Name, "Неудачная инициализация: Отправка WiFi модулю команды DEFRAG..." + sent);
+                            }
+
                             // нет соединения - нет данных до текущего момента
                             FillZeros(DateTime.Now);
 
@@ -612,7 +658,7 @@ namespace Karst
                     {
                         wantReadLagPages = LagPagesPerRequest;
                         // тут еще можно ограничить число читаемых страниц, если мы на границе дальнего недокачанного участка
-                        while (ReceivedPages[LagFlashPage] && wantReadLagPages > 1)
+                        while (ReceivedPages[LagFlashPage] && wantReadLagPages > 1 &&  LagFlashPage < FlashPage)
                         {   // не качаем уже скачанные страницы (уменьшаем число страниц для скачивания)
                             LagFlashPage++;
                             wantReadLagPages--;
@@ -661,10 +707,15 @@ namespace Karst
                     // если ответ не был получен
                     if (sigs == null)
                     {
+                        double NoConnPeriod = (DateTime.Now - Device.Modbus.LastSuccessPostTime).TotalSeconds;
+
                         // ошибочный ответ
                         Thread.Sleep(PauseBetweenPosts);
                         WasClearPage = false;
                         Errors++;
+
+                        // TODO: log all bad answers
+                        App.Logger.Log(this.Name, "Ошибочный ответ: " + this.Device.Modbus.LastModbusResult + " " + this.Device.Modbus.LastReadBytes);
 
                         try
                         {
@@ -703,13 +754,39 @@ namespace Karst
                                     // Thread.Sleep(1000);
                                 }
                             }
+
+                            // reboot WiFi when no connection each 300 sec 
+                            if (Device.TransportProtocol == TransportProtocol.TCP  
+                                && (Device.Modbus.LastModbusResult == ModbusResult.WinError || Device.Modbus.LastModbusResult == ModbusResult.NoAnswer)
+                                && Device.Initialized)
+                            {
+                                if (NoConnPeriod >= (RebootsCount + 1) * 300)
+                                {
+                                    RebootsCount++;     // plan next reboot
+                                    //bool sent = Device.SendString("\n");
+                                    Thread.Sleep(1000);
+                                    bool sent = Device.SendString("+");
+                                    sent = Device.SendString("+");
+                                    sent = Device.SendString("+");
+                                    Thread.Sleep(1000);
+
+                                    sent = Device.SendString("DEFRAG\n");
+                                    //Thread.Sleep(1000);
+                                    //sent = Device.SendString("DEFRAG\n");
+                                    App.Logger.Log(this.Name, "Отправка WiFi модулю команды DEFRAG..." + sent);
+
+                                    Thread.Sleep(1000);
+                                    sent = Device.SendString("+");
+                                    sent = Device.SendString("+");
+                                    sent = Device.SendString("+");
+                                }
+                            }
                         }
                         catch (Exception exc)
                         {
                             App.Logger.LogError(this.Name + "Системная ошибка при проверке сокета... ", exc);
                         }                        
 
-                        double NoConnPeriod = (DateTime.Now - Device.Modbus.LastSuccessPostTime).TotalSeconds;
                         if (Errors == 5)
                         {
                             App.Logger.Log(this.Name, "Устройство не ответило полной страницей 5 раз за  " + NoConnPeriod.ToString("F2") + " сек. ModbusResult = " + Device.Modbus.LastModbusResult + /*App.Logger.LogHVStr(this) +*/ ". Ожидание");
@@ -733,6 +810,7 @@ namespace Karst
                             App.Logger.Log(this.Name, "Получен ответ от устройства. Связь восстановлена.");
                         }
                         Errors = 0;
+                        RebootsCount = 0;
                     }
 
                     // получена пустая страница (новых данных нет)
@@ -926,6 +1004,7 @@ namespace Karst
             finally
             {
                 App.Logger.Log(this.Name, "--- ЗАВЕРШЕНИЕ ПОТОКА ОПРОСА ---");
+                // TODO: close connection in case of Sync enabled
                 if (Device != null)
                 {
                     if (DoStopWhenExit) TryTimes(Device.StopMeasure(), 6);
@@ -1047,8 +1126,8 @@ namespace Karst
 
     public class DataRecievedEventArgs : EventArgs
     {
-        private long Index;
-        private long p;
+        //private long Index;
+        //private long p;
 
         /// <summary>
         /// Номер индекса, с которого поступили данные

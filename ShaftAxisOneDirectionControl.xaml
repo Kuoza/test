@@ -1,0 +1,36 @@
+﻿<UserControl x:Class="Karst.ShaftAxisOneDirectionControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Karst"
+             mc:Ignorable="d" 
+             d:DesignHeight="520" d:DesignWidth="200">
+    <Grid>
+        <Label Content="Отклон." VerticalAlignment="Top" Height="20" BorderBrush="Black" FontSize="12" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Padding="5,2" Margin="-13,0,0,0" HorizontalAlignment="Left" Width="62"/>
+        <local:MoveDirectTriangle x:Name="triangle1" HorizontalAlignment="Left" Height="16" Margin="12,20,0,0" VerticalAlignment="Top" Width="16" RenderTransformOrigin="0.5,0.5"/>
+        <local:ShaftControl x:Name="Deviation" HorizontalAlignment="Left" Height="466" Margin="7,44,0,10" VerticalAlignment="Top" Width="26" BorderThickness="1" BorderBrush="Blue"/>
+
+        <Label Content="Средн." VerticalAlignment="Top" Height="20" BorderBrush="Black" FontSize="12" VerticalContentAlignment="Center" HorizontalContentAlignment="Left" Padding="5,2" Margin="49,0,0,0" HorizontalAlignment="Left" Width="56"/>
+        <local:MoveDirectTriangle x:Name="triangle2" HorizontalAlignment="Left" Height="16" Margin="54,20,0,0" VerticalAlignment="Top" Width="16" RenderTransformOrigin="0.5,0.5"/>
+        <local:ShaftControl x:Name="Average" HorizontalAlignment="Left" Height="466" Margin="49,44,0,10" VerticalAlignment="Top" Width="26" BorderThickness="1" BorderBrush="Blue"/>
+
+        <Label Content="Посл." VerticalAlignment="Top" Height="20" BorderBrush="Black" FontSize="12" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Padding="5,2" Margin="89,0,11,0" />
+        <local:MoveDirectTriangle x:Name="triangle3" Height="16" Margin="0,20,50,0" VerticalAlignment="Top" RenderTransformOrigin="0.5,0.5" HorizontalAlignment="Right" Width="16" />
+        <UniformGrid Margin="89,44,11,10" Rows="1" >
+            <local:ShaftControl x:Name="History1" HorizontalAlignment="Left" Height="466" VerticalAlignment="Top" BorderThickness="1,1,0,1" BorderBrush="Blue"/>
+            <local:ShaftControl x:Name="History2" HorizontalAlignment="Left" Height="466" VerticalAlignment="Top" BorderThickness="1,1,0,1" BorderBrush="Blue"/>
+            <local:ShaftControl x:Name="History3" HorizontalAlignment="Left" Height="466" VerticalAlignment="Top" BorderThickness="1,1,0,1" BorderBrush="Blue"/>
+            <local:ShaftControl x:Name="History4" HorizontalAlignment="Left" Height="466" VerticalAlignment="Top" BorderThickness="1,1,0,1" BorderBrush="Blue"/>
+            <local:ShaftControl x:Name="History5" HorizontalAlignment="Left" Height="466" VerticalAlignment="Top" BorderThickness="1,1,0,1" BorderBrush="Blue"/>
+            <local:ShaftControl x:Name="History6" HorizontalAlignment="Left" Height="466" VerticalAlignment="Top" BorderThickness="1,1,0,1" BorderBrush="Blue"/>
+            <local:ShaftControl x:Name="History7" HorizontalAlignment="Left" Height="466" VerticalAlignment="Top" BorderThickness="1,1,0,1" BorderBrush="Blue"/>
+            <local:ShaftControl x:Name="History8" HorizontalAlignment="Left" Height="466" VerticalAlignment="Top" BorderThickness="1,1,0,1" BorderBrush="Blue"/>
+            <local:ShaftControl x:Name="History9" HorizontalAlignment="Left" Height="466" VerticalAlignment="Top" BorderThickness="1,1,0,1" BorderBrush="Blue"/>
+            <local:ShaftControl x:Name="History10" HorizontalAlignment="Left" Height="466" VerticalAlignment="Top" BorderThickness="1,1,0,1" BorderBrush="Blue"/>
+        </UniformGrid>
+
+
+
+    </Grid>
+</UserControl>

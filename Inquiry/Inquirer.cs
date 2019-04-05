@@ -81,6 +81,7 @@ namespace Karst
                 // дейстовать, если разница более 10 сек.
                 //App.AccelInquiryL.StartTime = App.AccelInquiryR.StartTime = App.HVInquiry.StartTime = this.StartTime + diff;
             }
+            // !! ЕЩЕ был косяк, что при выходе на докачку происходит LagFlashPage > FlashPage  - использовать это?
             LastCheckTime = Now;
         }
 

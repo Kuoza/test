@@ -14,8 +14,13 @@ namespace Karst.DB
         // TODO: ПОДЛКЮЧЕНИЕ К БД ТЕПЕРЬ В НАСТРОЙКАХ !!!
         //public static string DataSource = @"(localdb)\MSSQLLocalDB";  // mssql enterprise
         public static string DbName = "Karst.DB.KarstContext";
+        //public static string DbName = "Karst.DB.v2";
 
         public DbSet<AlarmMessage> AlarmMessages { get; set; }
+
+        public DbSet<Cycle> Cycles { get; set; }
+
+        public DbSet<StageLoads> StageLoads { get; set; }
 
         public KarstContext(string connectionString) 
             : base(connectionString)

@@ -1,6 +1,7 @@
 ﻿using Karst.DB;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -32,6 +33,7 @@ namespace Karst
         private long FromIndex = 0;
 
         private long LastDBIndexL, LastDBIndexR = 0;
+        private long LastHlTopIndex = 0, LastHrTopIndex = 0;
 
         //private int[] Xl, Yl, Zl, Xr, Yr, Zr, H, V;
         private InquiredSignals SigSet;
@@ -62,10 +64,12 @@ namespace Karst
         /// </summary>
         public event EventHandler NewAlarmAdded;
 
+        private double[] Stages;
+
         /// <summary>
         /// Пределы по осям в mG, превышение которых приводит к появлению аларма
         /// </summary>
-        public int AccelAlarmLimit { get; set; }
+        public int AccelHighAlarmLimit { get; set; }
 
         private WriterState LoldWriter = new WriterState() { inq = App.AccelInquiryL, Forward = false };
         private WriterState LactWriter = new WriterState() { inq = App.AccelInquiryL };
@@ -82,9 +86,194 @@ namespace Karst
             App.AccelInquiryR.OldDataReceived += AccelInquiryR_OldDataReceived;
             App.AccelInquiryR.DataReceived += AccelInquiryR_DataReceived;
             App.HVInquiry.DataReceived += HVInquiry_DataReceived;
+            App.HVInquiry.HlCycleEnded += HVInquiry_HlCycleEnded;
+            App.HVInquiry.HrCycleEnded += HVInquiry_HrCycleEnded;
 
             dT = new TimeSpan(App.CombSigs.Resolution * 10000);
-            AccelAlarmLimit = 1000;
+            AccelHighAlarmLimit = 1000;
+            this.Stages = HVInquiry.Stages;
+        }
+
+        private void AddCycleToDb(Cycle cycle)
+        {
+            // вставка записи в БД  (создание контекста каждый раз практически Не увеличивает время вставки, ~25 мсек.) 
+            try
+            {
+                TimeElapsed te = new TimeElapsed();
+                using (DB.KarstContext db = new KarstContext())
+                {
+                    db.Cycles.Add(cycle);
+                    db.SaveChanges();
+                }
+                //AddToDbTime = te.Elapsed();
+            }
+            catch (System.Data.Entity.Core.ProviderIncompatibleException exc)
+            {
+                string errmsg = App.Logger.LogError("AddCycleToDb ProviderIncompatibleException: Не удается найти MS SQL LocalDB.", exc);
+                MessageBox.Show(errmsg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        public int? GetBeginCycleForDay(DateTime dt)
+        {
+            using (DB.KarstContext db = new KarstContext())
+            {
+                // fing datetime range
+                DateTime dayStart = dt.Date.AddHours(App.Settings.DayBeginHour);
+                DateTime dayEnd = dayStart.AddDays(1);
+                if (dt < dayStart)
+                {
+                    dayEnd = dayStart;
+                    dayStart = dayStart.AddDays(-1);
+                }
+
+                var cycles = from m in db.Cycles
+                             where m.Time > dayStart
+                             select m;
+
+                int? nsk = cycles.Min(msg => (int?)msg.AbsNsk);
+                return nsk;
+                //return (nsk.HasValue)? nsk.Value : this.LastNsk;
+            }
+        }
+
+        public int? GetEndCycleForDay(DateTime dt)
+        {
+            using (DB.KarstContext db = new KarstContext())
+            {
+                // fing datetime range
+                DateTime dayStart = dt.Date.AddHours(App.Settings.DayBeginHour);
+                DateTime dayEnd = dayStart.AddDays(1);
+                if (dt < dayStart)
+                {
+                    dayEnd = dayStart;
+                    dayStart = dayStart.AddDays(-1);
+                }
+
+                var cycles = from m in db.Cycles
+                             where m.Time < dayEnd
+                             select m;
+
+                int? nsk = cycles.Max(msg => (int?)msg.AbsNsk);
+                return nsk;
+                //return (nsk.HasValue) ? nsk.Value : 1;
+            }
+        }
+
+        private void HVInquiry_HlCycleEnded(object sender, EventArgs e)
+        {
+            this.LastNsk++;
+
+            // save event of skip arriving
+            Cycle cycle = new Cycle
+            {
+                Time = DateTime.Now,
+                AbsNsk = this.LastNsk,
+                Hsk = App.HVInquiry.Hl_last,
+                SkipName = "L"
+            };
+            this.AddCycleToDb(cycle);
+
+            // save current Hsk index to wait accel inquirer for data downloading till this index
+            long indexToWait = App.HVInquiry.Index;
+            long lastCycleBeginIndex = LastHlTopIndex;
+            int LastNsk = this.LastNsk;
+
+            // TODO: call if from WriteOldData or CheckAccelExceed instead of delay
+            // Postpone and write loads if data is ready
+            // from LastHlTopIndex --- to current App.HVInquiry.Index;
+            Task.Delay(App.Settings.WriteStageLoadsDelay).ContinueWith(t =>
+            {
+                AnalyzeAndSaveCycleLoads(indexToWait, lastCycleBeginIndex, LastNsk, App.AccelInquiryL);
+            });
+            // continue analyzing from the index we've finished
+            LastHlTopIndex = indexToWait;
+        }
+
+        private void HVInquiry_HrCycleEnded(object sender, EventArgs e)
+        {
+            // save event of skip arriving
+            Cycle cycle = new Cycle
+            {
+                Time = DateTime.Now,
+                AbsNsk = this.LastNsk,
+                Hsk = App.HVInquiry.Hr_last,
+                SkipName = "R"
+            };
+            this.AddCycleToDb(cycle);
+
+            // save current Hsk index to wait accel inquirer for data downloading till this index
+            long indexToWait = App.HVInquiry.Index;
+            long lastCycleBeginIndex = LastHrTopIndex;
+            int LastNsk = this.LastNsk;
+
+            // Postpone and write loads if data is ready
+            // from LastHlTopIndex --- to current App.HVInquiry.Index;
+            Task.Delay(7000).ContinueWith(t =>
+            {
+                AnalyzeAndSaveCycleLoads(indexToWait, lastCycleBeginIndex, LastNsk, App.AccelInquiryR);
+            });
+            // continue analyzing from the index we've finished
+            LastHrTopIndex = indexToWait;
+        }
+
+        private void AnalyzeAndSaveCycleLoads(long indexToWait, long lastCycleBeginIndex, int LastNsk, AccelInquiry inquirer)
+        {
+            if (inquirer.Index >= indexToWait)
+            {
+                TimeElapsed te = new TimeElapsed();
+                StageLoads[] stageLoadsPos = new StageLoads[HVInquiry.Stages.Length];
+                StageLoads[] stageLoadsNeg = new StageLoads[HVInquiry.Stages.Length];
+                for (int j = 0; j < HVInquiry.Stages.Length; j++)
+                {
+                    stageLoadsPos[j] = new StageLoads() {
+                        SkipName = (inquirer == App.AccelInquiryL)? "L" : "R",
+                        AbsNsk = LastNsk,
+                        Direction = +1,
+                        StageNum = j + HVInquiry.StageOffset
+                    };
+                    stageLoadsNeg[j] = new StageLoads() {
+                        SkipName = (inquirer == App.AccelInquiryL) ? "L" : "R",
+                        AbsNsk = (inquirer == App.AccelInquiryL) ? LastNsk : LastNsk - 1,       // right skip stores data for last skip
+                        Direction = -1,
+                        StageNum = j + HVInquiry.StageOffset
+                    };
+                }
+                int lastStage = HVInquiry.StageOffset;
+
+                for (long i = lastCycleBeginIndex; i < indexToWait; i++)
+                {
+                    // get Hsk
+                    double H = ((inquirer == App.AccelInquiryL)? App.HVInquiry.Hl[i] : App.HVInquiry.Hr[i]) / 1000;
+                    double V = ((inquirer == App.AccelInquiryL) ? App.HVInquiry.Vl(i) : App.HVInquiry.Vr(i)) / 100;
+
+                    // search from last index -1 for faster lookup
+                    int currentStage = HVInquiry.GetStageNum(H, lastStage - HVInquiry.StageOffset - 1);
+                    if (currentStage != lastStage)
+                    {
+                        // if stage changed, search again
+                        currentStage = HVInquiry.GetStageNum(H);
+                    }
+                    lastStage = currentStage;
+
+                    // get stage
+                    StageLoads stageLoad = (V > 0) ? stageLoadsPos[currentStage - HVInquiry.StageOffset] : stageLoadsNeg[currentStage - HVInquiry.StageOffset];
+                    // looking for a maximum by each axis
+                    if (Math.Abs(inquirer.X[i]) > stageLoad.X) stageLoad.X = (Math.Abs(inquirer.X[i]));
+                    if (Math.Abs(inquirer.Y[i]) > stageLoad.Y) stageLoad.Y = (Math.Abs(inquirer.Y[i]));
+                    if (Math.Abs(inquirer.Z[i]) > stageLoad.Z) stageLoad.Z = (Math.Abs(inquirer.Z[i]));
+                }
+                TimeSpan TimeToFillLoadsForCycle = te.Elapsed();
+
+                // Save loads in DB (bulk insert)
+                using (DB.KarstContext db = new KarstContext())
+                {
+                    db.StageLoads.AddRange(stageLoadsNeg);
+                    db.StageLoads.AddRange(stageLoadsPos);
+                    db.SaveChanges();
+                }
+                TimeSpan TimeToInsertLoadsToDb = te.Elapsed();
+            }
         }
 
         /// <summary>
@@ -103,6 +292,9 @@ namespace Karst
         {
             Directory.CreateDirectory(DataPath);
 
+            // update cache of last Nsk by reading
+            LastNsk = LastNsk;
+
             while (DoInquiry)
             {
                 archiveNeededEvent.WaitOne();
@@ -116,7 +308,7 @@ namespace Karst
         }
 
         /// <summary>
-        /// Запись последних поступивших данных в Архив, выполняется только одним основным потоком архивирования
+        /// OBSOLETE: Запись последних поступивших данных в Архив, выполняется только одним основным потоком архивирования
         /// </summary>
         private void WriteInArchive()
         {
@@ -162,7 +354,7 @@ namespace Karst
 
             int limitX, limitY, limitZ;
             int maxX = 0, maxY = 0, maxZ = 0;
-            limitX = limitY = limitZ = AccelAlarmLimit;
+            limitX = limitY = limitZ = AccelHighAlarmLimit;
 
             long exceedIndex = 0;
             int r = (ToIndex > LastDbIndex) ? 1 : -1;   // реверс для обратной закачки
@@ -222,6 +414,7 @@ namespace Karst
                         Vsk = (inq == App.AccelInquiryL) ? (double)App.HVInquiry.Vl(exceedIndex) / 100 : (double)App.HVInquiry.Vr(exceedIndex) / 100,
                         // разные Hsk в БД для разных скипов
                         Hsk = (inq == App.AccelInquiryL) ? App.HVInquiry.Hl[exceedIndex] : App.HVInquiry.Hr[exceedIndex],
+                        AbsNsk = this.LastNsk,
                     };
                     msg.Hsk = (double)msg.Hsk / 1000;
 
@@ -252,6 +445,171 @@ namespace Karst
             }
 
             LastDbIndex = ToIndex;
+        }
+
+
+        // cache of MaxNsk
+        private int _LastNsk = -1;
+        public int LastNsk
+        {
+            get
+            {
+                if (_LastNsk < 0)
+                {
+                    // load in cache from DB for the first time
+                    _LastNsk = this.FetchMaxNsk() + 1;
+                }
+                return _LastNsk;
+            }
+            set
+            {
+                _LastNsk = value;
+            }
+        }
+
+        public int FetchMaxNsk()
+        {
+            int Nsk = 0;
+            using (DB.KarstContext db = new KarstContext())
+            {
+                int? nsk = db.AlarmMessages.Max(msg => (int?)msg.AbsNsk);
+                if (nsk == null) Nsk = 1; else Nsk = nsk.Value;
+            }
+            if (Nsk <= 0) Nsk = 1;
+            return Nsk;
+        }
+
+        // (OBSOLETE) Get Alarm Messages (from consolidated alarm table) for several cycles 
+        public System.Collections.ObjectModel.ObservableCollection<AlarmMessage> DataForCycle(int Nsk, string skipName, string sort = "", int cycles = 1)
+        {
+            using (DB.KarstContext db = new KarstContext())
+            {
+                var msgs = from m in db.AlarmMessages
+                           where m.SkipName == skipName
+                           where m.AbsNsk >= Nsk
+                           where m.AbsNsk <  Nsk + cycles
+                           select m;
+
+                // сортировка по времени
+                if (sort == "timeDesc")
+                {
+                    msgs = msgs.OrderByDescending(m => m.Time);
+                }
+                msgs.Load();
+                return db.AlarmMessages.Local;
+            }
+        }
+
+        //public System.Collections.ObjectModel.ObservableCollection<StageLoads> LoadStagesData(int Nsk, int cycles, string skipName, short Direction)
+        public IEnumerable<StageLoads> LoadStagesData(int Nsk, int cycles, string skipName, short Direction)
+        {
+            using (DB.KarstContext db = new KarstContext())
+            { 
+                var loadsOnStage = from m in db.StageLoads
+                                   where m.SkipName == skipName
+                                   where m.AbsNsk >= Nsk
+                                   where m.AbsNsk < Nsk + cycles
+                                   select m;
+
+                // filter by Direction if it's set
+                string where = "";
+                if (Direction != 0)
+                {
+                    loadsOnStage = loadsOnStage.Where(m => m.Direction == Direction);
+                    where = " AND Direction=" + Direction; 
+                }
+
+                // сортировка by number of skip
+                loadsOnStage = loadsOnStage.OrderBy(m => m.AbsNsk);
+
+                var res = db.StageLoads.SqlQuery("select * from StageLoads where SkipName=@p0 AND AbsNsk>=@p1 AND AbsNsk<@p2" + where + " ORDER BY AbsNsk", skipName, Nsk, Nsk + cycles).ToList<StageLoads>();
+                return res;
+
+
+                loadsOnStage.Load();
+                return loadsOnStage.ToList<StageLoads>();
+
+                /*  
+                // VERY SLOW CODE
+                return db.StageLoads.Local;
+                */
+            }
+        }
+
+        public IEnumerable<StageLoads> FilterStagesData(int Nsk, int cycles, string skipName, short Direction, IEnumerable<StageLoads> data)
+        {
+            var loadsOnStage = from m in data
+                                where m.SkipName == skipName
+                                where m.AbsNsk >= Nsk
+                                where m.AbsNsk < Nsk + cycles
+                                select m;
+
+            // filter by Direction if it's set
+            if (Direction != 0)
+                loadsOnStage = loadsOnStage.Where(m => m.Direction == Direction);
+
+            // сортировка by number of skip
+            loadsOnStage = loadsOnStage.OrderBy(m => m.AbsNsk);
+
+            return loadsOnStage;
+        }
+
+        public List<StageLoads> DataByStages(IEnumerable<StageLoads> data = null)
+        {
+            Dictionary<int, StageLoads> stages = new Dictionary<int, StageLoads>();
+            foreach (StageLoads stageLoad in data)
+            {
+                int stageNum = (int)stageLoad.StageNum;
+                StageLoads saved;
+                if (!stages.TryGetValue(stageNum, out saved))
+                {
+                    stages.Add(stageNum, stageLoad);
+                    // temporarily use NearAlarms to count number of sum arguments
+                    stages[stageNum].NearAlarms = 1;
+                } else
+                {
+                    // sum loads
+                    saved.X += stageLoad.X;
+                    saved.Y += stageLoad.Y;
+                    saved.Z += stageLoad.Z;
+                    saved.NearAlarms++;
+                }
+            }
+            // get Average
+            List<StageLoads> result = new List<StageLoads>();
+            foreach (KeyValuePair<int, StageLoads> elem in stages)
+            {
+                StageLoads stage = elem.Value;
+                stage.X /= stage.NearAlarms;
+                stage.Y /= stage.NearAlarms;
+                stage.Z /= stage.NearAlarms;
+                result.Add(stage);
+            }
+
+            return result;
+        }
+
+        // Returns triggered Stages count list in descending order
+        public List<StageTriggerCount> GroupByStage(int NskBegin, int NskEnd, string skipName, int alarmValue)
+        {
+            using (DB.KarstContext db = new KarstContext())
+            {
+                var groupedStages = from m in db.StageLoads
+                                   where m.SkipName == skipName
+                                   where m.AbsNsk >= NskBegin
+                                   where m.AbsNsk < NskEnd
+                                   where m.X > alarmValue || m.Y > alarmValue
+                                   group m by m.StageNum into y
+                                   select new StageTriggerCount { StageNum = y.Key, Count = y.Count(),
+                                       CountPos = y.Count(sl => sl.Direction == 1),
+                                       CountNeg = y.Count(sl => sl.Direction == -1),
+                                   };
+
+                // сортировка by number of skip
+                groupedStages = groupedStages.OrderByDescending(m => m.Count).ThenByDescending(m => m.StageNum);
+
+                return groupedStages.ToList();
+            }
         }
 
         void CombSigs_DataReceived(object sender, EventArgs e)

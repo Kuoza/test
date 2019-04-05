@@ -24,10 +24,15 @@ namespace Karst
         public static DeviceAccel DeviceL;
         public static DeviceAccel DeviceR;
         public static HVDevice DeviceHV;
+        public static DioDevice DioDevice;
 
         public static AccelInquiry AccelInquiryL;
         public static AccelInquiry AccelInquiryR;
         public static HVInquiry HVInquiry;
+        public static DioInquiry DioInquiry;
+        public static SSI_Processor SSI_Processor;
+
+        public static InquirySync InquirySync;
 
         public static CombinedSignals CombSigs;
 
@@ -37,11 +42,15 @@ namespace Karst
 
         public static SaveProgressWindow SaveManager;
         public static LowBatteryWindow LowBatteryManager;
-        
+
+        internal static Properties.Settings Settings;
+
         /// <summary>
         /// Показывать статистику в главном окне (ось Y - число таймаутов, ось Z - время приема посл. посылки)
         /// </summary>
         public static bool StatMode = false;
+
+        public static bool DemoMode = false;
 
         /// <summary>
         /// Пересчитывать положение скипа по верхней приемной площадке
@@ -55,9 +64,11 @@ namespace Karst
         protected override void OnStartup(StartupEventArgs e)
         {
             Properties.Settings Settings = Karst.Properties.Settings.Default;
+            App.Settings = Settings;
 
             // инициализация БД
             if (Settings.DataSourceProvider != "") KarstContext.DataSource = Settings.DataSourceProvider;
+            if (Settings.DataDbName != "") KarstContext.DbName = Settings.DataDbName;
             System.IO.Directory.CreateDirectory(Settings.DataPath);
             KarstContext.DataPath = Settings.DataPath;
             Database.SetInitializer(new MigrateDatabaseToLatestVersion<KarstContext, Karst.Migrations.Configuration>());
@@ -71,12 +82,14 @@ namespace Karst
                 DeviceL = new VirtualDevice();
                 DeviceR = new VirtualDevice();
                 DeviceHV = new VirtualHVDevice();
+                DemoMode = true;
             }
             else
             {
                 DeviceL = new DeviceAccel();
                 DeviceR = new DeviceAccel();
-                DeviceHV = new RpuHVDevice();
+                //DeviceHV = new RpuHVDevice();
+                DeviceHV = new SSI_HVDevice();
                 //DeviceHV = new VirtualHVDevice();
             }
 
@@ -125,6 +138,30 @@ namespace Karst
 
             DeviceHV.ComPortNumber = Settings.HSkipPort;
 
+            // creating Ipc Con device manager
+            DioDevice = new DioDevice
+            {
+                ComPortNumber = Settings.OutputPort,
+                BaudRate = 9600
+            };
+
+            // processor of SSI signal, transform SSI to effective Hsk
+            SSI_Processor = SSI_Processor.LoadFromFile();
+            SSI_Processor.H0 = (int)(Settings.H0 * 1000);
+            SSI_Processor.HL = (int)(Settings.HL * 1000);
+
+            // creating device access synchronizer
+            App.InquirySync = new InquirySync();
+            if (Settings.SkipPortL.Trim() == Settings.SkipPortR.Trim())
+            {
+                // enable it in case of same port addresses
+                App.InquirySync.Enabled = true;
+            }
+            else
+            {
+                App.InquirySync.Enabled = false;
+            }
+
             // Иницализация Количества сигналов и Их номеров
             AtmelDevice.Signals.FastSignalsCount = 4;
             AtmelDevice.Signals.FastSignalsBin = 0x47;
@@ -138,6 +175,7 @@ namespace Karst
 
             // Создание Опрашивателей
             AccelInquiryL = new AccelInquiry(DeviceL);
+            AccelInquiryL.InquirySync = App.InquirySync;
             AccelInquiry_LThread = new Thread(new ThreadStart(AccelInquiryL.Start));
             AccelInquiry_LThread.Priority = ThreadPriority.Highest;
             AccelInquiryL.Resolution = Settings.Resolution;
@@ -154,6 +192,7 @@ namespace Karst
             AccelInquiryL.LagPagesPerRequest = Settings.LagPagesPerRequest;
 
             AccelInquiryR = new AccelInquiry(DeviceR);
+            AccelInquiryR.InquirySync = App.InquirySync;
             AccelInquiry_RThread = new Thread(new ThreadStart(AccelInquiryR.Start));
             AccelInquiry_RThread.Priority = ThreadPriority.Highest;
             AccelInquiryR.Resolution = Settings.Resolution;
@@ -177,11 +216,20 @@ namespace Karst
             HVInquiry.H0 = (int)(Settings.H0 * 1000);
             HVInquiry.HL = (int)(Settings.HL * 1000);
             HVInquiry.HSkipIndex = Settings.HSkipIndex;
+            HVInquiry.Processor = SSI_Processor;
             App.Hskip = Settings.Hskip;
+
+            // ICP CON inquirer
+            DioInquiry = new DioInquiry(DioDevice);
+            DioInquiry_Thread = new Thread(new ThreadStart(DioInquiry.Start));
+            DioInquiry_Thread.Priority = ThreadPriority.Normal;
+            DioInquiry.Resolution = 100;    // 100 ms
+            DioInquiry.Name = "ICP_CON";
 
             // задание времени старта опроса
             DateTime startTime = DateTime.Now.AddSeconds(0.5);
-            AccelInquiryL.StartTime = AccelInquiryR.StartTime = HVInquiry.StartTime = startTime;
+            AccelInquiryL.StartTime = AccelInquiryR.StartTime = HVInquiry.StartTime = DioInquiry.StartTime = startTime;
+            AccelInquiryL.NextMaxUpdate = AccelInquiryR.NextMaxUpdate = startTime.AddSeconds(7.0);
 
             // Creating Combiner
             CombSigs = new CombinedSignals(AccelInquiryL, AccelInquiryR, HVInquiry);
@@ -190,7 +238,7 @@ namespace Karst
             Archive = new Archive();
             Archive.DataPath = Settings.DataPath;
             Archive.CopyPath = Settings.CopyPath;
-            Archive.AccelAlarmLimit = Settings.AccelAlarmLimit;
+            Archive.AccelHighAlarmLimit = Settings.AccelHighAlarmLimit;
             Thread Archive_Thread = new Thread(new ThreadStart(Archive.DoArchive));
             //Archive_Thread.Start();
 
@@ -207,13 +255,14 @@ namespace Karst
             Logger.Log("Запуск программы");
         }
 
-        private static Thread AccelInquiry_LThread, AccelInquiry_RThread, HVInquiry_Thread;
+        private static Thread AccelInquiry_LThread, AccelInquiry_RThread, HVInquiry_Thread, DioInquiry_Thread;
         public static void StartInquiry()
         {
             // Starting the inquiry threads
             App.AccelInquiry_LThread.Start();
             App.AccelInquiry_RThread.Start();
-            App.HVInquiry_Thread.Start();            
+            App.HVInquiry_Thread.Start();
+            App.DioInquiry_Thread.Start();
         }
 
         protected override void OnExit(ExitEventArgs e)
@@ -227,6 +276,7 @@ namespace Karst
             AccelInquiryL.Stop();
             AccelInquiryR.Stop();
             HVInquiry.Stop();
+            DioInquiry.Stop();
 
             Archive.Stop();
             Logger.Stop();

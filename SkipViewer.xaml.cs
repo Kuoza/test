@@ -54,6 +54,23 @@ namespace Karst
             set { acZ.Value = value; }
         }
 
+        public double maxX
+        {
+            get { return (double)lbXmax.Content; }
+            set { lbXmax.Content = value; }
+        }
+        public double maxY
+        {
+            get { return (double)lbYmax.Content; }
+            set { lbYmax.Content = value; }
+        }
+        public double maxZ
+        {
+            get { return (double)lbZmax.Content; }
+            set { lbZmax.Content = value; }
+        }
+
+
         public Brush BrushX
         {
             get { return acX.ForeBrush; }

@@ -1,0 +1,111 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Web.Script.Serialization;
+
+namespace Karst
+{
+    public class SSI_Processor
+    {
+        /// <summary>
+        /// Вернхяя точка ствола (в мм, точнее - в единицах значений, получаемых с контроллера)
+        /// </summary>
+        public int H0 { get; set; }
+        /// <summary>
+        /// Нижняя точка ствола (в мм, точнее - в единицах значений, получаемых с контроллера)
+        /// </summary>
+        public int HL { get; set; }
+
+        public int SSI_L { get; set; }
+        public int SSI_R { get; set; }
+
+        public bool AutoKfi { get; set; }
+
+        public double Kfi { get; set; }
+
+        private int prevSSI;
+        public int PrevSSI { get { return prevSSI; } }
+
+        private const int MaxSSI = 16777215;
+
+        public SSI_Processor()
+        {
+            this.AutoKfi = true;
+            this.Kfi = 1.0;
+        }
+
+        private int InLoop(int ssi)
+        {
+            if (Math.Abs(ssi) > (MaxSSI >> 1))
+            {
+                if (ssi > 0)
+                    return (ssi - MaxSSI);
+                else
+                    return (ssi + MaxSSI);
+            }
+            else
+            {
+                return ssi;
+            }
+        }
+
+        public void Process(int ssiH, int ssiV, out int HskL, out int HskR, out int Vsk)
+        {
+            if (this.AutoKfi && SSI_L != SSI_R)
+            {
+                this.Kfi = (double)(H0 - HL) / InLoop(SSI_L - SSI_R);
+            }
+            HskL = (int)( + InLoop(ssiH - SSI_L) * Kfi + H0);
+            HskR = (int)( - InLoop(ssiH - SSI_R) * Kfi + H0);
+            Vsk = (int)(ssiV * Kfi / 10);
+
+            this.prevSSI = ssiH;
+        }
+
+        public void Calibrate(DioDevice dio)
+        {
+            // TODO: check date/time of prevSSI
+            if (dio.UpL && !dio.UpR)
+            {
+                this.SSI_L = this.prevSSI;
+
+                this.SaveToFile();
+            }
+            else if (dio.UpR && !dio.UpL)
+            {
+                this.SSI_R = this.prevSSI;
+
+                this.SaveToFile();
+            }
+        }
+
+        public void SaveToFile()
+        {
+            string json = new JavaScriptSerializer().Serialize(this);
+
+            string exePath = System.Reflection.Assembly.GetExecutingAssembly().Location;
+            string dirName = System.IO.Path.GetDirectoryName(exePath);
+
+            StreamWriter File = new StreamWriter(dirName + @"\" + "ssi.json", false);
+            File.Write(json);
+            File.Close();
+        }
+
+        public static SSI_Processor LoadFromFile()
+        {
+            string exePath = System.Reflection.Assembly.GetExecutingAssembly().Location;
+            string dirName = System.IO.Path.GetDirectoryName(exePath);
+
+            StreamReader File = new StreamReader(dirName + @"\" + "ssi.json", true);
+            string json = File.ReadToEnd();
+            File.Close();
+
+            SSI_Processor ret = (SSI_Processor)new JavaScriptSerializer().Deserialize(json, typeof(SSI_Processor));
+
+            return ret;
+        }
+    }
+}

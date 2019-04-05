@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -13,6 +14,8 @@ namespace Karst
         public CycledArray<int> H;
         public CycledArray<int> V;
         public CycledArray<int> H2;
+
+        public SSI_Processor Processor;
 
         public CycledArray<int> Hl
         {
@@ -61,9 +64,16 @@ namespace Karst
         public override event EventHandler<DataRecievedEventArgs> DataReceived;
 
         /// <summary>
+        /// Movement cycle ends if skip is closer to H0 than CycleEndedDelta mm
+        /// </summary>
+        public int CycleEndedDelta = 2000;
+        public event EventHandler HlCycleEnded;
+        public event EventHandler HrCycleEnded;
+
+        /// <summary>
         /// Задержка перед выполнением следующего цикла чтения данных (мс)
         /// </summary>
-        public const int PauseBetweenPosts = 10;
+        public const int PauseBetweenPosts = 5;
 
         /// <summary>
         /// Время последнего чтения Hsk
@@ -73,6 +83,19 @@ namespace Karst
         /// Время последнего чтения Vsk
         /// </summary>
         public TimeSpan LastVskReadTime;
+        public TimeSpan QueryTimeSum = new TimeSpan(0);
+        public long TotalRequests = 0;
+        /// <summary>
+        /// How much indexes were filled by linear
+        /// </summary>
+        public long Skips = 0;
+
+        /// <summary>
+        /// array of coordinates of stages
+        /// </summary>
+        public static double[] Stages;
+        public static int StageOffset = 0;
+        public static double[] StagesThreshold;
 
         public HVInquiry(HVDevice device)
         {
@@ -81,6 +104,86 @@ namespace Karst
             H2 = new CycledArray<int>(Length);
             Device = device;
             Status = InquirerStatus.Initialization;
+
+            // read Stages.csv file
+            try
+            {
+                HVInquiry.Stages = this.LoadStagesFromFile();
+            }
+            catch (SystemException exc)
+            {
+                MessageBox.Show("Ошибка чтения файла ярусов Stages.csv: " + exc.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        public double[] LoadStagesFromFile()
+        {
+            string exePath = System.Reflection.Assembly.GetExecutingAssembly().Location;
+            string dirName = System.IO.Path.GetDirectoryName(exePath);
+
+            StreamReader File;
+            try
+            {
+                File = new StreamReader(dirName + @"\" + "Stages.csv", true);
+            }
+            catch
+            {
+                throw new IOException("Не могу открыть файл Stages.csv");
+            }
+            double[] stages = new double[2000];     // will redim it later
+            int maxStageNum = 0, minStageNum = 0;
+            while (File.Peek() >= 0)
+            {
+                string line = File.ReadLine();
+                string[] parts = line.Split(',');
+                if (parts.Length < 2)
+                {
+                    throw new IOException("Строка в Stages.csv в неверном формате: " + line);
+                }
+                try
+                {
+                    int stageNum = Int32.Parse(parts[0]);
+                    double stageH = Double.Parse(parts[1]);
+                    stages[stageNum + 1000] = stageH;
+
+                    if (stageNum > maxStageNum)
+                    {
+                        maxStageNum = stageNum;
+                    }
+                    if (stageNum < minStageNum)
+                    {
+                        minStageNum = stageNum;
+                    }
+                }
+                catch (SystemException)
+                {
+                    throw new IOException("Строка в Stages.csv в неверном формате: " + line);               
+                }
+
+            }
+            File.Close();
+
+            // redim stage
+            double[] result = new double[maxStageNum - minStageNum + 1];
+            /*
+            if (result[0] == 0)
+            {
+                result[0] = result[1] + 10;
+            }
+            */
+            //Array.Copy(stages, result, maxStageNum + 1);
+            Array.Copy(stages, 1000 + minStageNum, result, 0, result.Length);
+            HVInquiry.StageOffset = minStageNum;
+
+            HVInquiry.StagesThreshold = new double[result.Length];
+            //HVInquiry.StagesThreshold[0] = result[0] - 10;
+            for (int i = 1; i < result.Length; i++)
+            {
+                HVInquiry.StagesThreshold[i - 1] = (result[i - 1] + result[i]) / 2;
+            }
+            HVInquiry.StagesThreshold[result.Length - 1] = result[result.Length - 1] + 1000;
+
+            return result;
         }
 
         /// <summary>
@@ -90,7 +193,32 @@ namespace Karst
         /// <returns></returns>
         public int OtherH(int Hsk)
         {
+            // TODO: use Processor to calculate another H
             return H0 + HL - Hsk;
+        }
+
+        /// <summary>
+        /// Returns Stage number nearest to Hsk
+        /// </summary>
+        /// <param name="Hsk"></param>
+        /// <returns></returns>
+        public static int GetStageNum(double Hsk, int startIndex = 0)
+        {
+            // return stage num by Stages table
+            if (startIndex < 0) startIndex = 0;
+            int i = Array.FindIndex(HVInquiry.StagesThreshold, startIndex, (x => x > Hsk));
+            if (i == -1) return HVInquiry.Stages.Length - 1 + HVInquiry.StageOffset;
+            //if (i == 0) return HVInquiry.StageOffset;
+            return i + HVInquiry.StageOffset;
+
+            /*
+            // comapare distance to (i) and (i-1) stage
+            double d1 = Math.Abs(Hsk - HVInquiry.Stages[i]);
+            double d2 = Math.Abs(Hsk - HVInquiry.Stages[i - 1]);
+            if (d1 < d2) return i;
+            else return i - 1;
+            */
+            //return (int)Math.Round(Hsk / 4);
         }
 
         /// <summary>
@@ -120,6 +248,9 @@ namespace Karst
             TimeElapsed teHread = new TimeElapsed(), teVread = new TimeElapsed();
             DateTime dtHskRead = default(DateTime), dtVskRead;
 
+            // state of CycleEnded trigger
+            bool HlTriggered = false, HrTriggered = false;
+
             try
             {
                 while (DoInquiry)   // пока поток не останавливают, продолжать опрос
@@ -127,21 +258,32 @@ namespace Karst
                     CheckTimeChange();
 
                     // получить текущие Hsk, Vsk
-                    int Hsk, Vsk;
+                    int Hsk, Vsk, Hsk2;
                     bool ok;
                     if (Device.CanReadHVSimultaneous)
                     {
                         teHread.Elapsed();
                         InquirerStatus oldStatus = Status;
                         // чтение
+                        TotalRequests++;
                         ok = Device.ReadHV(out Hsk, out Vsk);
                         // чтение прошло неудачно - повторить
                         if (ok)
                         {
+                            // transform raw data from device to real Hl, Hr, Vsk
+                            if (Device.ProcessingNeeded && Processor != null)
+                            {
+                                int ssiH = Hsk, ssiV = Vsk;
+                                Processor.Process(ssiH, ssiV, out Hsk, out Hsk2, out Vsk);
+                            }
+
                             Status = InquirerStatus.Ok;
                             // фиксируем время
                             LastHskReadTime = LastVskReadTime = teHread.Elapsed();
-                            dtHskRead = dtVskRead = DateTime.Now.AddTicks(- Device.Modbus.WaitForAnswer.Ticks / 2);
+                            if (TotalRequests > 1) {
+                                QueryTimeSum += (dtHskRead - Device.LastReceivedDate);
+                            }
+                            dtHskRead = dtVskRead = Device.LastReceivedDate;
                             // логирование
                             if (oldStatus != InquirerStatus.Ok)
                                 App.Logger.Log(this.Name, "Связь установлена");
@@ -184,11 +326,13 @@ namespace Karst
                     {
                         oldHsk = H[Index - 1];
                         oldVsk = V[Index - 1];
+                        Skips += (newIndex - Index - 1);
                         for (long i = Index; i < newIndex; i++)
                         {
                             H[i] = (int)((double)(Hsk - oldHsk) / (newIndex - Index) * (i - Index + 1) + oldHsk);
                             V[i] = (int)((double)(Vsk - oldVsk) / (newIndex - Index) * (i - Index + 1) + oldVsk);
                             if (ok)
+                                // TODO: use Processor to calculate another H
                                 H2[i] = H0 + HL - H[i];
                             else H2[i] = 0;
                         }
@@ -204,7 +348,40 @@ namespace Karst
                     Index = newIndex;
 
                     // появились новые данные
-                    if (DataReceived != null) DataReceived(this, drea);
+                    DataReceived?.Invoke(this, drea);
+
+                    // trigger CycleEnded event
+                    if (Status == InquirerStatus.Ok)
+                    {
+                        if (Math.Abs(Hl[Index - 1] - H0) < CycleEndedDelta)
+                        {
+                            if (!HlTriggered)
+                            {
+                                HlCycleEnded?.Invoke(this, EventArgs.Empty);
+                                HlTriggered = true;
+                                HrTriggered = false;
+                            }
+                        }
+                        else
+                        {
+                            // TODO: remove to start only full new cycle (left on the top, then right one, then left, etc)
+                            HlTriggered = false;
+                        }
+                        if (Math.Abs(Hr[Index - 1] - H0) < CycleEndedDelta)
+                        {
+                            if (!HrTriggered)
+                            {
+                                HrCycleEnded?.Invoke(this, EventArgs.Empty);
+                                HrTriggered = true;
+                                HlTriggered = false;
+                            }
+                        }
+                        else
+                        {
+                            // TODO: remove to start only full new cycle (left on the top, then right one, then left, etc)
+                            HrTriggered = false;
+                        }
+                    }
 
                     // TODO: пауза между посылками к РПУ сейчас не менее 10 мс - может убрать Thread.Sleep?
                     Thread.Sleep(PauseBetweenPosts);

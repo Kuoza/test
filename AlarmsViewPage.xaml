@@ -90,8 +90,8 @@
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
-                <DataGridCheckBoxColumn Binding="{Binding Xalm}" Header="Прев. X" />
-                <DataGridTextColumn Binding="{Binding X}" Header="X" Width="70">
+                <DataGridCheckBoxColumn Binding="{Binding Xalm}" Header="Прев. Б" />
+                <DataGridTextColumn Binding="{Binding X}" Header="Бок." Width="70">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="{x:Type TextBlock}">
                             <Setter Property="HorizontalAlignment" Value="Right" />
@@ -99,8 +99,8 @@
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
-                <DataGridCheckBoxColumn Binding="{Binding Yalm}" Header="Прев. Y"/>
-                <DataGridTextColumn Binding="{Binding Y}" Header="Y"  Width="70">
+                <DataGridCheckBoxColumn Binding="{Binding Yalm}" Header="Прев. Л"/>
+                <DataGridTextColumn Binding="{Binding Y}" Header="Лоб."  Width="70">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="{x:Type TextBlock}">
                             <Setter Property="HorizontalAlignment" Value="Right" />
@@ -108,8 +108,8 @@
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
-                <DataGridCheckBoxColumn Binding="{Binding Zalm}" Header="Прев. Z"/>
-                <DataGridTextColumn Binding="{Binding Z}" Header="Z"  Width="70">
+                <DataGridCheckBoxColumn Binding="{Binding Zalm}" Header="Прев. В"/>
+                <DataGridTextColumn Binding="{Binding Z}" Header="Верт."  Width="70">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="{x:Type TextBlock}">
                             <Setter Property="HorizontalAlignment" Value="Right" />
@@ -133,6 +133,17 @@
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
+
+                <DataGridTextColumn Binding="{Binding AbsNsk}" Header="Цикл">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="{x:Type TextBlock}">
+                            <Setter Property="HorizontalAlignment" Value="Left" />
+                            <Setter Property="Margin" Value="0,0,0,0" />
+                            <Setter Property="Width" Value="20" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+
             </DataGrid.Columns>
         </DataGrid>
         <CheckBox x:Name="cbHskUpper" Content="Верх. площ." HorizontalAlignment="Left" Margin="476,19,0,0" VerticalAlignment="Top" Unchecked="HskUpperChanged" Checked="HskUpperChanged" IsChecked="True">

@@ -50,12 +50,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>packages\EntityFramework.6.0.2\lib\net45\EntityFramework.dll</HintPath>
+      <HintPath>packages\EntityFramework.6.1.3\lib\net45\EntityFramework.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>packages\EntityFramework.6.0.2\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+      <HintPath>packages\EntityFramework.6.1.3\lib\net45\EntityFramework.SqlServer.dll</HintPath>
     </Reference>
     <Reference Include="PresentationFramework.Aero2">
       <Private>True</Private>
@@ -64,6 +62,7 @@
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
     <Reference Include="Microsoft.CSharp" />
@@ -92,6 +91,26 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="DB\Cycle.cs" />
+    <Compile Include="DB\StageLoads.cs" />
+    <Compile Include="MoveDirectTriangle.xaml.cs">
+      <DependentUpon>MoveDirectTriangle.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ShaftAxisDetailsViewer.xaml.cs">
+      <DependentUpon>ShaftAxisDetailsViewer.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ShaftAxisOneDirectionControl.xaml.cs">
+      <DependentUpon>ShaftAxisOneDirectionControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ShaftSkipDetailsPage.xaml.cs">
+      <DependentUpon>ShaftSkipDetailsPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="VertScaleControl.xaml.cs">
+      <DependentUpon>VertScaleControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ShaftControl.xaml.cs">
+      <DependentUpon>ShaftControl.xaml</DependentUpon>
+    </Compile>
     <Compile Include="AccelControl.xaml.cs">
       <DependentUpon>AccelControl.xaml</DependentUpon>
     </Compile>
@@ -110,16 +129,24 @@
     <Compile Include="GraphToolbarControl.xaml.cs">
       <DependentUpon>GraphToolbarControl.xaml</DependentUpon>
     </Compile>
+    <Compile Include="ShaftViewPage.xaml.cs">
+      <DependentUpon>ShaftViewPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Inquiry\AccelInquiry.cs" />
     <Compile Include="Inquiry\CombinedSignals.cs" />
     <Compile Include="Inquiry\CycledArray.cs" />
     <Compile Include="GraphViewPage.xaml.cs">
       <DependentUpon>GraphViewPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Inquiry\DioDevice.cs" />
+    <Compile Include="Inquiry\DioInquiry.cs" />
     <Compile Include="Inquiry\HVDevice.cs" />
     <Compile Include="Inquiry\HVInquiry.cs" />
     <Compile Include="Inquiry\InquiredSignals.cs" />
+    <Compile Include="Inquiry\InquirySync.cs" />
+    <Compile Include="Inquiry\SSI_HVDevice.cs" />
     <Compile Include="Inquiry\RpuHVDevice.cs" />
+    <Compile Include="Inquiry\SSI_Processor.cs" />
     <Compile Include="Inquiry\VirtualDevice.cs" />
     <Compile Include="Inquiry\VirtualHVDevice.cs" />
     <Compile Include="AlarmsViewPage.xaml.cs">
@@ -134,6 +161,9 @@
     <Compile Include="PasswordViewPage.xaml.cs">
       <DependentUpon>PasswordViewPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="SkipShaftViewer.xaml.cs">
+      <DependentUpon>SkipShaftViewer.xaml</DependentUpon>
+    </Compile>
     <Compile Include="SkipViewer.xaml.cs">
       <DependentUpon>SkipViewer.xaml</DependentUpon>
     </Compile>
@@ -146,6 +176,30 @@
     <Compile Include="UpdatableGraphView.Designer.cs">
       <DependentUpon>UpdatableGraphView.cs</DependentUpon>
     </Compile>
+    <Page Include="MoveDirectTriangle.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="ShaftAxisDetailsViewer.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="ShaftAxisOneDirectionControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="ShaftSkipDetailsPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="VertScaleControl.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="ShaftControl.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="AccelControl.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -163,6 +217,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="GraphToolbarControl.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="ShaftViewPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -193,6 +251,10 @@
     <Page Include="PasswordViewPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="SkipShaftViewer.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="SkipViewer.xaml">
       <SubType>Designer</SubType>
@@ -332,7 +394,7 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
-    <PostBuildEvent>IF "$(ConfigurationName)"=="Remote Debug"  xcopy "$(TargetDir)*" "\\Karst-2\_work\Karst\bin\Debug" /Y</PostBuildEvent>
+    <PostBuildEvent>IF "$(ConfigurationName)"=="Remote Debug"  xcopy "$(TargetDir)*" "\\192.168.100.9\_work\Karst\bin\Debug" /Y /d</PostBuildEvent>
   </PropertyGroup>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

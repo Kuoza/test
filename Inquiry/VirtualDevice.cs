@@ -21,6 +21,16 @@ namespace Karst
             return true;
         }
 
+        public override bool InitSocket()
+        {
+            return true;
+        }
+
+        public override bool? ReadIsFlashErasing()
+        {
+            return false;
+        }
+
         public override Signals[] ReadFlashPages(int address, int startPage, int pages, ref int pagesRead)
         {
             DateTime Now = DateTime.Now;
@@ -32,13 +42,35 @@ namespace Karst
                 for (int i = 0; i < 40; i++)
                 {
                     Sigs[i] = new Signals();
-                    int v = Now.Millisecond + i;
+                    int rnd = (int)(Now.Ticks % 1000);
+                    int v = rnd / 3 + i;
+                    int vX = v, vY = v, vZ = v;
+                    if (rnd > 990)      
+                    {
+                        vX = vY = rnd + i;     
+                    } else if (rnd > 980)
+                    {
+                        vX = rnd + i;
+                    } else if (rnd > 970)       // 3% cases of alarms
+                    {
+                        vY = rnd + i;
+                    }
                     //v = newTick;
-                    Sigs[i].AllSignals = new int[] { v, v, v, 1000 };
+                    Sigs[i].AllSignals = new int[] { vX, vY, vZ - 400, 1000 };
                 }
                 return Sigs;
             }
             else return new Signals[0];
+        }
+
+        public override Signals[][] ReadManyFlashPages(int address, int startPage1, int pages1, int startPage2, int pages2, ref int pagesRead1, ref int pagesRead2)
+        {
+            pagesRead2 = 0;
+            return new Signals[][] {
+                this.ReadFlashPages(address, startPage1, pages1, ref pagesRead1),
+                new Signals[0]
+                    };
+            //return base.ReadManyFlashPages(address, startPage1, pages1, startPage2, pages2, ref pagesRead1, ref pagesRead2);
         }
 
         public override bool SetAdcParam(int AdcStep, int FastChannels, int ZeroA, int SlowChannels, int Kus)

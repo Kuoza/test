@@ -31,6 +31,9 @@ namespace Karst
 
         AutoResetEvent invokeUpdateEvent = new AutoResetEvent(true);
 
+        ShaftView ShaftViewPage = new ShaftView();
+        ShaftSkipDetailsPage ShaftSkipDetailsL = new ShaftSkipDetailsPage();
+        ShaftSkipDetailsPage ShaftSkipDetailsR = new ShaftSkipDetailsPage();
         GraphView GraphViewPage = new GraphView();
         AlarmsViewPage AlarmsViewPage = new AlarmsViewPage();
         PasswordViewPage PasswordViewPage = null;
@@ -61,6 +64,14 @@ namespace Karst
             LeftSkip.Header = "Скип " + Settings.SkipNameL;
             RightSkip.Header = "Скип " + Settings.SkipNameR;
 
+            ShaftViewPage.LeftSkip.Header = "Скип " + Settings.SkipNameL;
+            ShaftViewPage.RightSkip.Header = "Скип " + Settings.SkipNameR;
+
+            ShaftSkipDetailsL.SkipName = "Скип " + Settings.SkipNameL;
+            ShaftSkipDetailsL.SkipIndex = "L";
+            ShaftSkipDetailsR.SkipName = "Скип " + Settings.SkipNameR;
+            ShaftSkipDetailsR.SkipIndex = "R";
+
             UpdatableGraphView.AccelColors = new System.Drawing.Color[] { 
                 ToOldColor((LeftSkip.BrushX as SolidColorBrush).Color),
                 ToOldColor((LeftSkip.BrushY as SolidColorBrush).Color),
@@ -69,6 +80,9 @@ namespace Karst
                 ToOldColor((RightSkip.BrushY as SolidColorBrush).Color),
                 ToOldColor((RightSkip.BrushZ as SolidColorBrush).Color),
              };
+
+            // initial tab selection
+            btnShaftView_Click(this, null);
         }
 
         // ------------ SCALE AREA
@@ -201,6 +215,31 @@ namespace Karst
             skip.X = inquirer.X[i];
             skip.Y = inquirer.Y[i];
             skip.Z = inquirer.Z[i];
+
+            // TODO: DEBUG: calc max periodically
+            /*
+            double periodSec = 5.0;
+            if (inquirer.GetIndexTime(i) > inquirer.NextMaxUpdate)
+            {
+                long startIndex = inquirer.GetActualIndex(inquirer.NextMaxUpdate.AddSeconds(-periodSec));
+                inquirer.NextMaxUpdate = inquirer.NextMaxUpdate.AddSeconds(periodSec);
+                int maxX = -10000, maxY = -10000, maxZ = -10000;
+                int minX = +10000, minY = +10000, minZ = +10000;
+                for (long j = startIndex + 1; j <= i; j++)
+                {
+                    if (inquirer.X[j] > maxX) maxX = inquirer.X[j];
+                    if (inquirer.X[j] < minX) minX = inquirer.X[j];
+                    if (inquirer.Y[j] > maxY) maxY = inquirer.Y[j];
+                    if (inquirer.Y[j] < minY) minY = inquirer.Y[j];
+                    if (inquirer.Z[j] > maxZ) maxZ = inquirer.Z[j];
+                    if (inquirer.Z[j] < minZ) minZ = inquirer.Z[j];
+                }
+                skip.maxX = maxX - minX;
+                skip.maxY = maxY - minY;
+                skip.maxZ = maxZ - minZ;
+            }
+            */
+
             if (App.StatMode)
             {
                 skip.Y = inquirer.Device.Modbus.NoAnswerCount;
@@ -246,7 +285,8 @@ namespace Karst
                 RightSkip.Y = App.AccelInquiryL.LastDataPeriod.TotalMilliseconds;
                 RightSkip.Z = App.AccelInquiryL.Device.Modbus.BytesPerSecond;
                 //RightSkip.Z = Math.Round(tsUpdatePeriod.TotalMilliseconds, 2);
-                RightSkip.H = (double)App.AccelInquiryL.Device.Modbus.NoAnswerCount;
+                //RightSkip.H = (double)App.AccelInquiryL.Device.Modbus.BadAnswerCount;
+                RightSkip.H = (double)App.SSI_Processor.PrevSSI;
 
                 cbDownloadDebug.Visibility = Visibility.Visible;
                 App.AccelInquiryL.DownloadModeDebug = (cbDownloadDebug.IsChecked == true);
@@ -260,6 +300,21 @@ namespace Karst
             //// Батарея
             //LeftSkip.Z = App.AccelInquiryL.BatteryVolts * 1000;
             //RightSkip.Z = App.AccelInquiryR.BatteryVolts * 1000;
+        }
+
+        private void UpdateShaftViewPage()
+        {
+            // данные по положению и скорости
+            ShaftViewPage.LeftSkip.Hmeters = (double)App.HVInquiry.Hl_last;
+            ShaftViewPage.LeftSkip.Hstage = HVInquiry.GetStageNum(App.HVInquiry.Hl_last);
+            ShaftViewPage.RightSkip.Hmeters = (double)App.HVInquiry.Hr_last;
+            ShaftViewPage.RightSkip.Hstage = HVInquiry.GetStageNum(App.HVInquiry.Hr_last);
+
+            // отсутствие связи
+            ShaftViewPage.LeftSkip.NoConnectionHV = ShaftViewPage.RightSkip.NoConnectionHV = (App.HVInquiry.Status == InquirerStatus.NoConnection);
+
+            ShaftViewPage.LeftSkip.BatteryLevel = App.LowBatteryManager.BatteryPercent(App.AccelInquiryL.BatteryVolts);
+            ShaftViewPage.RightSkip.BatteryLevel = App.LowBatteryManager.BatteryPercent(App.AccelInquiryR.BatteryVolts);
         }
 
         private void UpdateWindow()
@@ -286,6 +341,11 @@ namespace Karst
 
                 // TODO: здесь обновляется состояние батарей
                 App.LowBatteryManager.UpdateVolts(App.AccelInquiryL.BatteryVolts, App.AccelInquiryR.BatteryVolts);
+
+                if (PageFrame.Content == ShaftViewPage && (PageFrame.Visibility == System.Windows.Visibility.Visible))
+                {
+                    UpdateShaftViewPage();
+                }
             }
             catch (Exception exc)
             {
@@ -294,6 +354,26 @@ namespace Karst
                 MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 //throw exc;
             }
+        }
+
+        private void btnShaftView_Click(object sender, RoutedEventArgs e)
+        {
+            // Вид - Основной
+            PageFrame.Content = ShaftViewPage;
+            PageFrame.Visibility = System.Windows.Visibility.Visible;
+        }
+
+        private void btnShaftViewLeft_Click(object sender, RoutedEventArgs e)
+        {
+            // Вид - Левый подробно
+            PageFrame.Content = ShaftSkipDetailsL;
+            PageFrame.Visibility = System.Windows.Visibility.Visible;
+        }
+        private void btnShaftViewRight_Click(object sender, RoutedEventArgs e)
+        {
+            // Вид - Правый подробно
+            PageFrame.Content = ShaftSkipDetailsR;
+            PageFrame.Visibility = System.Windows.Visibility.Visible;
         }
 
         private void btnViewGraph_Click(object sender, RoutedEventArgs e)

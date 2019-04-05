@@ -10,6 +10,7 @@ namespace Karst.Migrations
         public Configuration()
         {
             AutomaticMigrationsEnabled = true;
+            AutomaticMigrationDataLossAllowed = true;
             ContextKey = "Karst.DB.KarstContext";
         }
 

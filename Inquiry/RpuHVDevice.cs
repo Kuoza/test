@@ -42,6 +42,7 @@ namespace Karst
                 Vsk = (short)(answer[i + 1] << 8 | answer[i]);
                 Hsk = answer[i + 5] << 24 |  answer[i + 4] << 16 | answer[i + 3] << 8 | answer[i + 2];
 
+                this._LastReceivedDate = DateTime.Now.AddTicks(-this.Modbus.WaitForAnswer.Ticks / 2);
                 return true;
             }
             else return false;

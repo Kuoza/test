@@ -6,16 +6,16 @@
       <Value Profile="(Default)">192.168.1.10:1001</Value>
     </Setting>
     <Setting Name="HSkipPort" Type="System.String" Scope="Application">
-      <Value Profile="(Default)">COM5</Value>
+      <Value Profile="(Default)">COM3</Value>
     </Setting>
     <Setting Name="SkipPortR" Type="System.String" Scope="Application">
-      <Value Profile="(Default)">COM6</Value>
+      <Value Profile="(Default)">192.168.1.10:1001</Value>
     </Setting>
     <Setting Name="H0" Type="System.Double" Scope="Application">
       <Value Profile="(Default)">23</Value>
     </Setting>
     <Setting Name="HL" Type="System.Double" Scope="Application">
-      <Value Profile="(Default)">-457.8</Value>
+      <Value Profile="(Default)">-457</Value>
     </Setting>
     <Setting Name="HSkipIndex" Type="System.String" Scope="Application">
       <Value Profile="(Default)">L</Value>
@@ -75,7 +75,7 @@
       <Value Profile="(Default)">Z</Value>
     </Setting>
     <Setting Name="AccelAlarmLimit" Type="System.Int32" Scope="Application">
-      <Value Profile="(Default)">1400</Value>
+      <Value Profile="(Default)">550</Value>
     </Setting>
     <Setting Name="MaxVolts" Type="System.Double" Scope="Application">
       <Value Profile="(Default)">13</Value>
@@ -99,22 +99,46 @@
       <Value Profile="(Default)">10</Value>
     </Setting>
     <Setting Name="LagPagesPerRequest" Type="System.Int32" Scope="Application">
-      <Value Profile="(Default)">14</Value>
+      <Value Profile="(Default)">28</Value>
     </Setting>
     <Setting Name="ReadIntervalTimeout" Type="System.Int32" Scope="Application">
-      <Value Profile="(Default)">200</Value>
+      <Value Profile="(Default)">600</Value>
     </Setting>
     <Setting Name="ReadTimeoutBeforeFirstByte" Type="System.Int32" Scope="Application">
       <Value Profile="(Default)">250</Value>
     </Setting>
     <Setting Name="DebugModeEnabled" Type="System.Boolean" Scope="Application">
-      <Value Profile="(Default)">True</Value>
+      <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="ModbusAddrL" Type="System.Byte" Scope="Application">
-      <Value Profile="(Default)">12</Value>
+      <Value Profile="(Default)">3</Value>
     </Setting>
     <Setting Name="ModbusAddrR" Type="System.Byte" Scope="Application">
+      <Value Profile="(Default)">4</Value>
+    </Setting>
+    <Setting Name="OutputPort" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">COM1</Value>
+    </Setting>
+    <Setting Name="AccelWarningLevel" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">100</Value>
+    </Setting>
+    <Setting Name="AvgForCyclesCount" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">30</Value>
+    </Setting>
+    <Setting Name="AccelHighAlarmLimit" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">1400</Value>
+    </Setting>
+    <Setting Name="DayBeginHour" Type="System.Int32" Scope="Application">
       <Value Profile="(Default)">13</Value>
+    </Setting>
+    <Setting Name="MultShaftFrequency" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">100</Value>
+    </Setting>
+    <Setting Name="DataDbName" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Karst.DB.v2</Value>
+    </Setting>
+    <Setting Name="WriteStageLoadsDelay" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">7000</Value>
     </Setting>
   </Settings>
 </SettingsFile>

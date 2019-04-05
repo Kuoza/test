@@ -9,9 +9,9 @@
 
     <Grid>
         <TextBlock HorizontalAlignment="Center" Margin="0,20,0,0" TextWrapping="Wrap" Text="Страница Конфигурации" VerticalAlignment="Top" FontSize="24"/>
-        <Button x:Name="btnRunExplorer" Content="Открыть проводник" HorizontalAlignment="Left" Margin="599,257,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnRunExplorer_Click" RenderTransformOrigin="1.429,1.711"/>
-        <Button x:Name="btnExploreDataPath" Content="Папка с данными" HorizontalAlignment="Left" Margin="599,315,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnExploreDataPath_Click"/>
-        <Button x:Name="btnExploreAppPath" Content="Папка с программой" HorizontalAlignment="Left" Margin="599,373,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnExploreAppPath_Click"/>
+        <Button x:Name="btnRunExplorer" Content="Открыть проводник" HorizontalAlignment="Left" Margin="528,316,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnRunExplorer_Click" RenderTransformOrigin="1.429,1.711"/>
+        <Button x:Name="btnExploreDataPath" Content="Папка с данными" HorizontalAlignment="Left" Margin="528,374,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnExploreDataPath_Click"/>
+        <Button x:Name="btnExploreAppPath" Content="Папка с программой" HorizontalAlignment="Left" Margin="528,432,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnExploreAppPath_Click"/>
         <Button x:Name="btnRunTaskMgr" Content="Диспетчер задач" HorizontalAlignment="Left" Margin="28,444,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnRunTaskMgr_Click"/>
         <Button x:Name="btnRunControlPanel" Content="Панель управления" HorizontalAlignment="Left" Margin="28,502,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnRunControlPanel_Click"/>
         <Button x:Name="btnCloseApp" Content="Выход из программы" HorizontalAlignment="Left" Margin="657,502,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnCloseApp_Click"/>
@@ -57,6 +57,7 @@
         <Button x:Name="btnStopMeasure" Content="Остановить замер" HorizontalAlignment="Left" Margin="263,303,0,0" VerticalAlignment="Top" Width="162" Height="38" Click="btnStopMeasure_Click"/>
         <Button x:Name="btnRebootWifi" Content="Перезагрузить WiFi модуль" HorizontalAlignment="Left" Margin="79,358,0,0" VerticalAlignment="Top" Width="162" Height="38" Click="btnRebootWifi_Click"/>
         <Button x:Name="btnRestartMeasure" Content="Перезапустить замер" HorizontalAlignment="Left" Margin="263,358,0,0" VerticalAlignment="Top" Width="162" Height="38" Click="btnRestartMeasure_Click"/>
+        <CheckBox x:Name="cbForbidStart" Content="Запрет пуска (ручное управление)" HorizontalAlignment="Left" Margin="500,259,0,0" VerticalAlignment="Top" Checked="cbForbidStart_CheckedChanged" Unchecked="cbForbidStart_CheckedChanged" />
 
     </Grid>
 </Page>
