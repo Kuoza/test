@@ -33,6 +33,12 @@ namespace Karst
 
         public override Signals[] ReadFlashPages(int address, int startPage, int pages, ref int pagesRead)
         {
+            // return this.ReadFlashPagesRandom(address, startPage, pages, ref pagesRead);
+            return this.ReadFlashPagesSamePlaces(address, startPage, pages, ref pagesRead);
+        }
+
+        public Signals[] ReadFlashPagesRandom(int address, int startPage, int pages, ref int pagesRead)
+        {
             DateTime Now = DateTime.Now;
             int newTick = (int)((Now - StartTime).TotalMilliseconds / 400);
             if (newTick > oldTick)
@@ -55,6 +61,41 @@ namespace Karst
                     {
                         vY = rnd + i;
                     }
+                    //v = newTick;
+                    Sigs[i].AllSignals = new int[] { vX, vY, vZ - 400, 1000 };
+                }
+                return Sigs;
+            }
+            else return new Signals[0];
+        }
+
+        public Signals[] ReadFlashPagesSamePlaces(int address, int startPage, int pages, ref int pagesRead)
+        {
+            DateTime Now = DateTime.Now;
+            int newTick = (int)((Now - StartTime).TotalMilliseconds / 400);
+            if (newTick > oldTick)
+            {
+                oldTick = newTick;
+                Signals[] Sigs = new Signals[40];
+                for (int i = 0; i < 40; i++)
+                {
+                    Sigs[i] = new Signals();
+                    int rnd = (int)(Now.Ticks % 1000);
+                    int v = rnd / 30 + i;
+                    int vX = v, vY = v, vZ = v;
+                    if (Math.Abs(App.HVInquiry.Hl_last + 50.0) < 3.0)
+                    {
+                        vX = vY = 900;
+                    }
+                    if (Math.Abs(App.HVInquiry.Hl_last + 100.0) < 3.0)
+                    {
+                        vX = 800;
+                    }
+                    if (Math.Abs(App.HVInquiry.Hl_last + 150.0) < 3.0)
+                    {
+                        vY = 700;
+                    }
+
                     //v = newTick;
                     Sigs[i].AllSignals = new int[] { vX, vY, vZ - 400, 1000 };
                 }

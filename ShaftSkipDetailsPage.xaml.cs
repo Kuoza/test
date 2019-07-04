@@ -92,10 +92,10 @@ namespace Karst
                 }
 
                 skipControl.SkipUp.Average.StagesLoads = ShaftView.LoadsByStage(msgsPos, axisName);
-                skipControl.SkipUp.Deviation.StagesLoads = ShaftView.LoadsByStage(msgsPos, axisName);
+                //skipControl.SkipUp.Deviation.StagesLoads = ShaftView.LoadsByStage(msgsPos, axisName);
 
                 skipControl.SkipDown.Average.StagesLoads = ShaftView.LoadsByStage(msgsNeg, axisName);
-                skipControl.SkipDown.Deviation.StagesLoads = ShaftView.LoadsByStage(msgsNeg, axisName);
+                //skipControl.SkipDown.Deviation.StagesLoads = ShaftView.LoadsByStage(msgsNeg, axisName);
             }
         }
 
@@ -145,11 +145,11 @@ namespace Karst
                     }
                     skipControl.SkipUp.History[i].AlarmStages = ShaftSkipDetailsPage.MessagesToStages(VskPosAlarms);
                     skipControl.SkipUp.Average.AlarmStages = ShaftSkipDetailsPage.MessagesToStages(PosAxisAvgAlarms);
-                    skipControl.SkipUp.Deviation.AlarmStages = ShaftSkipDetailsPage.MessagesToStages(PosAxisAvgAlarms);
+                    //skipControl.SkipUp.Deviation.AlarmStages = ShaftSkipDetailsPage.MessagesToStages(PosAxisAvgAlarms);
 
                     skipControl.SkipDown.History[i].AlarmStages = ShaftSkipDetailsPage.MessagesToStages(VskNegAlarms);
                     skipControl.SkipDown.Average.AlarmStages = ShaftSkipDetailsPage.MessagesToStages(NegAxisAvgAlarms);
-                    skipControl.SkipDown.Deviation.AlarmStages = ShaftSkipDetailsPage.MessagesToStages(NegAxisAvgAlarms);
+                    //skipControl.SkipDown.Deviation.AlarmStages = ShaftSkipDetailsPage.MessagesToStages(NegAxisAvgAlarms);
                 }
             }
         }

@@ -52,6 +52,8 @@ namespace Karst
 
         public static bool DemoMode = false;
 
+        public static bool ReadOnlyMode = false;
+
         /// <summary>
         /// Пересчитывать положение скипа по верхней приемной площадке
         /// </summary>
@@ -71,7 +73,13 @@ namespace Karst
             if (Settings.DataDbName != "") KarstContext.DbName = Settings.DataDbName;
             System.IO.Directory.CreateDirectory(Settings.DataPath);
             KarstContext.DataPath = Settings.DataPath;
-            Database.SetInitializer(new MigrateDatabaseToLatestVersion<KarstContext, Karst.Migrations.Configuration>());
+            // build connection string one-time
+            if (Settings.DbConnectionString != "")
+            {
+                KarstContext.ConnectionString = Settings.DbConnectionString;
+            } else {
+                KarstContext.BuildConnectionString();
+            }
             //KarstContext db = new KarstContext();
             //AlarmMessage msg = new AlarmMessage() { X = 50, Y = 20, Z = 30, Hsk = 0.0, Vsk = 0.0, Time = new DateTime(2000, 1, 1), Xalm = false, Yalm = false, Zalm = false, SkipName = "L" };
             //db.AlarmMessages.Add(msg);
@@ -84,13 +92,24 @@ namespace Karst
                 DeviceHV = new VirtualHVDevice();
                 DemoMode = true;
             }
+            else if (e.Args.Any(arg => arg.ToUpper() == "-READ-ONLY") || Settings.ReadOnlyMode)
+            {
+                DeviceL = new VirtualDevicePlaceholder();
+                DeviceR = new VirtualDevicePlaceholder();
+                DeviceHV = new VirtualHVDevicePlaceholder();
+                ReadOnlyMode = true;
+            }
             else
             {
                 DeviceL = new DeviceAccel();
                 DeviceR = new DeviceAccel();
-                //DeviceHV = new RpuHVDevice();
                 DeviceHV = new SSI_HVDevice();
-                //DeviceHV = new VirtualHVDevice();
+            }
+
+            // DB Migration only in Not read-only mode
+            if (!ReadOnlyMode)
+            {
+                Database.SetInitializer(new MigrateDatabaseToLatestVersion<KarstContext, Karst.Migrations.Configuration>());
             }
 
             base.OnStartup(e);
@@ -146,7 +165,15 @@ namespace Karst
             };
 
             // processor of SSI signal, transform SSI to effective Hsk
-            SSI_Processor = SSI_Processor.LoadFromFile();
+            try
+            {
+                SSI_Processor = SSI_Processor.LoadFromFile();
+                // TODO: reserve ssi.json and use ssi.json.bak in case of error?
+            }
+            catch (Exception exc)
+            {
+                MessageBox.Show("Ошибка при открытии файла ssi.json.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
             SSI_Processor.H0 = (int)(Settings.H0 * 1000);
             SSI_Processor.HL = (int)(Settings.HL * 1000);
 

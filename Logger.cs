@@ -136,7 +136,7 @@ namespace Karst
 
         public string GetMessageFileName(LogMessage msg)
         {
-            return LogsPath + @"\Log-" + msg.Time.ToString("yyyy-MM") + ".txt";
+            return LogsPath + @"\Log-" + msg.Time.ToString("yyyy-MM-dd") + ".txt";
         }
 
         /// <summary>

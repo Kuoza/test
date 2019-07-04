@@ -13,6 +13,8 @@ namespace Karst
 {
     public class AccelInquiry : Inquirer
     {
+        public static bool DetailedLogs = false;
+
         public CycledArray<int> X;
         public CycledArray<int> Y;
         public CycledArray<int> Z;
@@ -484,7 +486,8 @@ namespace Karst
                         {
                             // if we just handle port (become active), we have to init it
                             bool init = Device.Init();
-                            App.Logger.Log(this.Name, "Получил управление соединением, инициализация соединения: " + (init ? "ОК" : "ошибка"));
+                            if (DetailedLogs || !init) 
+                                App.Logger.Log(this.Name, "Получил управление соединением, инициализация соединения: " + (init ? "ОК" : "ошибка"));
                         }
                     }
                     else
@@ -497,7 +500,8 @@ namespace Karst
                             {
                                 moreInfo = "  (bytes = " + this.Device.Modbus.LastReadBytes + ")";
                             }
-                            App.Logger.Log(this.Name, "Передал управление соединением, статус опроса: " + this.Status + ".   Соединение: " + this.Device.Modbus.LastModbusResult + moreInfo );
+                            if (DetailedLogs || this.Status != InquirerStatus.Ok)
+                                App.Logger.Log(this.Name, "Передал управление соединением, статус опроса: " + this.Status + ".   Соединение: " + this.Device.Modbus.LastModbusResult + moreInfo );
                         }
                         Thread.Sleep(PauseBetweenPosts);
                         continue;
@@ -714,8 +718,9 @@ namespace Karst
                         WasClearPage = false;
                         Errors++;
 
-                        // TODO: log all bad answers
-                        App.Logger.Log(this.Name, "Ошибочный ответ: " + this.Device.Modbus.LastModbusResult + " " + this.Device.Modbus.LastReadBytes);
+                        // log all bad answers
+                        if (DetailedLogs || this.Device.Modbus.LastModbusResult != ModbusResult.NoAnswer)
+                            App.Logger.Log(this.Name, "Ошибочный ответ: " + this.Device.Modbus.LastModbusResult + " " + this.Device.Modbus.LastReadBytes);
 
                         try
                         {
@@ -748,7 +753,7 @@ namespace Karst
                                 if (Device.CheckSocketByPing())
                                 {
                                     bool init = Device.Init();
-                                    if (Errors % 20 == 1 || init)
+                                    if (Errors % 20 == 1)  // || init
                                         App.Logger.Log(this.Name, "Пинг идет, но данные не поступают. Установка нового TCP-соединения... " + init + "  (попытка #" + Errors + ")");
                                     // here was a hypothesis that connection brakes due to too ofter queries. Hopefully that's not true
                                     // Thread.Sleep(1000);
@@ -830,7 +835,7 @@ namespace Karst
                                 DataSpaceCount = 0;
                             }
                         }
-                        if (Device.LastErrorMessage != "")
+                        if (Device.LastErrorMessage != "" && Device.LastErrorMessage != null)
                             App.Logger.Log(this.Name, "Ошибка! " + Device.LastErrorMessage);
 
                         // в обычных случаях - подождать и продолжить опрос
@@ -842,6 +847,17 @@ namespace Karst
                     long actIndex = GetActualIndex();
                     // сдвигаем
                     long addLength = sigs.Length;
+
+                    // TODO: Maybe move it upper to empty space even if there is no connection
+                    // Clean arrays in advance (fix issue with previous data in cycled array)
+                    long cleanToIndex = GetActualIndex(DateTime.Now.AddMinutes(30));
+                    for (long j = actIndex; j < cleanToIndex; j++)
+                    {
+                        // TODO: optimize performance here, it can be smarter with Array.Clear (implement it for CycleArray like in `CombinedSignals.CopyZero`)
+                        X[j] = 0;
+                        Y[j] = 0;
+                        Z[j] = 0;
+                    }
 
                     //// TEMP
                     //teData.Elapsed();

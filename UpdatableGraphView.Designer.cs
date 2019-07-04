@@ -69,7 +69,7 @@
             // 
             this.ToolbarHost.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.ToolbarHost.BackColor = System.Drawing.Color.WhiteSmoke;
-            this.ToolbarHost.Location = new System.Drawing.Point(15, 300);
+            this.ToolbarHost.Location = new System.Drawing.Point(15, 330);
             this.ToolbarHost.Name = "ToolbarHost";
             this.ToolbarHost.Size = new System.Drawing.Size(162, 65);
             this.ToolbarHost.TabIndex = 3;

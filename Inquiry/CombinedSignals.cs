@@ -133,12 +133,22 @@ namespace Karst
             CopyZero(Al.Y, startIndex, SigSet.Yl, 0, c, Length);
             CopyZero(Al.Z, startIndex, SigSet.Zl, 0, c, Length);
 
+            // fill Xl2-Yl2-Zl2 with zeros on that stage -- pass zero copyLength -- (they are recalculated later on end of skip cycle)
+            CopyZero(Al.X, startIndex, SigSet.Xl2, 0, 0, Length);
+            CopyZero(Al.Y, startIndex, SigSet.Yl2, 0, 0, Length);
+            CopyZero(Al.Z, startIndex, SigSet.Zl2, 0, 0, Length);
+
             // right
             c = Math.Min(Ar.Index - startIndex, Length);
             CopyZero(Ar.X, startIndex, SigSet.Xr, 0, c, Length);
             CopyZero(Ar.Y, startIndex, SigSet.Yr, 0, c, Length);
             CopyZero(Ar.Z, startIndex, SigSet.Zr, 0, c, Length);
-            
+
+            // fill Xr2-Yr2-Zr2 with zeros on that stage -- pass zero copyLength -- (they are recalculated later on end of skip cycle)
+            CopyZero(Ar.X, startIndex, SigSet.Xr2, 0, 0, Length);
+            CopyZero(Ar.Y, startIndex, SigSet.Yr2, 0, 0, Length);
+            CopyZero(Ar.Z, startIndex, SigSet.Zr2, 0, 0, Length);
+
             // Height and Speed
             c = Math.Min(HV.Index - startIndex, Length);
             CopyZero(HV.Hl, startIndex, SigSet.H, 0, c, Length);

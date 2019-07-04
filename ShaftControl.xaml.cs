@@ -52,6 +52,7 @@ namespace Karst
             //    double h = ActualHeight;
             //}
 
+            /*
             for (int i = 1; i < Stages.Length; i++)
             {
                 double y = (this.H0 - Stages[i]) * m1;
@@ -67,6 +68,7 @@ namespace Karst
                 };
                 canvas.Children.Add(line);
             }
+            */
 
             int[] almStages = this.AlarmStages;
 
@@ -146,13 +148,6 @@ namespace Karst
                 //Canvas.SetTop(rec, almN * stepY);
             }
 
-            int r1 = Colors.Yellow.R;
-            int g1 = Colors.Yellow.G;
-            int b1 = Colors.Yellow.B;
-            int r2 = Colors.Red.R;
-            int g2 = Colors.Red.G;
-            int b2 = Colors.Red.B;
-
             for (int i = 0; i < this.StagesLoads.Length; i++)
             {
                 // i - is number of stage
@@ -170,14 +165,7 @@ namespace Karst
                 // pixels between j stage and next one (or previous if we are in the end)
                 double stepY = Math.Abs(Stages[j] - Stages[nearStage]) * m1;
 
-                // define color linear from Yellow to Red
-                double k = (double)(value - this.WarningLevel) / (this.AlarmLevel - this.WarningLevel);
-                if (k < 0) k = 0;
-                if (k > 1.0) k = 1.0;
-                int r = (int)(k * (r2 - r1) + r1);
-                int g = (int)(k * (g2 - g1) + g1);
-                int b = (int)(k * (b2 - b1) + b1);
-                SolidColorBrush fillBrush = new SolidColorBrush(Color.FromRgb((byte)r, (byte)g, (byte)b));
+                SolidColorBrush fillBrush = this.getColoredBrushByValue(value);
 
                 // Create the rectangle
                 Rectangle rec = new Rectangle()
@@ -194,6 +182,25 @@ namespace Karst
                 //Canvas.SetLeft(rec, 0);
                 //Canvas.SetTop(rec, almN * stepY);
             }
+        }
+
+        private SolidColorBrush getColoredBrushByValue(int value)
+        {
+            int r1 = Colors.Yellow.R;
+            int g1 = Colors.Yellow.G;
+            int b1 = Colors.Yellow.B;
+            int r2 = Colors.Red.R;
+            int g2 = Colors.Red.G;
+            int b2 = Colors.Red.B;
+
+            // define color linear from Yellow to Red
+            double k = (double)(value - this.WarningLevel) / (this.AlarmLevel - this.WarningLevel);
+            if (k < 0) k = 0;
+            if (k > 1.0) k = 1.0;
+            int r = (int)(k * (r2 - r1) + r1);
+            int g = (int)(k * (g2 - g1) + g1);
+            int b = (int)(k * (b2 - b1) + b1);
+            return new SolidColorBrush(Color.FromRgb((byte)r, (byte)g, (byte)b));
         }
 
 
@@ -305,12 +312,117 @@ namespace Karst
             drawingContext.Close();
         }
 
+
+        private void DrawStageLines(DrawingContext drawingContext)
+        {
+            if (Stages == null) return;
+
+            Pen pen = new Pen(System.Windows.Media.Brushes.Gray, 1);
+            Brush brush = new SolidColorBrush(Color.FromRgb(0x06, 0xB0, 0x25));
+            double m1 = ActualHeight / (this.H0 - this.HL);
+
+            drawingContext.DrawRectangle(brush, null, new Rect(0, 0, ActualWidth, ActualHeight));
+            for (int i = 1; i < Stages.Length; i++)
+            {
+                double y = (this.H0 - Stages[i]) * m1;
+                if (y < 0) return;
+                drawingContext.DrawLine(pen, new Point(0, y), new Point(ActualWidth - 1, y));
+            }
+        }
+
         protected override void OnRender(DrawingContext drawingContext)
         {
             base.OnRender(drawingContext);
 
+            if (drawingContext != null)
+            {
+                DrawStageLines(drawingContext);
+            }
+
             //Draw();
             CreateStages();
+
+        }
+
+        protected override void OnMouseDown(MouseButtonEventArgs e)
+        {
+            base.OnMouseDown(e);
+
+            ShowZoomedTooltip(e);
+        }
+
+        private void ShowZoomedTooltip(MouseEventArgs e)
+        {
+            this.HideZoomedTooltip(e);
+
+            Point p = e.GetPosition(this);
+
+            double m1 = ActualHeight / (this.H0 - this.HL);
+            double h = this.H0 - p.Y / m1;
+            int stageNum = HVInquiry.GetStageNum(h);
+            int stageIndex = stageNum - HVInquiry.StageOffset;
+            //double y = (this.H0 - this.Stages[j]) * m1;
+
+            for (int i = stageIndex - 2; i <= stageIndex + 2; i++)
+            {
+                Brush background = Brushes.AliceBlue;
+                if (i >= 0 && i < this.StagesLoads.Length)
+                {
+                    if (this.StagesLoads[i] > WarningLevel) background = Brushes.Yellow;
+                    else if (this.StagesLoads[i] > AlarmLevel) background = Brushes.Red;
+
+                    if (this.StagesLoads[i] > WarningLevel)
+                    {
+                        background = this.getColoredBrushByValue(this.StagesLoads[i]);
+                    }
+                }
+
+                int height = 20;
+                TextBlock tb = new TextBlock()
+                {
+                    Margin = new Thickness(p.X - 100, p.Y - (i - stageIndex) * height, 0, 0),
+                    Background = background,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    VerticalAlignment = VerticalAlignment.Top,
+                    Width = Math.Max(ActualWidth, 26),
+                    Height = height,
+
+                    Text = (i + HVInquiry.StageOffset).ToString(),
+
+                };
+
+                zoom.Children.Add(tb);
+            }
+        }
+
+        private void HideZoomedTooltip(MouseEventArgs e)
+        {
+            zoom.Children.Clear();
+        }
+
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+
+            if (e.LeftButton == MouseButtonState.Pressed)
+            {
+                this.ShowZoomedTooltip(e);
+            }
+        }
+
+        protected override void OnMouseUp(MouseButtonEventArgs e)
+        {
+            base.OnMouseUp(e);
+
+            this.HideZoomedTooltip(e);
+        }
+
+        protected override void OnMouseLeave(MouseEventArgs e)
+        {
+            base.OnMouseLeave(e);
+
+            this.HideZoomedTooltip(e);
 
         }
     }

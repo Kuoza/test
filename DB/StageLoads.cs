@@ -39,6 +39,11 @@ namespace Karst.DB
         /// </summary>
         public int Z { get; set; }
 
+        /// <summary>
+        /// Flag that stage is selected as the one with maximum loads 
+        /// </summary>
+        public bool IsWarning { get; set; }
+
         [Index]
         /// <summary>
         /// Stage Number

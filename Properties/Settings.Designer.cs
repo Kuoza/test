@@ -61,7 +61,7 @@ namespace Karst.Properties {
         
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("-457")]
+        [global::System.Configuration.DefaultSettingValueAttribute("-177")]
         public double HL {
             get {
                 return ((double)(this["HL"]));
@@ -421,7 +421,7 @@ namespace Karst.Properties {
         
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("Karst.DB.v2")]
+        [global::System.Configuration.DefaultSettingValueAttribute("Karst.DB.v4")]
         public string DataDbName {
             get {
                 return ((string)(this["DataDbName"]));
@@ -434,6 +434,24 @@ namespace Karst.Properties {
         public int WriteStageLoadsDelay {
             get {
                 return ((int)(this["WriteStageLoadsDelay"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool ReadOnlyMode {
+            get {
+                return ((bool)(this["ReadOnlyMode"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string DbConnectionString {
+            get {
+                return ((string)(this["DbConnectionString"]));
             }
         }
     }

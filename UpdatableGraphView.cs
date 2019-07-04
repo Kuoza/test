@@ -40,7 +40,8 @@ namespace Karst
             this.chartSelectorBox = new WpfChartSelectorBox();
             base.InitializeForm();
             this.chartSelectorBox.ValueBoxWidth = 80;
-            this.chartSelectorBox.AutoScroll = false;
+            this.chartSelectorBox.AutoScroll = true;
+            this.chartSelectorBox.Height -= 30;
             InitializeComponent();
 
             TopLevel = false;
@@ -102,7 +103,9 @@ namespace Karst
             string[] Names = new string[] {
                 "Лоб. " + l, "Бок. " + l, "Верт. " + l, 
                 "Лоб. " + r, "Бок. " + r, "Верт. " + r, 
-                "Пол. " + l, "Скор.", "Пол. " + r, 
+                "Пол. " + l, "Скор.", "Пол. " + r,
+                "Лоб'. " + l, "Бок'. " + l, "Верт'. " + l,
+                "Лоб'. " + r, "Бок'. " + r, "Верт'. " + r,
             };
 
             for (int i = 0; i < Data.SigsCount; i++)

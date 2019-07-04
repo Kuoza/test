@@ -15,7 +15,7 @@
       <Value Profile="(Default)">23</Value>
     </Setting>
     <Setting Name="HL" Type="System.Double" Scope="Application">
-      <Value Profile="(Default)">-457</Value>
+      <Value Profile="(Default)">-177</Value>
     </Setting>
     <Setting Name="HSkipIndex" Type="System.String" Scope="Application">
       <Value Profile="(Default)">L</Value>
@@ -135,10 +135,16 @@
       <Value Profile="(Default)">100</Value>
     </Setting>
     <Setting Name="DataDbName" Type="System.String" Scope="Application">
-      <Value Profile="(Default)">Karst.DB.v2</Value>
+      <Value Profile="(Default)">Karst.DB.v4</Value>
     </Setting>
     <Setting Name="WriteStageLoadsDelay" Type="System.Int32" Scope="Application">
       <Value Profile="(Default)">7000</Value>
+    </Setting>
+    <Setting Name="ReadOnlyMode" Type="System.Boolean" Scope="Application">
+      <Value Profile="(Default)">True</Value>
+    </Setting>
+    <Setting Name="DbConnectionString" Type="System.String" Scope="Application">
+      <Value Profile="(Default)" />
     </Setting>
   </Settings>
 </SettingsFile>

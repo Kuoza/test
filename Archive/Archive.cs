@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -28,8 +27,12 @@ namespace Karst
         public DataRecievedEventArgs e { get; set; }
     }
 
+    public enum UpdateStokesOption { None, Left, Right, LeftRight, All };
+
     public class Archive
     {
+        public static bool DetailedArchiveLogs = true;
+
         private long FromIndex = 0;
 
         private long LastDBIndexL, LastDBIndexR = 0;
@@ -37,6 +40,7 @@ namespace Karst
 
         //private int[] Xl, Yl, Zl, Xr, Yr, Zr, H, V;
         private InquiredSignals SigSet;
+        private InquiredSignals SigSetAlarms;
 
         /// <summary>
         /// Дискретность записей
@@ -121,11 +125,13 @@ namespace Karst
                 // fing datetime range
                 DateTime dayStart = dt.Date.AddHours(App.Settings.DayBeginHour);
                 DateTime dayEnd = dayStart.AddDays(1);
+                /*
                 if (dt < dayStart)
                 {
                     dayEnd = dayStart;
                     dayStart = dayStart.AddDays(-1);
                 }
+                */
 
                 var cycles = from m in db.Cycles
                              where m.Time > dayStart
@@ -144,11 +150,13 @@ namespace Karst
                 // fing datetime range
                 DateTime dayStart = dt.Date.AddHours(App.Settings.DayBeginHour);
                 DateTime dayEnd = dayStart.AddDays(1);
+                /*
                 if (dt < dayStart)
                 {
                     dayEnd = dayStart;
                     dayStart = dayStart.AddDays(-1);
                 }
+                */
 
                 var cycles = from m in db.Cycles
                              where m.Time < dayEnd
@@ -162,7 +170,7 @@ namespace Karst
 
         private void HVInquiry_HlCycleEnded(object sender, EventArgs e)
         {
-            this.LastNsk++;
+            this.LastNsk = this.LastNsk + 1;
 
             // save event of skip arriving
             Cycle cycle = new Cycle
@@ -175,20 +183,40 @@ namespace Karst
             this.AddCycleToDb(cycle);
 
             // save current Hsk index to wait accel inquirer for data downloading till this index
-            long indexToWait = App.HVInquiry.Index;
-            long lastCycleBeginIndex = LastHlTopIndex;
             int LastNsk = this.LastNsk;
+            long indexToWait = App.HVInquiry.Index;
+            indexToWait = App.HVInquiry.GetActualIndex(App.HVInquiry.GetIndexTime(indexToWait).AddMilliseconds(App.Settings.WriteStageLoadsDelay / 2));
+            long lastCycleBeginIndex = LastHlTopIndex;
 
-            // TODO: call if from WriteOldData or CheckAccelExceed instead of delay
+            // TODO: call it from WriteOldData or CheckAccelExceed instead of delay
             // Postpone and write loads if data is ready
             // from LastHlTopIndex --- to current App.HVInquiry.Index;
             Task.Delay(App.Settings.WriteStageLoadsDelay).ContinueWith(t =>
             {
-                AnalyzeAndSaveCycleLoads(indexToWait, lastCycleBeginIndex, LastNsk, App.AccelInquiryL);
+                // TODO: DEBUG: delayed writing to archive
+
+                // adjust range to process - after long delay of skip in one place
+                int maxRange = 1000 / App.Settings.Resolution * 600; // 10 minutes
+                if (indexToWait - lastCycleBeginIndex > maxRange)
+                {
+                    lastCycleBeginIndex = indexToWait - maxRange;
+                }
+                App.Logger.Log("L cycleEnded task", String.Format("lastCycleBeginIndex={0}, indexToWait={1}, curIndex={2}, {3} - {4}", lastCycleBeginIndex, indexToWait, 
+                    App.AccelInquiryL.Index,
+                    App.HVInquiry.GetIndexTime(lastCycleBeginIndex),
+                    App.HVInquiry.GetIndexTime(indexToWait)
+                    ));
+                if (indexToWait > App.AccelInquiryL.Index)
+                    App.Logger.Log("L Stokes LATE", String.Format("lastCycleBeginIndex={0}, indexToWait={1}, curIndex={2}", lastCycleBeginIndex, indexToWait, App.AccelInquiryL.Index));
+
+                InquiredSignals sigSet = CalcAndSaveStrokes("L", indexToWait, lastCycleBeginIndex);
+                AnalyzeAndSaveCycleLoads(indexToWait, lastCycleBeginIndex, LastNsk, App.AccelInquiryL, sigSet);
             });
+
             // continue analyzing from the index we've finished
             LastHlTopIndex = indexToWait;
         }
+
 
         private void HVInquiry_HrCycleEnded(object sender, EventArgs e)
         {
@@ -203,21 +231,274 @@ namespace Karst
             this.AddCycleToDb(cycle);
 
             // save current Hsk index to wait accel inquirer for data downloading till this index
-            long indexToWait = App.HVInquiry.Index;
-            long lastCycleBeginIndex = LastHrTopIndex;
             int LastNsk = this.LastNsk;
+            long indexToWait = App.HVInquiry.Index;
+            indexToWait = App.HVInquiry.GetActualIndex(App.HVInquiry.GetIndexTime(indexToWait).AddMilliseconds(App.Settings.WriteStageLoadsDelay - 2000));
+            long lastCycleBeginIndex = LastHrTopIndex;
 
             // Postpone and write loads if data is ready
             // from LastHlTopIndex --- to current App.HVInquiry.Index;
-            Task.Delay(7000).ContinueWith(t =>
+            Task.Delay(App.Settings.WriteStageLoadsDelay).ContinueWith(t =>
             {
-                AnalyzeAndSaveCycleLoads(indexToWait, lastCycleBeginIndex, LastNsk, App.AccelInquiryR);
+                // adjust range to process - after long delay of skip in one place
+                int maxRange = 1000 / App.Settings.Resolution * 600; // 10 minutes
+                if (indexToWait - lastCycleBeginIndex > maxRange)
+                {
+                    lastCycleBeginIndex = indexToWait - maxRange;
+                }
+                App.Logger.Log("R cycleEnded task", String.Format("lastCycleBeginIndex={0}, indexToWait={1}, curIndex={2}, {3} - {4}", lastCycleBeginIndex, indexToWait,
+                    App.AccelInquiryR.Index,
+                    App.HVInquiry.GetIndexTime(lastCycleBeginIndex),
+                    App.HVInquiry.GetIndexTime(indexToWait)
+                    ));
+                if (indexToWait > App.AccelInquiryR.Index)
+                    App.Logger.Log("R Stokes LATE", String.Format("lastCycleBeginIndex={0}, indexToWait={1}, curIndex={2}", lastCycleBeginIndex, indexToWait, App.AccelInquiryR.Index));
+
+                InquiredSignals sigSet = CalcAndSaveStrokes("R", indexToWait, lastCycleBeginIndex);
+
+                AnalyzeAndSaveCycleLoads(indexToWait, lastCycleBeginIndex, LastNsk, App.AccelInquiryR, sigSet);
             });
+
             // continue analyzing from the index we've finished
             LastHrTopIndex = indexToWait;
         }
 
-        private void AnalyzeAndSaveCycleLoads(long indexToWait, long lastCycleBeginIndex, int LastNsk, AccelInquiry inquirer)
+        private double Sqr(double x)
+        {
+            return x * x;
+        }
+
+        /// <summary>
+        ///  Temporary array for AssignStrokes to make calculations in double type
+        /// </summary>
+        private double[] k1 = new double[10000];
+        /// <summary>
+        /// Made by Dima: Алгоритм выделения ударов.pas
+        /// </summary>
+        /// <param name="k0">Source array</param>
+        /// <param name="destination"></param>
+        private void AssignStrokes(int[] k0, int[] destination, int Length)
+        {
+            // safe length adjust
+            if (k0.Length < Length)
+            {
+                Length = k0.Length;
+            }
+            // prepare resulting k1 array
+            if (Length > k1.Length)
+            {
+                k1 = new double[Length];
+            }
+            int k1Length = Length;       // || destination.Length
+
+            // points within 1.5 secs
+            int m = (int)((1000 / App.Settings.Resolution) * 1.5);
+            double[] aTmpY2 = new double[Length];        // массив дл¤ коэф ассиметрии
+            double[] aTmpY = new double[Length];         // массив дл¤ среднеквадратич значений
+            double dt = 1.0 / m;                            // 1.0/колич точек окна (чтоб меньше делений в цикле)
+            double sig_exc = 1.0 / Math.Sqrt(24.0 * m * (m - 2) / Sqr(m - 1) * (m - 3) / ((m + 3) * (m + 5)));   //1.0/дисперси¤ эксцесса
+            double sig_ass = 1.0 / Math.Sqrt(6 * (m - 1) / ((m + 1) * (m + 3)));                       //1.0/дисперси¤ ассиметрии
+            double[] nu = new double[5];
+            double[] mu = new double[5];
+            for (int j = 0; j <= Length - m; j++) {
+                if (j == 0)
+                {
+                    for (int n = 0; n <= m - 1; n++)        // //считаем начальные моменты дл¤ первой точки по окну
+                    {
+                        double sqr2 = Sqr(k0[j + n]);
+                        nu[1] = nu[1] + k0[j + n];
+                        nu[2] = nu[2] + sqr2;
+                        nu[3] = nu[3] + sqr2 * k0[j + n];
+                        nu[4] = nu[4] + Sqr(sqr2);
+                    }
+                }
+                else
+                {   // пресчитываем моменты при сдвиге окна
+                    double sqr1 = Sqr(k0[j - 1]);
+                    double sqr2 = Sqr(k0[j + m - 1]);
+                    nu[1] = nu[1] - k0[j - 1] + k0[j + m - 1];
+                    nu[2] = nu[2] - sqr1 + sqr2;
+                    nu[3] = nu[3] - sqr1 * k0[j - 1] + sqr2 * k0[j + m - 1];
+                    nu[4] = nu[4] - Sqr(sqr1) + Sqr(sqr2);
+                }
+                //считаем центральные моменты через начальные
+                mu[2] = nu[2] * dt - Sqr(nu[1] * dt);    //среднеквадратичное отклонение
+                mu[3] = (nu[3] - (3 * nu[1] * nu[2] - 2 * Sqr(nu[1]) * nu[1] * dt) * dt) * dt;
+                mu[4] = (nu[4] - (4 * nu[1] * nu[3] - (6 * Sqr(nu[1]) * nu[2] - 3 * Sqr(Sqr(nu[1])) * dt) * dt) * dt) * dt;
+                double ass = 0;
+                double exc = -3;
+                if (mu[2] != 0 &&
+                    // New condition is added to exlude wrong stokes on empty data
+                    k0[j + m - 1] != 0 && k0[j] != 0
+                    )
+                {
+                    exc = mu[4] / Sqr(mu[2]) - 3;        //коэффициент эксцесса
+                    ass = mu[3] / (mu[2] * Math.Sqrt(mu[2]));   //коэффициент ассиметрии
+                }
+                aTmpY[j] = mu[2];  //запоминаем скз в массив чтоб потом снова не считать
+
+                if ((exc * sig_exc <= 3) && (Math.Abs(ass * sig_ass) <= 3))     //  //занул¤ем, если похоже на случ. процесс с нормальным распред.
+                {
+                    k1[j] = 0;
+                    aTmpY2[j] = 0;
+                } else
+                {
+                    k1[j] = exc;
+                    aTmpY2[j] = ass;
+                }
+            }
+
+            //коррел¤ц функц по эксцесса и ассиметрии в окне
+            double sum = 0;
+            double delta = 0;
+            for (int j = 0; j <= k1Length - m; j++)
+            {
+                if (j == 0)     // считаем первую точку по всему окну
+                {
+                    sum = 0;
+                    for (int i = 0; i <= m - 1; i++)
+                    {
+                        sum = sum + k1[j + i] * aTmpY2[j + i];
+                    }
+                }
+                else    //дл¤ след точек пересчитываем сдвига¤ окно
+                {
+                    sum = sum - delta * aTmpY2[j - 1] + k1[j + m - 1] * aTmpY2[j + m - 1];
+                }
+                delta = k1[j];    //сохр. знач. дл¤ след. шага цикла
+                //среднеквадр. берем из сохраненного массива
+                k1[j] = Math.Sqrt(aTmpY[j]) * sum * dt;   //дисперсию умнож. на коррел¤ц. функц. эксцесса и ассиметрии
+            }
+
+            //сдвигаем массив на m  (подсчет эксцесса сдвигает на m/2 и коррел¤ци¤ сдвигает еще на m/2)
+            for (int j = Length - 1 - m; j >= 0; j--)
+            {
+                k1[j + m] = k1[j];
+            }
+            //заполн¤ем на обсчитанный хвост крайним значением
+            for (int j = Length - 1; j >= Length - 1 -m; j--)
+            {
+                k1[j] = k1[j - m];
+            }
+
+            // Finally, move k1 to destination
+            for (int j = 0; j < k1Length; j++)
+            {
+                // exlude first and last M points - cutting range effect
+                if (j < m || j >= k1Length - m)
+                {
+                    destination[j] = 0;
+                } else
+                {
+                    destination[j] = (int)k1[j];
+                }
+            }
+        }
+
+        private void CheckForDataMissingAndLog(string skipName, int[] X, int[] Y, int[] Z, int Length, long absoluteIndex)
+        {
+            if (Length > X.Length)
+            {
+                App.Logger.Log("CheckForDataMissingAndLog " + skipName, String.Format(
+                    "WRONG array length, X.length={0}, Length={1}", X.Length, Length));
+                Length = X.Length;
+            }
+            bool ZerosSequence = false;
+            int startIndex = 0;
+            for (int i = 0; i < Length; i++)
+            {
+                bool missing = (X[i] == 0 && Y[i] == 0 && Z[i] == 0);
+                bool lastEnds = false;
+                if (missing)
+                {
+                    if (!ZerosSequence)
+                    {
+                        ZerosSequence = true;
+                        startIndex = i;
+                    }
+                    else if (i == Length - 1)
+                    {
+                        lastEnds = true;
+                    }
+                }
+                if ((!missing && ZerosSequence) || lastEnds)
+                {
+                    // sequence ends
+                    ZerosSequence = false;
+                    int count = i - startIndex;
+                    if (count > 50)
+                    {
+                        // log zero sequence
+                        App.Logger.Log("CheckForDataMissingAndLog " + skipName, String.Format(
+                            "ZEROS sequence found, startIndex={0}, count={1}, from={2}, to={3}", 
+                            startIndex, count, 
+                            App.AccelInquiryL.GetIndexTime(absoluteIndex + startIndex),
+                            App.AccelInquiryL.GetIndexTime(absoluteIndex + startIndex + count)
+                            ));
+                    }
+                }
+            }
+        }
+
+        private InquiredSignals CalcAndSaveStrokes(string skipName, long indexToWait, long lastCycleBeginIndex)
+        {
+            long count = indexToWait - lastCycleBeginIndex;
+            this.SigSetAlarms = this.PrepareSigSet(this.SigSetAlarms, count);
+            App.CombSigs.FillArrays(lastCycleBeginIndex, count, SigSetAlarms);
+
+            // TODO: DEBUG: analyze for zeros (no data) in source channels
+            CheckForDataMissingAndLog("L", SigSetAlarms.Xl, SigSetAlarms.Yl, SigSetAlarms.Zl, (int)count, lastCycleBeginIndex);
+            CheckForDataMissingAndLog("R", SigSetAlarms.Xr, SigSetAlarms.Yr, SigSetAlarms.Zr, (int)count, lastCycleBeginIndex);
+
+            if (skipName == "L")
+            {
+                AssignStrokes(SigSetAlarms.Xl, SigSetAlarms.Xl2, (int)count);
+                AssignStrokes(SigSetAlarms.Yl, SigSetAlarms.Yl2, (int)count);
+                AssignStrokes(SigSetAlarms.Zl, SigSetAlarms.Zl2, (int)count);
+            }
+            else
+            {
+                AssignStrokes(SigSetAlarms.Xr, SigSetAlarms.Xr2, (int)count);
+                AssignStrokes(SigSetAlarms.Yr, SigSetAlarms.Yr2, (int)count);
+                AssignStrokes(SigSetAlarms.Zr, SigSetAlarms.Zr2, (int)count);
+            }
+            // SigSet.Xl2[0] = SigSet.Xr2[0] = -1000;  // DEBUG
+            // TODO: REMOVE
+            /*
+            for (long i = 0; i < SigSet.Length; i++)
+            {
+                SigSet.Xl2[i] = SigSet.Xl[i] / 2;
+                SigSet.Yl2[i] = SigSet.Yl[i] / 2;
+                SigSet.Zl2[i] = SigSet.Zl[i] / 2;
+                SigSet.Xr2[i] = SigSet.Xr[i] / 2;
+                SigSet.Yr2[i] = SigSet.Yr[i] / 2;
+                SigSet.Zr2[i] = SigSet.Zr[i] / 2;
+            }
+            */
+            archiveExecutes.WaitOne();
+            try
+            {
+                UpdateStokesOption updateStokesOption = (skipName == "L") ? UpdateStokesOption.Left : UpdateStokesOption.Right;
+                Write(lastCycleBeginIndex, count, SigSetAlarms, updateStokesOption);
+            }
+            catch (SystemException exc)
+            {
+                if (!(exc is TaskCanceledException))
+                {
+                    string msg = App.Logger.LogError(
+                        String.Format("Archive.CalcAndSaveStrokes: ОШИБКА АРХИВИРОВАНИЯ! iFrom={0}, Count={1}", lastCycleBeginIndex, count),
+                        exc);
+                    MessageBox.Show(msg + exc.StackTrace, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                archiveExecutes.Set();
+            }
+            return SigSetAlarms;
+        }
+
+        private void AnalyzeAndSaveCycleLoads(long indexToWait, long lastCycleBeginIndex, int LastNsk, AccelInquiry inquirer, InquiredSignals sigSet)
         {
             if (inquirer.Index >= indexToWait)
             {
@@ -226,13 +507,15 @@ namespace Karst
                 StageLoads[] stageLoadsNeg = new StageLoads[HVInquiry.Stages.Length];
                 for (int j = 0; j < HVInquiry.Stages.Length; j++)
                 {
-                    stageLoadsPos[j] = new StageLoads() {
-                        SkipName = (inquirer == App.AccelInquiryL)? "L" : "R",
+                    stageLoadsPos[j] = new StageLoads()
+                    {
+                        SkipName = (inquirer == App.AccelInquiryL) ? "L" : "R",
                         AbsNsk = LastNsk,
                         Direction = +1,
                         StageNum = j + HVInquiry.StageOffset
                     };
-                    stageLoadsNeg[j] = new StageLoads() {
+                    stageLoadsNeg[j] = new StageLoads()
+                    {
                         SkipName = (inquirer == App.AccelInquiryL) ? "L" : "R",
                         AbsNsk = (inquirer == App.AccelInquiryL) ? LastNsk : LastNsk - 1,       // right skip stores data for last skip
                         Direction = -1,
@@ -241,11 +524,16 @@ namespace Karst
                 }
                 int lastStage = HVInquiry.StageOffset;
 
-                for (long i = lastCycleBeginIndex; i < indexToWait; i++)
+                //for (long i = lastCycleBeginIndex; i < indexToWait; i++)
+                for (int i = 0; i < sigSet.Length; i++)
                 {
                     // get Hsk
+                    /*
                     double H = ((inquirer == App.AccelInquiryL)? App.HVInquiry.Hl[i] : App.HVInquiry.Hr[i]) / 1000;
                     double V = ((inquirer == App.AccelInquiryL) ? App.HVInquiry.Vl(i) : App.HVInquiry.Vr(i)) / 100;
+                    */
+                    double H = ((inquirer == App.AccelInquiryL) ? sigSet.H[i] : sigSet.H2[i]) / 1000;
+                    double V = ((inquirer == App.AccelInquiryL) ? sigSet.V[i] : -sigSet.V[i]) / 100;        // TODO: check speed sign
 
                     // search from last index -1 for faster lookup
                     int currentStage = HVInquiry.GetStageNum(H, lastStage - HVInquiry.StageOffset - 1);
@@ -258,12 +546,20 @@ namespace Karst
 
                     // get stage
                     StageLoads stageLoad = (V > 0) ? stageLoadsPos[currentStage - HVInquiry.StageOffset] : stageLoadsNeg[currentStage - HVInquiry.StageOffset];
+                    // choose arrays
+                    int[] X = (inquirer == App.AccelInquiryL) ? sigSet.Xl2 : sigSet.Xr2;
+                    int[] Y = (inquirer == App.AccelInquiryL) ? sigSet.Yl2 : sigSet.Yr2;
+                    int[] Z = (inquirer == App.AccelInquiryL) ? sigSet.Zl2 : sigSet.Zr2;
                     // looking for a maximum by each axis
-                    if (Math.Abs(inquirer.X[i]) > stageLoad.X) stageLoad.X = (Math.Abs(inquirer.X[i]));
-                    if (Math.Abs(inquirer.Y[i]) > stageLoad.Y) stageLoad.Y = (Math.Abs(inquirer.Y[i]));
-                    if (Math.Abs(inquirer.Z[i]) > stageLoad.Z) stageLoad.Z = (Math.Abs(inquirer.Z[i]));
+                    if (Math.Abs(X[i]) > stageLoad.X) stageLoad.X = (Math.Abs(X[i]));
+                    if (Math.Abs(Y[i]) > stageLoad.Y) stageLoad.Y = (Math.Abs(Y[i]));
+                    if (Math.Abs(Z[i]) > stageLoad.Z) stageLoad.Z = (Math.Abs(Z[i]));
                 }
                 TimeSpan TimeToFillLoadsForCycle = te.Elapsed();
+
+                // loop over stages to find maximum in case of several warning stages in a row (add IsAlarm property)
+                SetSingleAlarmInStagesRow(stageLoadsNeg);
+                SetSingleAlarmInStagesRow(stageLoadsPos);
 
                 // Save loads in DB (bulk insert)
                 using (DB.KarstContext db = new KarstContext())
@@ -273,6 +569,70 @@ namespace Karst
                     db.SaveChanges();
                 }
                 TimeSpan TimeToInsertLoadsToDb = te.Elapsed();
+
+                // TODO: DEBUG: analyze overloads in wrong places
+                for (int i = 0; i < HVInquiry.Stages.Length; i++)
+                {
+                    int s = i + HVInquiry.StageOffset;
+                    if (stageLoadsNeg[i].X > App.Settings.AccelWarningLevel || stageLoadsNeg[i].Y > App.Settings.AccelWarningLevel)
+                    {
+                        if (s != -12 || s != -13 || s != -24 || s != -25 || s != -36 || s != -37)
+                        {
+                            i = i + 0;
+                        }
+                    }
+
+                    if (stageLoadsPos[i].X > App.Settings.AccelWarningLevel || stageLoadsPos[i].Y > App.Settings.AccelWarningLevel)
+                    {
+                        if (s != -12 || s != -13 || s != -24 || s != -25 || s != -36 || s != -37)
+                        {
+                            i = i + 0;
+                        }
+                    }
+
+                }
+            }
+        }
+
+        /// <summary>
+        /// loop over stages to find maximum in case of several warning stages in a row (add IsAlarm property)
+        /// </summary>
+        /// <param name="stageLoad"></param>
+        private static void SetSingleAlarmInStagesRow(StageLoads[] stageLoad)
+        {
+            for (int j = 0; j < HVInquiry.Stages.Length; j++)
+            {
+                // look for stages with warning loads - mark only one in row
+                if (stageLoad[j].X >= App.Settings.AccelWarningLevel || stageLoad[j].Y >= App.Settings.AccelWarningLevel)
+                {
+                    // new set of warning stages in a row, find maximum
+                    int startFrom = j;
+                    int indexMax = j;
+                    j++;
+                    while (j < HVInquiry.Stages.Length &&
+                        (stageLoad[j].X >= App.Settings.AccelWarningLevel || stageLoad[j].Y >= App.Settings.AccelWarningLevel))
+                    {
+                        if (stageLoad[j].X > stageLoad[indexMax].X || stageLoad[j].Y > stageLoad[indexMax].Y)
+                        {
+                            indexMax = j;
+                        }
+                        j++;
+                    }
+                    // mark stage with found maximum
+                    stageLoad[indexMax].IsWarning = true;
+
+                    // Assign other stages to previous values.
+                    int assignTo = (startFrom > 0) ? startFrom - 1 : j;
+                    if (j == HVInquiry.Stages.Length) assignTo--;
+                    for (int k = startFrom; k < j; k++)
+                    {
+                        if (k != indexMax)
+                        {
+                            stageLoad[k].X = stageLoad[assignTo].X;
+                            stageLoad[k].Y = stageLoad[assignTo].Y;
+                        }
+                    }
+                }
             }
         }
 
@@ -286,7 +646,7 @@ namespace Karst
         }
 
         /// <summary>
-        /// Основной метод потока
+        /// OBSOLETE: Основной метод потока
         /// </summary>
         public void DoArchive()
         {
@@ -463,6 +823,12 @@ namespace Karst
             }
             set
             {
+                if (_LastNsk < 0)
+                {
+                    // load in cache from DB for the first time
+                    _LastNsk = this.FetchMaxNsk() + 1;
+                    return;
+                }
                 _LastNsk = value;
             }
         }
@@ -472,7 +838,7 @@ namespace Karst
             int Nsk = 0;
             using (DB.KarstContext db = new KarstContext())
             {
-                int? nsk = db.AlarmMessages.Max(msg => (int?)msg.AbsNsk);
+                int? nsk = db.Cycles.Max(msg => (int?)msg.AbsNsk);
                 if (nsk == null) Nsk = 1; else Nsk = nsk.Value;
             }
             if (Nsk <= 0) Nsk = 1;
@@ -522,7 +888,14 @@ namespace Karst
                 // сортировка by number of skip
                 loadsOnStage = loadsOnStage.OrderBy(m => m.AbsNsk);
 
+                string query = "select * from StageLoads where SkipName={0} AND AbsNsk>={1} AND AbsNsk<{2}" + where + " ORDER BY AbsNsk";
+                App.Logger.Log("LoadStagesData SQL", String.Format(query, skipName, Nsk, Nsk + cycles));
+                TimeElapsed te = new TimeElapsed();
+
                 var res = db.StageLoads.SqlQuery("select * from StageLoads where SkipName=@p0 AND AbsNsk>=@p1 AND AbsNsk<@p2" + where + " ORDER BY AbsNsk", skipName, Nsk, Nsk + cycles).ToList<StageLoads>();
+
+                App.Logger.Log("LoadStagesData SQL: Query time: ", te.Elapsed().ToString());
+
                 return res;
 
 
@@ -592,6 +965,9 @@ namespace Karst
         // Returns triggered Stages count list in descending order
         public List<StageTriggerCount> GroupByStage(int NskBegin, int NskEnd, string skipName, int alarmValue)
         {
+            TimeElapsed te = new TimeElapsed();
+            App.Logger.Log("GroupByStage Start", String.Format(" skipName: {0}, NskBegin={1}, NskEnd = {2}, alarmValue={3}", skipName, NskBegin, NskEnd, alarmValue));
+
             using (DB.KarstContext db = new KarstContext())
             {
                 var groupedStages = from m in db.StageLoads
@@ -608,7 +984,26 @@ namespace Karst
                 // сортировка by number of skip
                 groupedStages = groupedStages.OrderByDescending(m => m.Count).ThenByDescending(m => m.StageNum);
 
-                return groupedStages.ToList();
+                string sqlQuery =
+                    @"select StageNum, 
+                    count(*) AS[Count],
+                    sum(case when Direction = 1 then 1 else 0 end) CountPos,
+                    sum(case when Direction = -1 then 1 else 0 end) CountNeg
+                    from StageLoads where 
+                    SkipName = @p0 
+                    AND AbsNsk >= @p1 AND AbsNsk < @p2
+                    AND (X > @p3 OR Y > @p3)
+                    GROUP BY StageNum
+                    ORDER BY [Count] DESC, StageNum DESC";
+
+                App.Logger.Log("GroupByStage SQL", String.Format(/*groupedStages.ToString() +*/ " skipName: {0}, NskBegin={1}, NskEnd = {2}, alarmValue={3}", skipName, NskBegin, NskEnd, alarmValue));
+
+                var result = db.Database.SqlQuery<StageTriggerCount>(sqlQuery, skipName, NskBegin, NskEnd, alarmValue).ToList();
+
+                App.Logger.Log("GroupByStage SQL: Execution time: ", te.Elapsed().ToString());
+                return result;
+
+                //var result = groupedStages.ToList();
             }
         }
 
@@ -642,10 +1037,16 @@ namespace Karst
 
         private void PrepareSigSet(long length)
         {
-            if ((SigSet == null) || (SigSet.Length < length))
+            this.SigSet = this.PrepareSigSet(this.SigSet, length);
+        }
+
+        private InquiredSignals PrepareSigSet(InquiredSignals sigSet, long length)
+        {
+            if ((sigSet == null) || (sigSet.Length < length))
             {
-                SigSet = new InquiredSignals(length);
+                sigSet = new InquiredSignals(length);
             }
+            return sigSet;
         }
 
         private void WriteOldData(object o)
@@ -656,20 +1057,27 @@ namespace Karst
             if (state == null) return;
             DataRecievedEventArgs e = p.e;
 
-            /*
-            if (!state.Forward)
-                App.Logger.Log("WriteOldData", String.Format(
-                    "iFrom = {0}; iTO = {1}; NewBlock = {2};",
-                    e.iFrom, e.iFrom + e.Count, e.NewBlock)
-                );
-                */
 
             while (UpdatableGraphView.SigsDescr == null) Thread.Sleep(50);
+
+            if (DetailedArchiveLogs && !state.Forward)
+                App.Logger.Log("WriteOldData", String.Format(
+                    "iFrom = {0}; iTO = {1}; NewBlock = {2}; StateForward={3}",
+                    e.iFrom, e.iFrom + e.Count, e.NewBlock, state.Forward)
+                );
+
 
             archiveExecutes.WaitOne();
 
             try
             {
+                // limit count after long delay
+                if (e.Count > App.AccelInquiryL.Length / 2)
+                {
+                    e.iFrom = e.iFrom + e.Count - App.AccelInquiryL.Length / 2;
+                    e.Count = App.AccelInquiryL.Length / 2;
+                }
+
                 this.PrepareSigSet(e.Count);
                 if (e.Count > 0)
                 {
@@ -707,8 +1115,10 @@ namespace Karst
             {
                 if (!(exc is TaskCanceledException))
                 {
-                    string msg = App.Logger.LogError("Archive.WriteOldData: ОШИБКА АРХИВИРОВАНИЯ!", exc);
-                    MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    string msg = App.Logger.LogError(
+                        String.Format("Archive.WriteOldData: ОШИБКА АРХИВИРОВАНИЯ! iFrom={0}, Count={1}", e.iFrom, e.Count),
+                        exc);
+                    MessageBox.Show(msg + exc.StackTrace, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
             finally
@@ -801,15 +1211,32 @@ namespace Karst
         /// </summary>
         /// <param name="FromIndex"></param>
         /// <param name="SigSet"></param>
-        private void Write(long FromIndex, long length, InquiredSignals SigSet)
+        private void Write(long FromIndex, long length, InquiredSignals SigSet, UpdateStokesOption replaceOptions = UpdateStokesOption.None)
         {
+            if (App.ReadOnlyMode)
+                return;
+            if (DetailedArchiveLogs)
+                App.Logger.Log("Arhive.Write", String.Format(
+                    "iFrom = {0}; iTO = {1}; length = {2}, replaceOptions={3}",
+                    FromIndex, FromIndex + length, length, replaceOptions)
+                );
+
             // время начального индекса
             DateTime Time = App.AccelInquiryL.GetIndexTime(FromIndex);
+
+            // first read what we have in archive to update base data But no strokes data
+            UpdateStokesOption readOptions = UpdateStokesOption.LeftRight;
+            if (replaceOptions == UpdateStokesOption.Left) readOptions = UpdateStokesOption.Right;
+            if (replaceOptions == UpdateStokesOption.Right) readOptions = UpdateStokesOption.Left;
+            if (replaceOptions == UpdateStokesOption.LeftRight) readOptions = UpdateStokesOption.None;
+            this.Read(Time, SigSet, length, readOptions);
 
             for (long i = 0; i < length; i++)
             {
                 if (OpenFileIfNeeded(Time, ref oldFileNum, ref indexInFile, ref karFile, FileAccess.ReadWrite))
+                {
                     bw = new BinaryWriter(karFile.Stream);
+                }
                 else if (i == 0)
                 {
                     // файл остался тот же, нужна инициализация
@@ -826,6 +1253,12 @@ namespace Karst
                 wrRec.Zr = (short)SigSet.Zr[i];
                 wrRec.H = SigSet.H[i];
                 wrRec.V = (short)SigSet.V[i];
+                wrRec.Xl2 = (short)SigSet.Xl2[i];
+                wrRec.Yl2 = (short)SigSet.Yl2[i];
+                wrRec.Zl2 = (short)SigSet.Zl2[i];
+                wrRec.Xr2 = (short)SigSet.Xr2[i];
+                wrRec.Yr2 = (short)SigSet.Yr2[i];
+                wrRec.Zr2 = (short)SigSet.Zr2[i];
                 wrRec.Write(bw);
 
                 //if (Math.Abs(wrRec.V - oldV) > 20)
@@ -837,6 +1270,7 @@ namespace Karst
                 indexInFile++;
             }
             karFile.Stream.Flush();
+
 
             // uncomment this to see in Explorer file size changing
             //karFile.Close();
@@ -861,13 +1295,14 @@ namespace Karst
                 return null;
         }
 
-        public bool Read(DateTime Time, InquiredSignals SigSet)
+        public bool Read(DateTime Time, InquiredSignals SigSet, long Length = -1, UpdateStokesOption readSubset = UpdateStokesOption.All)
         {
+            // предполагаемая длина массивов данных
+            if (Length < 0) Length = SigSet.Length;
+
             int readFileNum = -1;
             KarstFile karReadFile = null;
             int indexInReadFile = -1;
-            // предполагаемая длина массивов данных
-            int Length = SigSet.Length;
 
             BinaryReader br = null;
             long i = 0;
@@ -883,15 +1318,30 @@ namespace Karst
 
                     // чтение очередной записи
                     rdRec.Read(br);
-                    SigSet.Xl[i] = rdRec.Xl;
-                    SigSet.Yl[i] = rdRec.Yl;
-                    SigSet.Zl[i] = rdRec.Zl;
-                    SigSet.Xr[i] = rdRec.Xr;
-                    SigSet.Yr[i] = rdRec.Yr;
-                    SigSet.Zr[i] = rdRec.Zr;
-                    SigSet.H[i] = rdRec.H;
-                    SigSet.V[i] = rdRec.V;
-                    SigSet.H2[i] = App.HVInquiry.OtherH(rdRec.H);
+                    if (readSubset == UpdateStokesOption.All)
+                    {
+                        SigSet.Xl[i] = rdRec.Xl;
+                        SigSet.Yl[i] = rdRec.Yl;
+                        SigSet.Zl[i] = rdRec.Zl;
+                        SigSet.Xr[i] = rdRec.Xr;
+                        SigSet.Yr[i] = rdRec.Yr;
+                        SigSet.Zr[i] = rdRec.Zr;
+                        SigSet.H[i] = rdRec.H;
+                        SigSet.V[i] = rdRec.V;
+                        SigSet.H2[i] = App.HVInquiry.OtherH(rdRec.H);
+                    }
+                    if (readSubset == UpdateStokesOption.All || readSubset == UpdateStokesOption.Left || readSubset == UpdateStokesOption.LeftRight)
+                    {
+                        SigSet.Xl2[i] = rdRec.Xl2;
+                        SigSet.Yl2[i] = rdRec.Yl2;
+                        SigSet.Zl2[i] = rdRec.Zl2;
+                    }
+                    if (readSubset == UpdateStokesOption.All || readSubset == UpdateStokesOption.Right || readSubset == UpdateStokesOption.LeftRight)
+                    {
+                        SigSet.Xr2[i] = rdRec.Xr2;
+                        SigSet.Yr2[i] = rdRec.Yr2;
+                        SigSet.Zr2[i] = rdRec.Zr2;
+                    }
 
                     // временная метка следующего индекса
                     Time = Time.Add(dT);
@@ -904,10 +1354,13 @@ namespace Karst
             }
 
             // встретился конец файла - остаток данных заполняем нулями
-            //if (i > 0)
-            for (; i < Length; i++)
-                for (int j = 0; j < SigSet.SigsCount; j++)
-                    SigSet[j][i] = 0;
+            if (readSubset == UpdateStokesOption.All)
+            {
+                //if (i > 0)
+                for (; i < Length; i++)
+                    for (int j = 0; j < SigSet.SigsCount; j++)
+                        SigSet[j][i] = 0;
+            }
 
             if (karReadFile != null) karReadFile.Close();
             // если вообще ничего не считалось - возвращаем Null
@@ -922,6 +1375,13 @@ namespace Karst
             // если файл изменился, открываем/создаем нужный (Это происходит в первый цикл for)
             if (fileNum != oldFileNum)
             {
+                if (DetailedArchiveLogs)
+                {
+                    App.Logger.Log("Arhive.OpenFileIfNeeded", String.Format(
+                        "File Changed from {0} to {1}", oldFileNum, fileNum)
+                    );
+                }
+
                 // закрыть предыдущий файл, если нужно
                 if (karFile != null) karFile.Close();
                 karFile = null; // дескриптор нового файла

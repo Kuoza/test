@@ -44,7 +44,6 @@ namespace Karst
                 //triangle1.Sc
                 ScaleTransform st = new ScaleTransform(1, (value)? -1 : +1);
                 triangle1.RenderTransform = st;
-                triangle2.RenderTransform = st;
                 triangle3.RenderTransform = st;
 
             }

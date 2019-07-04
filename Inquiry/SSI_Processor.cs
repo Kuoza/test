@@ -31,6 +31,8 @@ namespace Karst
 
         private const int MaxSSI = 16777215;
 
+        private DateTime LastCalibrate = new DateTime();
+
         public SSI_Processor()
         {
             this.AutoKfi = true;
@@ -67,17 +69,26 @@ namespace Karst
 
         public void Calibrate(DioDevice dio)
         {
-            // TODO: check date/time of prevSSI
+            // do not process if no triggered Up signals
+            if (!dio.UpL && !dio.UpR) return;
+
+            // check date/time of prevSSI calibrate
+            TimeSpan prevCalibrate = DateTime.Now - this.LastCalibrate;
+            if (prevCalibrate.TotalMinutes < 1.0) return;
+
+            // TODO: consider Vsk=0 ?
             if (dio.UpL && !dio.UpR)
             {
                 this.SSI_L = this.prevSSI;
 
+                this.LastCalibrate = DateTime.Now;
                 this.SaveToFile();
             }
             else if (dio.UpR && !dio.UpL)
             {
                 this.SSI_R = this.prevSSI;
 
+                this.LastCalibrate = DateTime.Now;
                 this.SaveToFile();
             }
         }

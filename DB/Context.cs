@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data.Entity;
+using System.Data.Entity.Infrastructure;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -16,6 +17,9 @@ namespace Karst.DB
         public static string DbName = "Karst.DB.KarstContext";
         //public static string DbName = "Karst.DB.v2";
 
+        // connection string that overrides other settings
+        public static string ConnectionString;
+
         public DbSet<AlarmMessage> AlarmMessages { get; set; }
 
         public DbSet<Cycle> Cycles { get; set; }
@@ -27,10 +31,17 @@ namespace Karst.DB
         { 
         }
 
-        public KarstContext()
-            : base(@"Data Source=" + DataSource + ";Initial Catalog=" + DbName + ";Integrated Security=True;AttachDbFileName=" + DataPath + @"\" + DbName + ".mdf;MultipleActiveResultSets=True")
+        public static string BuildConnectionString()
         {
-            
+            ConnectionString = @"Data Source=" + DataSource + ";Initial Catalog=" + DbName + ";Integrated Security=True;AttachDbFileName=" + DataPath + @"\" + DbName + ".mdf;MultipleActiveResultSets=True";
+            return ConnectionString;
+        }
+
+        public KarstContext()
+            : base(ConnectionString)
+        {
+            // set timeout in seconds
+            ((IObjectContextAdapter)this).ObjectContext.CommandTimeout = 60;
         }
 
         public override int SaveChanges()

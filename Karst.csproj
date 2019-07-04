@@ -93,6 +93,8 @@
     </ApplicationDefinition>
     <Compile Include="DB\Cycle.cs" />
     <Compile Include="DB\StageLoads.cs" />
+    <Compile Include="Inquiry\VirtualDevicePlaceholder.cs" />
+    <Compile Include="Inquiry\VirtualHVDevicePlaceholder.cs" />
     <Compile Include="MoveDirectTriangle.xaml.cs">
       <DependentUpon>MoveDirectTriangle.xaml</DependentUpon>
     </Compile>

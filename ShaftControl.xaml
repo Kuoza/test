@@ -5,7 +5,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              mc:Ignorable="d" 
              d:DesignHeight="540" d:DesignWidth="80">
-    <Grid Background="#FF06B025" x:Name="grid"  >
-        <Grid x:Name="canvas" ClipToBounds="True" ></Grid>
+    <Grid x:Name="grid" > <!-- sfds:Background="#FF06B025"  -->
+        <Grid x:Name="canvas" ClipToBounds="True"></Grid>
+        <Grid x:Name="zoom"></Grid>
     </Grid>
 </UserControl>

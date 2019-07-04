@@ -18,6 +18,13 @@ namespace Karst
         public int[] V { get; set; }
         public int[] H2 { get; set; }
 
+        public int[] Xl2 { get; set; }
+        public int[] Yl2 { get; set; }
+        public int[] Zl2 { get; set; }
+        public int[] Xr2 { get; set; }
+        public int[] Yr2 { get; set; }
+        public int[] Zr2 { get; set; }
+
         public int Length
         {
             get { return Xl.Length;  }
@@ -57,6 +64,12 @@ namespace Karst
             H = new int[length];
             V = new int[length];
             H2 = new int[length];
+            Xl2 = new int[length];
+            Yl2 = new int[length];
+            Zl2 = new int[length];
+            Xr2 = new int[length];
+            Yr2 = new int[length];
+            Zr2 = new int[length];
         }
 
         public int[] this[int index]
@@ -74,6 +87,12 @@ namespace Karst
                     case 6: return H;
                     case 7: return V;
                     case 8: return H2;
+                    case 9: return Xl;
+                    case 10: return Yl;
+                    case 11: return Zl;
+                    case 12: return Xr;
+                    case 13: return Yr;
+                    case 14: return Zr;
                     default: return null;
                 }
             }
@@ -81,7 +100,7 @@ namespace Karst
 
         public int SigsCount
         {
-            get { return 9; }
+            get { return 15; }
         }
     }
 }
