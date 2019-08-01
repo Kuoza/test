@@ -538,7 +538,7 @@ namespace Karst
             if (DateTime.Now.Minute != clockMinutes)
             {
                 clockMinutes = DateTime.Now.Minute;
-                lblTime.Content = DateTime.Now.ToString("HH:mm");
+                lblTime.Content = DateTime.Now.ToString("HH:mm | dd.MM");
             }
         }
     }

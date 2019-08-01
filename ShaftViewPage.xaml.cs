@@ -32,6 +32,14 @@ namespace Karst
             dispatcherTimer.Interval = CalendarCheckInterval;   // check every 5 minutes
             dispatcherTimer.Start();
 
+            if (App.Settings.ReadOnlyMode)
+            {
+                System.Windows.Threading.DispatcherTimer periodicRefresh = new System.Windows.Threading.DispatcherTimer();
+                periodicRefresh.Tick += periodicRefreshTimer_Tick;
+                periodicRefresh.Interval = new TimeSpan(0, 0, App.Settings.ReadOnlyUpdateDataPeriodSeconds);   // check every _X_ seconds
+                periodicRefresh.Start();
+            }
+
             App.HVInquiry.HlCycleEnded += HVInquiry_HlCycleEnded;
             App.HVInquiry.HrCycleEnded += HVInquiry_HlCycleEnded;
         }
@@ -45,6 +53,18 @@ namespace Karst
             if ((Now - PreviousCalendarChange) > CalendarCheckInterval)
             {
                 calendar.SelectedDate = DateTime.Now.AddHours(-App.Settings.DayBeginHour);
+            }
+        }
+
+        // Periodic update in Read Only mode (Copy of HL cycle ended)
+        private void periodicRefreshTimer_Tick(object sender, EventArgs e)
+        {
+            if ((this.IsVisible) && (!this.Dispatcher.HasShutdownStarted))
+            {
+                // force to fetch latest LastNsk from DB
+                App.Archive.LastNsk = -1;
+                // update data on screen
+                this.Dispatcher.InvokeAsync(RefreshData);
             }
         }
 
@@ -73,10 +93,15 @@ namespace Karst
         public static int[] LoadsByStage(List<StageLoads> stageLoads, string axis = "XY")
         {            
             int[] stages = new int[1000];       // TODO: get max stages
+            // data is missing by default, fill with -1
+            for (int i = 0; i < stages.Length; i++) stages[i] = -1;
+
             foreach (StageLoads stageLoad in stageLoads)
             {
                 int i = (int)stageLoad.StageNum - HVInquiry.StageOffset;
                 if (i < 0) continue;
+                if (stageLoad.IsMissing) continue;
+
                 if (axis == "XY")
                 {
                     stages[i] = Math.Max(Math.Max(stageLoad.X, stageLoad.Y), stages[i]);

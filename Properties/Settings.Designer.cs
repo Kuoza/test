@@ -439,7 +439,7 @@ namespace Karst.Properties {
         
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
         public bool ReadOnlyMode {
             get {
                 return ((bool)(this["ReadOnlyMode"]));
@@ -452,6 +452,15 @@ namespace Karst.Properties {
         public string DbConnectionString {
             get {
                 return ((string)(this["DbConnectionString"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("60")]
+        public int ReadOnlyUpdateDataPeriodSeconds {
+            get {
+                return ((int)(this["ReadOnlyUpdateDataPeriodSeconds"]));
             }
         }
     }

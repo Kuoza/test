@@ -230,6 +230,11 @@ namespace Karst
         private void UpdateForbidState()
         {
             cbForbidStart.IsChecked = App.DioDevice.ForbiddenState;
+            // update state of other digital signals
+            cbUpL.IsChecked = App.DioDevice.UpL;
+            cbUpR.IsChecked = App.DioDevice.UpR;
+            cbRevisionMode.IsChecked = App.DioDevice.ModeRevision;
+            cbRelayControl.IsChecked = App.DioDevice.RelayControl;
         }
 
         private void cbForbidStart_CheckedChanged(object sender, RoutedEventArgs e)

@@ -207,6 +207,7 @@ namespace Karst
             AccelInquiry_LThread.Priority = ThreadPriority.Highest;
             AccelInquiryL.Resolution = Settings.Resolution;
             AccelInquiryL.Name = "Скип_" + Settings.SkipNameL;
+            AccelInquiryL.ShortName = "L";
             AccelInquiryL.NoConnectionLegalSecs = Settings.NoConnectionLegalSecs;
             AccelInquiryL.Xoffset = Settings.XlOffset;
             AccelInquiryL.Yoffset = Settings.YlOffset;
@@ -224,6 +225,7 @@ namespace Karst
             AccelInquiry_RThread.Priority = ThreadPriority.Highest;
             AccelInquiryR.Resolution = Settings.Resolution;
             AccelInquiryR.Name = "Скип_" + Settings.SkipNameR;
+            AccelInquiryR.ShortName = "R";
             AccelInquiryR.NoConnectionLegalSecs = Settings.NoConnectionLegalSecs;
             AccelInquiryR.Xoffset = Settings.XrOffset;
             AccelInquiryR.Yoffset = Settings.YrOffset;

@@ -43,8 +43,8 @@
             </CheckBox.RenderTransform>
         </CheckBox>
 
-        <Button x:Name="btnUpdate" Content="Обновить" HorizontalAlignment="Left" Margin="630,0,0,0" VerticalAlignment="Top" Width="97" Height="30" Click="btnUpdate_Click"/>
-        <CheckBox x:Name="cbAutoUpdate" Content="Автообновление" HorizontalAlignment="Left" Margin="629,34,0,0" VerticalAlignment="Top" Unchecked="AutoUpdateChanged" Checked="AutoUpdateChanged" IsChecked="True">
+        <Button x:Name="btnUpdate" Content="Обновить" HorizontalAlignment="Left" Margin="578,0,0,0" VerticalAlignment="Top" Width="97" Height="30" Click="btnUpdate_Click"/>
+        <CheckBox x:Name="cbAutoUpdate" Content="Автообновление" HorizontalAlignment="Left" Margin="577,34,0,0" VerticalAlignment="Top" Unchecked="AutoUpdateChanged" Checked="AutoUpdateChanged" IsChecked="True">
             <CheckBox.RenderTransform>
                 <TransformGroup>
                     <ScaleTransform ScaleX="1.5" ScaleY="1.5"/>
@@ -75,11 +75,21 @@
             </DataGrid.RowStyle>
             <DataGrid.Columns>
                 <DataGridTextColumn Binding="{Binding Time, StringFormat=\{0:dd.MM.yy HH:mm:ss\}}" Header="Время события"/>
+                <!--
                 <DataGridTextColumn Binding="{Binding Hdisplay, StringFormat=F2}" Header="Положение">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="{x:Type TextBlock}">
                             <Setter Property="HorizontalAlignment" Value="Right" />
                             <Setter Property="Margin" Value="0,0,5,0" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                -->
+                <DataGridTextColumn Binding="{Binding StageNum}" Header="Ярус" Width="80">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="{x:Type TextBlock}">
+                            <Setter Property="HorizontalAlignment" Value="Right" />
+                            <Setter Property="Margin" Value="0,0,25,0" />
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
@@ -134,6 +144,7 @@
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
 
+                <!--
                 <DataGridTextColumn Binding="{Binding AbsNsk}" Header="Цикл">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="{x:Type TextBlock}">
@@ -143,10 +154,11 @@
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
+                -->
 
             </DataGrid.Columns>
         </DataGrid>
-        <CheckBox x:Name="cbHskUpper" Content="Верх. площ." HorizontalAlignment="Left" Margin="476,19,0,0" VerticalAlignment="Top" Unchecked="HskUpperChanged" Checked="HskUpperChanged" IsChecked="True">
+        <CheckBox x:Name="cbHskUpper" Visibility="Hidden" Content="Верх. площ." HorizontalAlignment="Left" Margin="462,19,0,0" VerticalAlignment="Top" Unchecked="HskUpperChanged" Checked="HskUpperChanged" IsChecked="True">
             <CheckBox.RenderTransform>
                 <TransformGroup>
                     <ScaleTransform ScaleX="1.5" ScaleY="1.5"/>
@@ -156,6 +168,5 @@
                 </TransformGroup>
             </CheckBox.RenderTransform>
         </CheckBox>
-
     </Grid>
 </Page>

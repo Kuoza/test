@@ -6,7 +6,9 @@
              mc:Ignorable="d" 
              d:DesignHeight="540" d:DesignWidth="80">
     <Grid x:Name="grid" > <!-- sfds:Background="#FF06B025"  -->
-        <Grid x:Name="canvas" ClipToBounds="True"></Grid>
+        <Image x:Name="image" Stretch="None"></Image>
+        <Grid x:Name="canvas" ClipToBounds="True">
+        </Grid>
         <Grid x:Name="zoom"></Grid>
     </Grid>
 </UserControl>

@@ -226,6 +226,11 @@ namespace Karst
         /// </summary>
         protected bool DoStop = false;
 
+        /// <summary>
+        /// Короткое имя Inquirer для логов L/R
+        /// </summary>
+        public string ShortName;
+
         public DateTime NextMaxUpdate = new DateTime();
 
         public override event EventHandler<DataRecievedEventArgs> DataReceived;

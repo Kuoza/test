@@ -44,6 +44,11 @@ namespace Karst.DB
         /// </summary>
         public bool IsWarning { get; set; }
 
+        /// <summary>
+        /// Flag that stage has no data (some data is missing)
+        /// </summary>
+        public bool IsMissing { get; set; }
+
         [Index]
         /// <summary>
         /// Stage Number

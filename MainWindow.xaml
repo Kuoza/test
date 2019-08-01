@@ -61,7 +61,7 @@
                 </StackPanel>
             </Button>
 
-            <Label x:Name="lblTime" Margin="0,-5,-5,0" Content="00:00" HorizontalAlignment="Right" VerticalAlignment="Top" Width="55" Height="30" BorderBrush="#FF688CAF" BorderThickness="1,0,0,1" Foreground="#FF00498A" FontSize="16" FontWeight="Bold" />
+            <Label x:Name="lblTime" Margin="0,-5,-5,0" Content="01.02 | 03:04" HorizontalAlignment="Right" VerticalAlignment="Top" Width="112" Height="30" BorderBrush="#FF688CAF" BorderThickness="1,0,0,1" Foreground="#FF00498A" FontSize="16" FontWeight="Bold" />
             <CheckBox x:Name="cbDownloadDebug" Content="Докачка Debug" Visibility="Hidden" HorizontalAlignment="Left" Margin="56,154,0,0" VerticalAlignment="Top" Height="18" Width="144"/>
 
         </Grid>

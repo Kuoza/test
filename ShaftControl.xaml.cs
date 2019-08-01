@@ -45,8 +45,61 @@ namespace Karst
 
             canvas.Children.Clear();
 
+            if (image.Source == null && ActualWidth > 2 && ActualHeight > 1)
+            {
+                this.AssignBackgroundImage();
+            }
+            this.DrawTargetBitmap();
+
+            // add fake Rectangle to fill up all the width
+            Rectangle fakeRec = new Rectangle()
+            {
+                Margin = new Thickness(0, 10, 0, 0),
+                VerticalAlignment = VerticalAlignment.Top,
+                Width = ActualWidth,
+                Height = 0,
+                Fill = Brushes.AliceBlue,
+            };
+            canvas.Children.Add(fakeRec);
+
             //double stepY = ActualHeight / StagesCount;
             double m1 = ActualHeight / (this.H0 - this.HL);
+
+            for (int i = 0; i < this.StagesLoads.Length; i++)
+            {
+                // i - is number of stage
+                int j = i;
+                if (j < 0) j = 0;
+                if (j > this.Stages.Length - 1) j = this.Stages.Length - 1;
+
+                int value = this.StagesLoads[i];
+                if (value < this.WarningLevel) continue;
+
+                double y = (this.H0 - this.Stages[j]) * m1;
+
+                int nearStage = j + 1;
+                if (nearStage == this.Stages.Length) nearStage -= 2;
+                // pixels between j stage and next one (or previous if we are in the end)
+                double stepY = Math.Abs(Stages[j] - Stages[nearStage]) * m1;
+
+                SolidColorBrush fillBrush = this.getColoredBrushByValue(value);
+
+                // Create the rectangle
+                Rectangle rec = new Rectangle()
+                {
+                    Margin = new Thickness(0, y, 0, 0),
+                    VerticalAlignment = VerticalAlignment.Top,
+                    Width = ActualWidth,
+                    Height = stepY * 1,
+                    Fill = fillBrush,
+                    Stroke = Brushes.Plum,
+                    StrokeThickness = 0,
+                };
+                canvas.Children.Add(rec);
+                //Canvas.SetLeft(rec, 0);
+                //Canvas.SetTop(rec, almN * stepY);
+            }
+
             //if (ActualHeight > 0)
             //{
             //    double h = ActualHeight;
@@ -70,6 +123,7 @@ namespace Karst
             }
             */
 
+            /*
             int[] almStages = this.AlarmStages;
 
             // random in demo mode
@@ -87,16 +141,6 @@ namespace Karst
                 }
             }
 
-            // add fake Rectangle to fill up all the width
-            Rectangle fakeRec = new Rectangle()
-            {
-                Margin = new Thickness(0, 10, 0, 0),
-                VerticalAlignment = VerticalAlignment.Top,
-                Width = ActualWidth,
-                Height = 0,
-                Fill = Brushes.AliceBlue,
-            };
-            canvas.Children.Add(fakeRec);
 
             for (int i = 0; i < almStages.Length; i++) {
                 int j = almStages[i] - HVInquiry.StageOffset;
@@ -147,45 +191,18 @@ namespace Karst
                 //Canvas.SetLeft(rec, 0);
                 //Canvas.SetTop(rec, almN * stepY);
             }
+            */
 
-            for (int i = 0; i < this.StagesLoads.Length; i++)
-            {
-                // i - is number of stage
-                int j = i;
-                if (j < 0) j = 0;
-                if (j > this.Stages.Length - 1) j = this.Stages.Length - 1;
-
-                int value = this.StagesLoads[i];
-                if (value < this.WarningLevel) continue;
-
-                double y = (this.H0 - this.Stages[j]) * m1;
-
-                int nearStage = j + 1;
-                if (nearStage == this.Stages.Length) nearStage -= 2;
-                // pixels between j stage and next one (or previous if we are in the end)
-                double stepY = Math.Abs(Stages[j] - Stages[nearStage]) * m1;
-
-                SolidColorBrush fillBrush = this.getColoredBrushByValue(value);
-
-                // Create the rectangle
-                Rectangle rec = new Rectangle()
-                {
-                    Margin = new Thickness(0, y, 0, 0),
-                    VerticalAlignment = VerticalAlignment.Top,
-                    Width = ActualWidth,
-                    Height = stepY * 1,
-                    Fill = fillBrush,
-                    Stroke = Brushes.Plum,
-                    StrokeThickness = 0,
-                };
-                canvas.Children.Add(rec);
-                //Canvas.SetLeft(rec, 0);
-                //Canvas.SetTop(rec, almN * stepY);
-            }
         }
 
         private SolidColorBrush getColoredBrushByValue(int value)
         {
+            if (value == -1)
+            {
+                // data is missing block
+                return Brushes.Gray;
+            }
+
             int r1 = Colors.Yellow.R;
             int g1 = Colors.Yellow.G;
             int b1 = Colors.Yellow.B;
@@ -246,6 +263,9 @@ namespace Karst
 
         private bool alarmStagesSet = false;
         private int[] _AlarmStages = new int[0];
+        /// <summary>
+        /// OBSOLETE
+        /// </summary>
         public int[] AlarmStages
         {
             get { return _AlarmStages; }
@@ -269,7 +289,10 @@ namespace Karst
                 _StagesLoads = value;
                 alarmStagesSet = true;
 
+                // DEBUG: measure speed
                 CreateStages();
+                // it will call OnRendered
+                // this.InvalidateVisual();
             }
         }
 
@@ -321,26 +344,95 @@ namespace Karst
             Brush brush = new SolidColorBrush(Color.FromRgb(0x06, 0xB0, 0x25));
             double m1 = ActualHeight / (this.H0 - this.HL);
 
-            drawingContext.DrawRectangle(brush, null, new Rect(0, 0, ActualWidth, ActualHeight));
+            int width = Math.Max((int)ActualWidth, 10);
+
+            drawingContext.DrawRectangle(brush, null, new Rect(0, 0, width, ActualHeight));
             for (int i = 1; i < Stages.Length; i++)
             {
                 double y = (this.H0 - Stages[i]) * m1;
                 if (y < 0) return;
-                drawingContext.DrawLine(pen, new Point(0, y), new Point(ActualWidth - 1, y));
+                // stage horizontal line
+                drawingContext.DrawLine(pen, new Point(0, y), new Point(width - 1, y));
             }
         }
+
+        // Gray stages if no data
+        private void DrawNoDataRects(DrawingContext drawingContext)
+        {
+            double m1 = ActualHeight / (this.H0 - this.HL);
+            int width = Math.Max((int)ActualWidth, 10);
+
+            for (int i = 1; i < Stages.Length; i++)
+            {
+                double y = (this.H0 - Stages[i]) * m1;
+                if (y < 0) return;
+                int nearStage = i + 1;
+                if (nearStage == this.Stages.Length) nearStage -= 2;
+                double stepY = Math.Abs(Stages[i] - Stages[nearStage]) * m1;
+
+                if (_StagesLoads[i] == -1)
+                {
+                    drawingContext.DrawRectangle(Brushes.Gray, null, new Rect(0, y, width, stepY));
+
+                }
+            }
+        }
+
+        private RenderTargetBitmap backgroundBitmap;
+        private RenderTargetBitmap targetBitmap;
+
+        public void AssignBackgroundImage()
+        {
+            int width = Math.Max((int)ActualWidth, 10);
+            this.backgroundBitmap = new RenderTargetBitmap(width, (int)ActualHeight, 96, 96, PixelFormats.Pbgra32);
+
+            DrawingVisual dv = new DrawingVisual();
+            using (DrawingContext dc = dv.RenderOpen())
+            {
+                dc.DrawRectangle(Brushes.Magenta, null, new Rect(0, 0, width, 200));
+
+                this.DrawStageLines(dc);
+
+            }
+            backgroundBitmap.Render(dv);
+            image.Source = backgroundBitmap;
+        }
+
+        public void DrawTargetBitmap()
+        {
+            if (this.backgroundBitmap == null) return;
+
+            int width = Math.Max((int)ActualWidth, 10);
+            this.targetBitmap = new RenderTargetBitmap(width, (int)ActualHeight, 96, 96, PixelFormats.Pbgra32);
+
+            DrawingVisual dv = new DrawingVisual();
+            using (DrawingContext dc = dv.RenderOpen())
+            {
+                dc.DrawImage(backgroundBitmap, new Rect(0, 0, backgroundBitmap.Width, backgroundBitmap.Height));
+                this.DrawNoDataRects(dc);
+            }
+            targetBitmap.Render(dv);
+            image.Source = targetBitmap;
+        }
+
+        private TimeSpan LastRenderTime;
 
         protected override void OnRender(DrawingContext drawingContext)
         {
             base.OnRender(drawingContext);
 
+            TimeElapsed RenderElapsed = new TimeElapsed();
+
             if (drawingContext != null)
             {
-                DrawStageLines(drawingContext);
+
+                // DrawStageLines(drawingContext);
             }
 
-            //Draw();
+
             CreateStages();
+
+            LastRenderTime = RenderElapsed.ElapsedWoRestart();
 
         }
 
@@ -371,7 +463,7 @@ namespace Karst
                     if (this.StagesLoads[i] > WarningLevel) background = Brushes.Yellow;
                     else if (this.StagesLoads[i] > AlarmLevel) background = Brushes.Red;
 
-                    if (this.StagesLoads[i] > WarningLevel)
+                    if (this.StagesLoads[i] > WarningLevel || this.StagesLoads[i] == -1)
                     {
                         background = this.getColoredBrushByValue(this.StagesLoads[i]);
                     }

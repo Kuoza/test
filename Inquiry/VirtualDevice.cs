@@ -85,7 +85,8 @@ namespace Karst
                     int vX = v, vY = v, vZ = v;
                     if (Math.Abs(App.HVInquiry.Hl_last + 50.0) < 3.0)
                     {
-                        vX = vY = 900;
+                        //vX = vY = 900;
+                        vX = 900;
                     }
                     if (Math.Abs(App.HVInquiry.Hl_last + 100.0) < 3.0)
                     {
