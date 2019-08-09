@@ -68,6 +68,12 @@ namespace Karst
         /// </summary>
         public event EventHandler NewAlarmAdded;
 
+        /// <summary>
+        /// Stage Loads updated (new cycle processed)
+        /// </summary>
+        public event EventHandler StageLoadsUpdated;
+
+
         private double[] Stages;
 
         /// <summary>
@@ -575,7 +581,7 @@ namespace Karst
                     StageLoads stageLoad = (V > 0) ? stageLoadsPos[currentStage - HVInquiry.StageOffset] : stageLoadsNeg[currentStage - HVInquiry.StageOffset];
                     // do not count Max if speed = 0 
                     if (V == 0) continue;
-                    // choose arrays
+                    // choose arrays depending on inquirer
                     int[] X = (inquirer == App.AccelInquiryL) ? sigSet.Xl2 : sigSet.Xr2;
                     int[] Y = (inquirer == App.AccelInquiryL) ? sigSet.Yl2 : sigSet.Yr2;
                     int[] Z = (inquirer == App.AccelInquiryL) ? sigSet.Zl2 : sigSet.Zr2;
@@ -585,6 +591,9 @@ namespace Karst
                     if (Math.Abs(Y[i]) > stageLoad.Y) stageLoad.Y = (Math.Abs(Y[i]));
                     if (Math.Abs(Z[i]) > stageLoad.Z) stageLoad.Z = (Math.Abs(Z[i]));
                     if (isMissing) stageLoad.IsMissing = isMissing;
+
+                    // save maximum speeed
+                    if (Math.Abs(V) > Math.Abs(stageLoad.Vsk)) stageLoad.Vsk = V;
                 }
                 TimeSpan TimeToFillLoadsForCycle = te.Elapsed();
 
@@ -600,6 +609,12 @@ namespace Karst
                     db.SaveChanges();
                 }
                 TimeSpan TimeToInsertLoadsToDb = te.Elapsed();
+
+                // raise event
+                if (StageLoadsUpdated != null) StageLoadsUpdated(this, EventArgs.Empty);
+
+                // analyze stokes to Forbid Start
+                App.ForbidAnalyzer.ProcessCycle(LastNsk, (inquirer == App.AccelInquiryL) ? "L" : "R");
             }
         }
 
@@ -629,6 +644,7 @@ namespace Karst
                     }
                     // mark stage with found maximum
                     stageLoad[indexMax].IsWarning = true;
+                    App.ForbidAnalyzer.AddWarningStage(stageLoad[indexMax]);
 
                     // DEBUG logging
                     App.Logger.Log("SetSingleAlarmInStagesRow: " + debugLabel, 

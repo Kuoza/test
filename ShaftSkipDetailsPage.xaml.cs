@@ -26,12 +26,14 @@ namespace Karst
         {
             InitializeComponent();
 
+            // TODO: review update, consider L/R cycles when StageLoadsUpdated
+            App.HVInquiry.HlCycleEnded += DataUpdatedHandler;
+            App.HVInquiry.HrCycleEnded += DataUpdatedHandler;
 
-            App.HVInquiry.HlCycleEnded += HVInquiry_HlCycleEnded;
-            App.HVInquiry.HrCycleEnded += HVInquiry_HlCycleEnded;
+            App.Archive.StageLoadsUpdated += DataUpdatedHandler;
         }
 
-        private void HVInquiry_HlCycleEnded(object sender, EventArgs e)
+        private void DataUpdatedHandler(object sender, EventArgs e)
         {
             if ((this.IsVisible) && (!this.Dispatcher.HasShutdownStarted))
             {
@@ -58,12 +60,14 @@ namespace Karst
 
             int historyDepth = App.Settings.AvgForCyclesCount;
             // TODO: DEBUG
-            var superData = App.Archive.LoadStagesData(App.Archive.LastNsk - historyDepth, historyDepth, this.SkipIndex, 0);
+                        // including LastNsk, that's why + 1
+            int from = App.Archive.LastNsk - historyDepth + 1;
+            var superData = App.Archive.LoadStagesData(from, historyDepth, this.SkipIndex, 0);
             var msgsPos = App.Archive.DataByStages(
-                            App.Archive.FilterStagesData(App.Archive.LastNsk - historyDepth, historyDepth, this.SkipIndex, 1, superData)
+                            App.Archive.FilterStagesData(from, historyDepth, this.SkipIndex, 1, superData)
                             );
             var msgsNeg = App.Archive.DataByStages(
-                            App.Archive.FilterStagesData(App.Archive.LastNsk - historyDepth, historyDepth, this.SkipIndex, -1, superData)
+                            App.Archive.FilterStagesData(from, historyDepth, this.SkipIndex, -1, superData)
                             );
 
             foreach (string axisName in axises)
@@ -80,10 +84,10 @@ namespace Karst
                                         VskNegAlarmsForCycle = App.Archive.DataByStages(App.Archive.LastNsk - i, 1, this.SkipIndex, -1);
                                         */
                     VskPosAlarmsForCycle = App.Archive.DataByStages(
-                                       App.Archive.FilterStagesData(App.Archive.LastNsk - i, 1, this.SkipIndex, 1, superData)
+                                       App.Archive.FilterStagesData(App.Archive.LastNsk - i + 1, 1, this.SkipIndex, 1, superData)
                         );
                     VskNegAlarmsForCycle = App.Archive.DataByStages(
-                                       App.Archive.FilterStagesData(App.Archive.LastNsk - i, 1, this.SkipIndex, -1, superData)
+                                       App.Archive.FilterStagesData(App.Archive.LastNsk - i + 1, 1, this.SkipIndex, -1, superData)
                         );
 
 

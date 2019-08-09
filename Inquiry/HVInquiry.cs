@@ -221,6 +221,17 @@ namespace Karst
             //return (int)Math.Round(Hsk / 4);
         }
 
+        public static double GetHofStage(int StageNum)
+        {
+            int stageIndex = StageNum-+ HVInquiry.StageOffset;
+            // edge cases
+            if (stageIndex < 0) stageIndex = 0;
+            if (stageIndex >= HVInquiry.Stages.Length) stageIndex = HVInquiry.Stages.Length - 1;
+
+            return HVInquiry.Stages[stageIndex];
+
+        }
+
         /// <summary>
         /// Скорость левого скипа в заданной точке
         /// </summary>

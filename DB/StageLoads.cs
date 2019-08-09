@@ -14,10 +14,8 @@ namespace Karst.DB
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
-        /// <summary>
-        /// Время, когда событие имело место
-        /// </summary>
-        //public DateTime Time { get; set; }
+        // Время, когда событие имело место
+        // public DateTime Time { get; set; }
         
         [MaxLength(1)]
         /// <summary>
@@ -61,7 +59,7 @@ namespace Karst.DB
         /// </summary>
         public int AbsNsk { get; set; }
 
-        public string Prop { get { return (SkipName == "L") ? "Л" : "П"; } }
+        public string HumanSkipName { get { return (SkipName == "L") ? App.Settings.SkipNameL : App.Settings.SkipNameL; } }
 
         /// <summary>
         /// +1 when speed of skip is possitive, otherwise -1
@@ -73,6 +71,12 @@ namespace Karst.DB
         /// </summary>
         [NotMapped]
         public int NearAlarms { get; set; }
+
+        /// <summary>
+        /// Velocity of skip - to save later in AlarmMessage table
+        /// </summary>
+        [NotMapped]
+        public double Vsk { get; set; }
 
         /// <summary>
         /// Критическое ли число ближайших алармов. Используется для выделения строк в таблице

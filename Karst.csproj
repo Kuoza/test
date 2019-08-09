@@ -91,10 +91,16 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Archive\ForbidAnalyzer.cs" />
     <Compile Include="DB\Cycle.cs" />
     <Compile Include="DB\StageLoads.cs" />
+    <Compile Include="Inquiry\TOn.cs" />
     <Compile Include="Inquiry\VirtualDevicePlaceholder.cs" />
+    <Compile Include="Inquiry\VirtualDioDevice.cs" />
     <Compile Include="Inquiry\VirtualHVDevicePlaceholder.cs" />
+    <Compile Include="StartForbiddenWindow.xaml.cs">
+      <DependentUpon>StartForbiddenWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="MoveDirectTriangle.xaml.cs">
       <DependentUpon>MoveDirectTriangle.xaml</DependentUpon>
     </Compile>
@@ -178,6 +184,10 @@
     <Compile Include="UpdatableGraphView.Designer.cs">
       <DependentUpon>UpdatableGraphView.cs</DependentUpon>
     </Compile>
+    <Page Include="StartForbiddenWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="MoveDirectTriangle.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

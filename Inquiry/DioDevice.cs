@@ -128,6 +128,8 @@ namespace Karst
         {
             this._ForbiddenState = forbidden;
 
+            //Console.Beep(400, 2000);
+
             return this.UpdateState();
         }
 

@@ -1,0 +1,18 @@
+﻿<Window x:Class="Karst.StartForbiddenWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="StartForbiddenWindow" Height="105" Width="800" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="False" WindowStartupLocation="Manual" Background="#FFB82832" BorderThickness="1" Activated="Window_Activated" Closing="Window_Closing" BorderBrush="#FF688CAF">
+    <Grid>
+        <Image Source="/Icons/warning-26.png" Width="26" Height="26" Margin="110,5,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" ></Image>
+        <Label Height="40" Margin="0,0,0,0" Content="Внимание! Сработал запрет пуска" VerticalAlignment="Top" HorizontalAlignment="Center" FontSize="20" Background="{x:Null}" Foreground="White" />
+
+        <Label x:Name="lbSkipName" Height="40" Margin="100,45,0,0" Content="Л/П" VerticalAlignment="Top" HorizontalAlignment="Left" FontSize="22" Background="{x:Null}" Foreground="White" />
+
+        <Label Height="40" Margin="600,45,0,0" Content="Ярус #" VerticalAlignment="Top" HorizontalAlignment="Left" FontSize="22" Background="{x:Null}" Foreground="White" HorizontalContentAlignment="Right" />
+        <Label x:Name="lbStageNum" Height="40" Margin="676,45,0,0" Content="56" VerticalAlignment="Top" HorizontalAlignment="Left" FontSize="22" Background="{x:Null}" Foreground="White" HorizontalContentAlignment="Right" />
+
+        <Button x:Name="btnCloseStage" Content="Квитировать по Ярусу" HorizontalAlignment="Center" Margin="-200,0,0,5" VerticalAlignment="Bottom" Width="137" Height="29" Click="btnCloseStage_Click"/>
+        <Button x:Name="btnClose" Content="Квитировать разово" HorizontalAlignment="Center" Margin="200,0,0,5" VerticalAlignment="Bottom" Width="137" Height="29" Click="btnClose_Click"/>
+
+    </Grid>
+</Window>

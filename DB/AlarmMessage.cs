@@ -24,6 +24,17 @@ namespace Karst.DB
         /// </summary>
         public string SkipName { get; set; }
 
+        [MaxLength(1)]
+        /// <summary>
+        /// Тип сообщения:
+        /// "" | E - exceeding, превышение абсолютных значений
+        /// F - forbid start, запрет пуска, срабатывание по ярусу
+        /// C - clear/close - разовое квитирование
+        /// A - acknowledgement - квитирование по ярусу
+        /// R - revision - включение режима Ревизия - сброс всех исключений по ярусам
+        /// </summary>
+        public string MsgType { get; set; }
+
         /// <summary>
         /// Превышение лимита по координате X
         /// </summary>
@@ -71,9 +82,24 @@ namespace Karst.DB
         {
             get
             {
-                if (Vsk > 0) return "подъем";
-                else if (Vsk < 0) return "спуск";
+                if (Vsk > 0) return "под.";
+                else if (Vsk < 0) return "спус.";
                 else return "";
+            }
+        }
+
+        public string HumanMsgType
+        {
+            get
+            {
+                switch (MsgType)
+                {
+                    case "F": return "Запр.";
+                    case "C": return "Кв.раз.";
+                    case "A": return "Квит.яр.";
+                    case "R": return "Ревиз.";
+                    default: return "Прев.";
+                }
             }
         }
 
@@ -105,7 +131,7 @@ namespace Karst.DB
         public int NearAlarms { get; set; }
 
         /// <summary>
-        /// Критическое ли число ближайших алармов. Используется для выделения строк в таблице
+        /// Критическое ли число ближайших алармов. Используется для выделения строк в таблице (used to mark rows with color)
         /// </summary>
         public bool NearAlarmsCritical { get { return (NearAlarms >= 3); } }
     }

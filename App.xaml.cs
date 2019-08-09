@@ -37,9 +37,11 @@ namespace Karst
         public static CombinedSignals CombSigs;
 
         public static Archive Archive;
+        public static ForbidAnalyzer ForbidAnalyzer;
 
         public static Logger Logger;
 
+        public static MainWindow MainWindowInstance;
         public static SaveProgressWindow SaveManager;
         public static LowBatteryWindow LowBatteryManager;
 
@@ -90,6 +92,7 @@ namespace Karst
                 DeviceL = new VirtualDevice();
                 DeviceR = new VirtualDevice();
                 DeviceHV = new VirtualHVDevice();
+                DioDevice = new VirtualDioDevice();
                 DemoMode = true;
             }
             else if (e.Args.Any(arg => arg.ToUpper() == "-READ-ONLY") || Settings.ReadOnlyMode)
@@ -97,6 +100,7 @@ namespace Karst
                 DeviceL = new VirtualDevicePlaceholder();
                 DeviceR = new VirtualDevicePlaceholder();
                 DeviceHV = new VirtualHVDevicePlaceholder();
+                DioDevice = new VirtualDioDevice();
                 ReadOnlyMode = true;
             }
             else
@@ -158,11 +162,14 @@ namespace Karst
             DeviceHV.ComPortNumber = Settings.HSkipPort;
 
             // creating Ipc Con device manager
-            DioDevice = new DioDevice
+            if (DioDevice == null)
             {
-                ComPortNumber = Settings.OutputPort,
-                BaudRate = 9600
-            };
+                DioDevice = new DioDevice
+                {
+                    ComPortNumber = Settings.OutputPort,
+                    BaudRate = 9600
+                };
+            }
 
             // processor of SSI signal, transform SSI to effective Hsk
             try
@@ -253,6 +260,11 @@ namespace Karst
             DioInquiry_Thread = new Thread(new ThreadStart(DioInquiry.Start));
             DioInquiry_Thread.Priority = ThreadPriority.Normal;
             DioInquiry.Resolution = 100;    // 100 ms
+            // set inverse options from settings
+            DioDevice.UpLInverse = Settings.DigUpLInverse;
+            DioDevice.UpRInverse = Settings.DigUpRInverse;
+            DioDevice.ModeRevisionInverse = Settings.DigModeRevisionInverse;
+            DioDevice.RelayControlInverse = Settings.DigRelayControlInverse;
             DioInquiry.Name = "ICP_CON";
 
             // задание времени старта опроса
@@ -270,6 +282,7 @@ namespace Karst
             Archive.AccelHighAlarmLimit = Settings.AccelHighAlarmLimit;
             Thread Archive_Thread = new Thread(new ThreadStart(Archive.DoArchive));
             //Archive_Thread.Start();
+            ForbidAnalyzer = new ForbidAnalyzer();
 
             // Настройка и Запуск Логгера
             Logger = new Logger();

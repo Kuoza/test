@@ -64,17 +64,38 @@
             <DataGrid.RowStyle>
                 <Style TargetType="DataGridRow">
                     <Style.Triggers>
+                        <!--
                         <Trigger Property="AlternationIndex" Value="1">
                             <Setter Property="Background" Value="#FFA8F4F7"/>
                         </Trigger>
+                        -->
                         <DataTrigger Binding="{Binding NearAlarmsCritical}" Value="True">
-                            <Setter Property="Background" Value="#FFF57979" />
+                            <Setter Property="Background" Value="#FFF57979" />      <!-- red -->
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding MsgType}" Value="F">
+                            <Setter Property="Background" Value="#FFFFAEC9" />      <!-- pink -->
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding MsgType}" Value="C">
+                            <Setter Property="Background" Value="#FFEFE4B0" />      <!-- yellow -->
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding MsgType}" Value="A">
+                            <Setter Property="Background" Value="#FFB5E61D" />      <!-- green -->
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding MsgType}" Value="R">
+                            <Setter Property="Background" Value="#FFA8F4F7" />      <!-- blue -->
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </DataGrid.RowStyle>
             <DataGrid.Columns>
                 <DataGridTextColumn Binding="{Binding Time, StringFormat=\{0:dd.MM.yy HH:mm:ss\}}" Header="Время события"/>
+                <DataGridTextColumn Binding="{Binding HumanMsgType}" Header="Тип" Width="60">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="{x:Type TextBlock}">
+                            <Setter Property="HorizontalAlignment" Value="Center" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
                 <!--
                 <DataGridTextColumn Binding="{Binding Hdisplay, StringFormat=F2}" Header="Положение">
                     <DataGridTextColumn.ElementStyle>
@@ -85,7 +106,7 @@
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
                 -->
-                <DataGridTextColumn Binding="{Binding StageNum}" Header="Ярус" Width="80">
+                <DataGridTextColumn Binding="{Binding StageNum}" Header="Ярус" Width="70">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="{x:Type TextBlock}">
                             <Setter Property="HorizontalAlignment" Value="Right" />
@@ -127,7 +148,7 @@
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
-                <DataGridTextColumn Binding="{Binding Vsk, StringFormat=F2}" Header="Скорость">
+                <DataGridTextColumn Binding="{Binding Vsk, StringFormat=F2}" Header="Скорос.">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="{x:Type TextBlock}">
                             <Setter Property="HorizontalAlignment" Value="Right" />
@@ -135,7 +156,7 @@
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
-                <DataGridTextColumn Binding="{Binding Direction}" Header="Направ.">
+                <DataGridTextColumn Binding="{Binding Direction}" Header="Нпр." Width="40">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="{x:Type TextBlock}">
                             <Setter Property="HorizontalAlignment" Value="Center" />

@@ -59,6 +59,7 @@ namespace Karst
         public MainWindow()
         {
             InitializeComponent();
+            App.MainWindowInstance = this;
 
             Settings = Properties.Settings.Default;
             LeftSkip.Header = "Скип " + Settings.SkipNameL;

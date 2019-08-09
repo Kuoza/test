@@ -15,12 +15,31 @@ namespace Karst
         /// </summary>
         private DioDevice Device;
 
+        /// <summary>
+        /// New data received event 
+        /// </summary>
         public override event EventHandler<DataRecievedEventArgs> DataReceived;
+
+        /// <summary>
+        /// Triggers on switching to Revision mode (after delay of ModeChangingDelay)
+        /// </summary>
+        public event EventHandler OnRevisionMode;
+
+        /// <summary>
+        /// Timer delay to be sure the Revision Mode is switched on
+        /// </summary>
+        public TimeSpan ModeChangingDelay = new TimeSpan(0, 0, 2);      // 2 seconds
+
+        /// <summary>
+        /// The time from Revision Mode is swithed On
+        /// </summary>
+        public TOn ModeRevisionTon;
 
         /// <summary>
         /// Задержка перед выполнением следующего цикла чтения данных (мс)
         /// </summary>
         public int PauseBetweenPosts = 100;
+
 
         public DioInquiry(DioDevice device)
         {
@@ -37,9 +56,13 @@ namespace Karst
                 MessageBox.Show("DIO: Не могу открыть порт " + this.Device.ComPortNumber + " для обмена с IPC CON. ", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
+            this.ModeRevisionTon = new TOn(this.ModeChangingDelay);
 
             try
             {
+                // update IPC CON state on startup - set the same false state to `forbidden` relay
+                Device.SetStartForbState(Device.ForbiddenState);
+
                 while (DoInquiry)   // пока поток не останавливают, продолжать опрос
                 {
                     if (Device.ReadState())
@@ -50,6 +73,12 @@ namespace Karst
                         App.SSI_Processor.Calibrate(Device);
 
                         if (this.DataReceived != null) DataReceived(this, new DataRecievedEventArgs(0, 1));
+
+                        // triggers only once after delay
+                        if (ModeRevisionTon.IsOn(Device.ModeRevision))
+                        {
+                            if (this.OnRevisionMode != null) OnRevisionMode(this, EventArgs.Empty);
+                        }
                     }
                     else
                     {

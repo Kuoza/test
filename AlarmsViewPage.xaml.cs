@@ -124,7 +124,8 @@ namespace Karst
                         j++)
                     {
                         // при совпадении положения с точностью H_range - отмечаем обе строки
-                        if (Math.Abs(rows[j].Hsk - h0) < H_range)
+                        if (Math.Abs(rows[j].Hsk - h0) < H_range &&
+                            (rows[j].MsgType == "" || rows[j].MsgType == "E"))
                         {
                             rows[i].NearAlarms++;
                             rows[j].NearAlarms++;
