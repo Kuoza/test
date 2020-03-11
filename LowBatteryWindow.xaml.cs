@@ -59,6 +59,7 @@ namespace Karst
             double percent = (Volts - MinVolts) / (MaxVolts - MinVolts) * 100;
             if (percent < 0) percent = 0;
             if (percent > 100) percent = 100;
+            if (Volts == 0) percent = -2;       //нет данных addLength == 0
             return percent;
         }
 

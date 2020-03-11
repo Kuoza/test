@@ -331,7 +331,7 @@ namespace Karst
             // set battery level as 0% if no connection for a long time
             if (App.AccelInquiryL.GetDownloadLag().TotalSeconds > 600)
             {
-                ShaftViewPage.LeftSkip.BatteryLevel = 0;
+                ShaftViewPage.LeftSkip.BatteryLevel = -1;
             } 
             else
             {
@@ -340,7 +340,7 @@ namespace Karst
             // the same for R skip
             if (App.AccelInquiryR.GetDownloadLag().TotalSeconds > 600)
             {
-                ShaftViewPage.RightSkip.BatteryLevel = 0;
+                ShaftViewPage.RightSkip.BatteryLevel = -1;
             }
             else
             {

@@ -184,9 +184,9 @@ namespace Karst
             get { return _batteryLevel; }
             set
             {
-                _batteryLevel = value;
+                _batteryLevel = (value >= 0) ? value : 0;   //при отсутствии связи по таймауту или при отсутствии данных уровень батареи < 0
 
-                lbBattery.Content = (value > 0) ? value.ToString("F0") + "%" : "--";
+                lbBattery.Content = (value >= 0) ? value.ToString("F0") + "%" : "--";
             }
         }
 

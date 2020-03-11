@@ -21,7 +21,7 @@
         <Label Content="Номер яруса" HorizontalAlignment="Left" Margin="20,125,0,0" VerticalAlignment="Top" Height="40" Width="175" VerticalContentAlignment="Center" FontSize="18"/>
         <Label x:Name="lbPosStage" Content="8" HorizontalAlignment="Left" Margin="20,160,0,0" VerticalAlignment="Top" RenderTransformOrigin="-0.474,0.308" Height="40" Width="148" FontSize="22" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" BorderThickness="1" BorderBrush="Black" ContentStringFormat="0"/>
         <Label Content="Аккумулятор" HorizontalAlignment="Left" Margin="20,212,0,0" VerticalAlignment="Top" Height="40" Width="175" VerticalContentAlignment="Center" FontSize="18"/>
-        <Label x:Name="lbBattery" Content="40 %" HorizontalAlignment="Left" Margin="20,247,0,0" VerticalAlignment="Top" RenderTransformOrigin="-0.474,0.308" Height="40" Width="148" FontSize="22" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" BorderThickness="1" BorderBrush="Black" ContentStringFormat="0.00"/>
+        <Label x:Name="lbBattery" Content="--" HorizontalAlignment="Left" Margin="20,247,0,0" VerticalAlignment="Top" RenderTransformOrigin="-0.474,0.308" Height="40" Width="148" FontSize="22" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" BorderThickness="1" BorderBrush="Black" ContentStringFormat="0.00"/>
 
         <StackPanel x:Name="msgModesNoConn" HorizontalAlignment="Left" VerticalAlignment="Top" Orientation="Horizontal" Margin="20,110,0,0" Visibility="Visible">
             <Image Source="Icons/error-26.png" Width="26" Height="26"></Image>
