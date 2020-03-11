@@ -25,8 +25,8 @@ namespace Karst
             InitializeComponent();
 
             //canvas.Children.Add(new VisualHost { Visual = drawingVisual });
-            this.StageHigh = 6;
-            this.StageLow = -110;
+            //this.StageHigh = 6;
+            //this.StageLow = -110;
 
             if (HVInquiry.Stages == null) return;
             this.Stages = HVInquiry.Stages;
@@ -46,6 +46,11 @@ namespace Karst
             canvas.Children.Clear();
 
             if (image.Source == null && ActualWidth > 2 && ActualHeight > 1)
+            {
+                this.AssignBackgroundImage();
+            }
+            // bug fix for displaying in UniformGrid
+            if (savedBitmapWidth > 0 && ActualWidth > savedBitmapWidth)
             {
                 this.AssignBackgroundImage();
             }
@@ -370,7 +375,7 @@ namespace Karst
                 if (nearStage == this.Stages.Length) nearStage -= 2;
                 double stepY = Math.Abs(Stages[i] - Stages[nearStage]) * m1;
 
-                if (_StagesLoads[i] == -1)
+                if (i < _StagesLoads.Length && _StagesLoads[i] == -1)
                 {
                     drawingContext.DrawRectangle(Brushes.Gray, null, new Rect(0, y, width, stepY));
 
@@ -380,10 +385,12 @@ namespace Karst
 
         private RenderTargetBitmap backgroundBitmap;
         private RenderTargetBitmap targetBitmap;
+        private int savedBitmapWidth = 0;
 
         public void AssignBackgroundImage()
         {
             int width = Math.Max((int)ActualWidth, 10);
+            savedBitmapWidth = width;
             this.backgroundBitmap = new RenderTargetBitmap(width, (int)ActualHeight, 96, 96, PixelFormats.Pbgra32);
 
             DrawingVisual dv = new DrawingVisual();

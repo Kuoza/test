@@ -84,6 +84,9 @@
                         <DataTrigger Binding="{Binding MsgType}" Value="R">
                             <Setter Property="Background" Value="#FFA8F4F7" />      <!-- blue -->
                         </DataTrigger>
+                        <DataTrigger Binding="{Binding MsgType}" Value="W">
+                            <Setter Property="Background" Value="#FF7092BE" />      <!-- cold dark blue -->
+                        </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </DataGrid.RowStyle>
@@ -122,7 +125,7 @@
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
                 <DataGridCheckBoxColumn Binding="{Binding Xalm}" Header="Прев. Б" />
-                <DataGridTextColumn Binding="{Binding X}" Header="Бок." Width="70">
+                <DataGridTextColumn Binding="{Binding displayX}" Header="Бок." Width="70">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="{x:Type TextBlock}">
                             <Setter Property="HorizontalAlignment" Value="Right" />
@@ -131,7 +134,7 @@
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
                 <DataGridCheckBoxColumn Binding="{Binding Yalm}" Header="Прев. Л"/>
-                <DataGridTextColumn Binding="{Binding Y}" Header="Лоб."  Width="70">
+                <DataGridTextColumn Binding="{Binding displayY}" Header="Лоб."  Width="70">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="{x:Type TextBlock}">
                             <Setter Property="HorizontalAlignment" Value="Right" />
@@ -140,7 +143,7 @@
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
                 <DataGridCheckBoxColumn Binding="{Binding Zalm}" Header="Прев. В"/>
-                <DataGridTextColumn Binding="{Binding Z}" Header="Верт."  Width="70">
+                <DataGridTextColumn Binding="{Binding displayZ}" Header="Верт."  Width="70">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="{x:Type TextBlock}">
                             <Setter Property="HorizontalAlignment" Value="Right" />

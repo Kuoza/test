@@ -24,6 +24,8 @@ namespace Karst
         {
             InitializeComponent();
 
+            this.H0 = (double)App.HVInquiry.H0 / 1000;
+            this.HL = (double)App.HVInquiry.HL / 1000;
         }
 
 

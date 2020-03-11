@@ -37,7 +37,17 @@ namespace Karst
             cbLeft.Content = Settings.SkipNameL;
             cbRight.Content = Settings.SkipNameR;
 
+            // Update on adding new Alarm by Archive
             App.Archive.NewAlarmAdded += Db_NewDataAdded;
+
+            // auto update by timer in Read Only mode
+            if (App.ReadOnlyMode)
+            {
+                System.Windows.Threading.DispatcherTimer periodicRefresh = new System.Windows.Threading.DispatcherTimer();
+                periodicRefresh.Tick += Db_NewDataAdded;
+                periodicRefresh.Interval = new TimeSpan(0, 0, App.Settings.ReadOnlyUpdateDataPeriodSeconds);   // check every _X_ seconds
+                periodicRefresh.Start();
+            }
         }
 
         void Db_NewDataAdded(object sender, EventArgs e)

@@ -32,6 +32,7 @@ namespace Karst.DB
         /// C - clear/close - разовое квитирование
         /// A - acknowledgement - квитирование по ярусу
         /// R - revision - включение режима Ревизия - сброс всех исключений по ярусам
+        /// W - work mode - вЫключение режима Ревизия 
         /// </summary>
         public string MsgType { get; set; }
 
@@ -61,6 +62,10 @@ namespace Karst.DB
         /// Значение ускорения по координате Z
         /// </summary>
         public int Z { get; set; }
+
+        public string displayX { get { return (MsgType == "F" || MsgType == "C" || MsgType == "A") ? " " : X.ToString(); } }
+        public string displayY { get { return (MsgType == "F" || MsgType == "C" || MsgType == "A") ? " " : Y.ToString(); } }
+        public string displayZ { get { return (MsgType == "F" || MsgType == "C" || MsgType == "A") ? " " : Z.ToString(); } }
 
         /// <summary>
         /// Положение скипа
@@ -98,6 +103,7 @@ namespace Karst.DB
                     case "C": return "Кв.раз.";
                     case "A": return "Квит.яр.";
                     case "R": return "Ревиз.";
+                    case "W": return "Кон.рвз";
                     default: return "Прев.";
                 }
             }

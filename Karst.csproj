@@ -92,12 +92,23 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="Archive\ForbidAnalyzer.cs" />
+    <Compile Include="Archive\StrokesRecognizer.cs" />
     <Compile Include="DB\Cycle.cs" />
     <Compile Include="DB\StageLoads.cs" />
+    <Compile Include="Inquiry\DioDeviceTcpModbus.cs" />
     <Compile Include="Inquiry\TOn.cs" />
     <Compile Include="Inquiry\VirtualDevicePlaceholder.cs" />
     <Compile Include="Inquiry\VirtualDioDevice.cs" />
     <Compile Include="Inquiry\VirtualHVDevicePlaceholder.cs" />
+    <Compile Include="CompareSkipByDaysPage.xaml.cs">
+      <DependentUpon>CompareSkipByDaysPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="CompareSkipAxisDetailsViewer.xaml.cs">
+      <DependentUpon>CompareSkipAxisDetailsViewer.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="CompareSkipOneDirectionControl.xaml.cs">
+      <DependentUpon>CompareSkipOneDirectionControl.xaml</DependentUpon>
+    </Compile>
     <Compile Include="StartForbiddenWindow.xaml.cs">
       <DependentUpon>StartForbiddenWindow.xaml</DependentUpon>
     </Compile>
@@ -184,6 +195,18 @@
     <Compile Include="UpdatableGraphView.Designer.cs">
       <DependentUpon>UpdatableGraphView.cs</DependentUpon>
     </Compile>
+    <Page Include="CompareSkipByDaysPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="CompareSkipAxisDetailsViewer.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="CompareSkipOneDirectionControl.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="StartForbiddenWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>

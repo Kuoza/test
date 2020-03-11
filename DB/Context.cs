@@ -5,6 +5,7 @@ using System.Data.Entity.Infrastructure;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace Karst.DB
 {
@@ -42,6 +43,16 @@ namespace Karst.DB
         {
             // set timeout in seconds
             ((IObjectContextAdapter)this).ObjectContext.CommandTimeout = 60;
+
+            try
+            {
+
+            }
+            catch (Exception e)
+            {
+                MessageBox.Show("ОШИБКА при подключении к БД" + e.ToString(), "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                //throw e;
+            }
         }
 
         public override int SaveChanges()

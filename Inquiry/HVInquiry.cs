@@ -405,7 +405,7 @@ namespace Karst
             {
                 if (!(exc is TaskCanceledException))
                 {
-                    string msg = App.Logger.LogError(this.Name + ": ОШИБКА В ПОТОКЕ! Необходимо перезапустить программу.", exc);
+                    string msg = App.Logger.LogError(this.Name + ": ОШИБКА В ПОТОКЕ чтения положения и скорости! Необходимо перезапустить программу.", exc);
                     MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }

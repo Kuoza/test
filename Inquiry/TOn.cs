@@ -6,10 +6,12 @@ using System.Threading.Tasks;
 
 namespace Karst
 {
+    public enum TriggerMode { Off, On };
+
     /* The timer with delayed switching on.
      * Consider a bit. Triggers only once after delay
      */
-    public class TOn
+    public class TOnOff
     {
         public TimeSpan delay = new TimeSpan();
 
@@ -19,16 +21,29 @@ namespace Karst
 
         public long DelayElapsedCount = 0;
 
-        public TOn(TimeSpan delay, bool initialState = false)
+        public TriggerMode TriggerMode {
+            get
+            {
+                return (TriggerValue) ? TriggerMode.On : TriggerMode.Off;
+            }
+            set
+            {
+                TriggerValue = value == TriggerMode.On;
+            }
+        }
+        private bool TriggerValue = true;
+
+        public TOnOff(TimeSpan delay, TriggerMode triggerMode = TriggerMode.On, bool initialState = false)
         {
             this.previousState = initialState;
             this.delay = delay;
+            this.TriggerMode = triggerMode;
         }
 
         public bool IsOn(bool newState)
         {
             bool result = false;
-            if (newState)
+            if (newState == this.TriggerValue)
             {
                 if (OnFrom.Ticks > 0)
                 {

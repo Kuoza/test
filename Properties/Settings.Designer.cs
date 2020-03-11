@@ -295,7 +295,7 @@ namespace Karst.Properties {
         
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("(localdb)\\MSSQLLocalDB")]
+        [global::System.Configuration.DefaultSettingValueAttribute("localhost")]
         public string DataSourceProvider {
             get {
                 return ((string)(this["DataSourceProvider"]));
@@ -367,7 +367,7 @@ namespace Karst.Properties {
         
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("COM1")]
+        [global::System.Configuration.DefaultSettingValueAttribute("192.168.1.11:502")]
         public string OutputPort {
             get {
                 return ((string)(this["OutputPort"]));
@@ -421,7 +421,7 @@ namespace Karst.Properties {
         
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("Karst.DB.v4")]
+        [global::System.Configuration.DefaultSettingValueAttribute("Karst.DB.v3.miss")]
         public string DataDbName {
             get {
                 return ((string)(this["DataDbName"]));
@@ -448,7 +448,7 @@ namespace Karst.Properties {
         
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        [global::System.Configuration.DefaultSettingValueAttribute("Data Source=localhost;Database=Karst.DB.v1;Integrated Security=SSPI")]
         public string DbConnectionString {
             get {
                 return ((string)(this["DbConnectionString"]));
@@ -533,6 +533,24 @@ namespace Karst.Properties {
         public string ForbidStrokesThreshold {
             get {
                 return ((string)(this["ForbidStrokesThreshold"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("1.5")]
+        public double StrokesAlgorithmWindow {
+            get {
+                return ((double)(this["StrokesAlgorithmWindow"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool DisableStrokesAlgorithm {
+            get {
+                return ((bool)(this["DisableStrokesAlgorithm"]));
             }
         }
     }

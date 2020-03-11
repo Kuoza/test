@@ -50,6 +50,7 @@ namespace Karst
             this.ForbidStrokesThresholdValue = threshold;
 
             App.DioInquiry.OnRevisionMode += DioInquiry_OnRevisionMode;
+            App.DioInquiry.OnRevisionModeEnd += DioInquiry_OnRevisionModeEnd;
         }
 
         public void AddWarningStage(StageLoads stageLoad)
@@ -109,6 +110,12 @@ namespace Karst
             lock (MutedStages)
             {
                 if (MutedStages.Contains(stageLoad.StageNum)) return false;
+            }
+
+            // TODO: DEBUG: This stageLoad must trigger
+            if (Math.Max(stageLoad.X, stageLoad.Y) < this.ForbidStrokesThresholdValue)
+            {
+                return false;
             }
 
             int count = 0;
@@ -250,5 +257,33 @@ namespace Karst
                 db.SaveChanges();
             }
         }
+
+        private void DioInquiry_OnRevisionModeEnd(object sender, EventArgs e)
+        {
+            // Triggers only once on switching From Revision Mode
+
+            // Just reg event in table
+            AlarmMessage msg = new AlarmMessage()
+            {
+                MsgType = "W",
+                X = 0,
+                Y = 0,
+                Z = 0,
+                Xalm = false,
+                Yalm = false,
+                Zalm = false,
+                SkipName = "-",
+                Time = DateTime.Now,
+                Vsk = App.HVInquiry.Vl_last,
+                Hsk = App.HVInquiry.Hl_last,
+                AbsNsk = App.Archive.LastNsk,
+            };
+            using (DB.KarstContext db = new KarstContext())
+            {
+                db.AlarmMessages.Add(msg);
+                db.SaveChanges();
+            }
+        }
+
     }
 }

@@ -32,12 +32,16 @@ namespace Karst
             dispatcherTimer.Interval = CalendarCheckInterval;   // check every 5 minutes
             dispatcherTimer.Start();
 
-            if (App.Settings.ReadOnlyMode)
+            if (App.ReadOnlyMode)
             {
+                // auto update by timer
                 System.Windows.Threading.DispatcherTimer periodicRefresh = new System.Windows.Threading.DispatcherTimer();
                 periodicRefresh.Tick += periodicRefreshTimer_Tick;
                 periodicRefresh.Interval = new TimeSpan(0, 0, App.Settings.ReadOnlyUpdateDataPeriodSeconds);   // check every _X_ seconds
                 periodicRefresh.Start();
+
+                // hide unavailable items
+                LeftSkip.lbSkipPosition.Visibility = RightSkip.lbSkipPosition.Visibility = Visibility.Hidden;
             }
 
             App.HVInquiry.HlCycleEnded += HVInquiry_HlCycleEnded;
@@ -119,6 +123,10 @@ namespace Karst
         public static int[] FreqByStage(List<StageTriggerCount> stageCounters, int cycles, short direction = 0)
         {
             int[] stages = new int[1000];       // TODO: get max stages
+            // data is missing by default, fill with -1
+            // for (int i = 0; i < stages.Length; i++) stages[i] = -1;
+
+            // fill stages array
             foreach (StageTriggerCount stageCount in stageCounters)
             {
                 int i = (int)stageCount.StageNum - HVInquiry.StageOffset;
@@ -141,92 +149,35 @@ namespace Karst
             return stages;
         }
 
-        private Dictionary<DateTime, int> StartCycleOfDay = new Dictionary<DateTime, int>();
-        private Dictionary<DateTime, int> EndCycleOfDay = new Dictionary<DateTime, int>();
+
         private DateTime LastRefreshedDate = new DateTime();
 
         private void RefreshData()
         {
-            string[] skips = new string[] { "L", "R" };
-
-            // determine date selected in calendar (or set `today`)
-            // cache startCycle for some day
-            int startCycle;
-            // use App.Archive.LastNsk for today
-            int endCycle;
-
+            // get selected calendar date (or assign to today)
+            DateTime nowDate = App.Archive.GetNowCalendarDate();
             DateTime date;
-            DateTime Now = DateTime.Now;
-            DateTime nowDate = Now.AddHours(-App.Settings.DayBeginHour).Date;
             if (calendar.SelectedDate.HasValue)
             {
                 date = calendar.SelectedDate.Value.Date;
-            } else
+            }
+            else
             {
                 date = nowDate;
             }
+            // get begin and end cycle of a day
+            Archive.CyclesRange r = App.Archive.GetDateCycles(date);
 
-            bool today = false;
-            if (date == nowDate)
-            {
-                today = true;
-            }
-
-            if (LastRefreshedDate == date && !today)
+            // do we need to update?
+            if (LastRefreshedDate == date && !r.IsToday)
             {
                 // calender date selected and data is already on screen
                 return;
             }
             LastRefreshedDate = date;
 
-
-            // determine Begin cycle number using cache
-            if (StartCycleOfDay.ContainsKey(date) && StartCycleOfDay[date] > 1)
-            {
-                startCycle = StartCycleOfDay[date];
-            }
-            else
-            {
-                int? c = App.Archive.GetBeginCycleForDay(date);
-                if (c.HasValue)
-                {
-                    // got value, cache
-                    startCycle = StartCycleOfDay[date] = c.Value;
-                }
-                else
-                {
-                    // data from future, no cache
-                    startCycle = App.Archive.LastNsk + 1;
-                }
-            }
-
-            // determine End cycle number using cache
-            // End cycle of today is always known = LastNsk
-            if (!today)
-            {
-                if (EndCycleOfDay.ContainsKey(date) && EndCycleOfDay[date] > 1)
-                {
-                    endCycle = EndCycleOfDay[date];
-                }
-                else
-                {
-                    int? c = App.Archive.GetEndCycleForDay(date);
-                    if (c.HasValue)
-                    {
-                        // got value, cache
-                        endCycle = EndCycleOfDay[date] = c.Value;
-                    }
-                    else
-                    {
-                        // data from very start, no cache
-                        endCycle = 1;
-                    }
-                }
-            } else
-            {
-                endCycle = App.Archive.LastNsk;
-            }
-
+            // update for new cycles range
+            string[] skips = new string[] { "L", "R" };
             foreach (string skipName in skips)
             {
                 List<AlarmMessage> VskPosAlarms = new List<AlarmMessage>();
@@ -236,15 +187,14 @@ namespace Karst
                 SkipShaftViewer skipControl = (skipName == "L") ? LeftSkip : RightSkip;
 
                 // Count number of cycles since day begin
-                int cycles = endCycle - startCycle;
+                int cycles = r.EndCycle - r.StartCycle;
                 skipControl.lbCycles.Content = cycles;
 
-                // TODO: show (fetch cycles number) for cycles of selected date
-                // TODO: cache them
-                //var msgs = App.Archive.GroupByStage(App.Archive.LastNsk - historyDepth, App.Archive.LastNsk, skipName, App.Settings.AccelAlarmLimit);       // red zone
+                // Get combined loads for cycles range
                 try
                 {
-                    var msgs = App.Archive.GroupByStage(startCycle, endCycle, skipName, App.Settings.AccelAlarmLimit);       // red zone
+                    //var msgs = App.Archive.GroupByStage(r.StartCycle, r.EndCycle, skipName, App.Settings.AccelAlarmLimit);       // red zone
+                    var msgs = App.Archive.GroupByStage(r.StartCycle, r.EndCycle, skipName, App.Settings.AccelWarningLevel);       // yellow zone
                     skipControl.SkipUp.StagesLoads = ShaftView.FreqByStage(msgs, cycles, +1);
                     skipControl.SkipDown.StagesLoads = ShaftView.FreqByStage(msgs, cycles, -1);
                     skipControl.AlarmsGrid.ItemsSource = msgs;

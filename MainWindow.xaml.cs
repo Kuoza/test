@@ -34,6 +34,8 @@ namespace Karst
         ShaftView ShaftViewPage = new ShaftView();
         ShaftSkipDetailsPage ShaftSkipDetailsL = new ShaftSkipDetailsPage();
         ShaftSkipDetailsPage ShaftSkipDetailsR = new ShaftSkipDetailsPage();
+        CompareSkipByDaysPage CompareSkipByDaysPageL = new CompareSkipByDaysPage("L");
+        CompareSkipByDaysPage CompareSkipByDaysPageR = new CompareSkipByDaysPage("R");
         GraphView GraphViewPage = new GraphView();
         AlarmsViewPage AlarmsViewPage = new AlarmsViewPage();
         PasswordViewPage PasswordViewPage = null;
@@ -82,8 +84,18 @@ namespace Karst
                 ToOldColor((RightSkip.BrushZ as SolidColorBrush).Color),
              };
 
+            // hide some buttons if read only
+            if (App.ReadOnlyMode)
+            {
+                btnViewGraph.Visibility = Visibility.Hidden;
+                btnViewActualInfo.Visibility = Visibility.Hidden;
+            }
+
             // initial tab selection
             btnShaftView_Click(this, null);
+
+            // TODO: Ability to set another start screen (for Debug)
+            // ShowCompareSkipsL();
         }
 
         // ------------ SCALE AREA
@@ -313,9 +325,27 @@ namespace Karst
 
             // отсутствие связи
             ShaftViewPage.LeftSkip.NoConnectionHV = ShaftViewPage.RightSkip.NoConnectionHV = (App.HVInquiry.Status == InquirerStatus.NoConnection);
+            // IPC CON connection
+            ShaftViewPage.LeftSkip.NoConnectionDio = ShaftViewPage.RightSkip.NoConnectionDio = (App.DioInquiry.Status == InquirerStatus.NoConnection);
 
-            ShaftViewPage.LeftSkip.BatteryLevel = App.LowBatteryManager.BatteryPercent(App.AccelInquiryL.BatteryVolts);
-            ShaftViewPage.RightSkip.BatteryLevel = App.LowBatteryManager.BatteryPercent(App.AccelInquiryR.BatteryVolts);
+            // set battery level as 0% if no connection for a long time
+            if (App.AccelInquiryL.GetDownloadLag().TotalSeconds > 600)
+            {
+                ShaftViewPage.LeftSkip.BatteryLevel = 0;
+            } 
+            else
+            {
+                ShaftViewPage.LeftSkip.BatteryLevel = App.LowBatteryManager.BatteryPercent(App.AccelInquiryL.BatteryVolts);
+            }
+            // the same for R skip
+            if (App.AccelInquiryR.GetDownloadLag().TotalSeconds > 600)
+            {
+                ShaftViewPage.RightSkip.BatteryLevel = 0;
+            }
+            else
+            {
+                ShaftViewPage.RightSkip.BatteryLevel = App.LowBatteryManager.BatteryPercent(App.AccelInquiryR.BatteryVolts);
+            }                
         }
 
         private void UpdateWindow()
@@ -374,6 +404,19 @@ namespace Karst
         {
             // Вид - Правый подробно
             PageFrame.Content = ShaftSkipDetailsR;
+            PageFrame.Visibility = System.Windows.Visibility.Visible;
+        }
+
+        public void ShowCompareSkipsL()
+        {
+            // Вид - Левый подробно
+            PageFrame.Content = CompareSkipByDaysPageL;
+            PageFrame.Visibility = System.Windows.Visibility.Visible;
+        }
+        public void ShowCompareSkipsR()
+        {
+            // Вид - Правый подробно
+            PageFrame.Content = CompareSkipByDaysPageR;
             PageFrame.Visibility = System.Windows.Visibility.Visible;
         }
 

@@ -83,8 +83,13 @@ namespace Karst
             if (NeedShow)
             {
                 // Обновление показателей в процентах
-                lbLeft.Content = BatteryPercent(LeftBattery).ToString("F0") + "%";
-                lbRight.Content = BatteryPercent(RightBattery).ToString("F0") + "%";
+                double leftPercent = BatteryPercent(LeftBattery);
+                double rightPercent = BatteryPercent(RightBattery);
+
+                // do not show 0% - change it to --
+                lbLeft.Content  = ( leftPercent > 0) ?  leftPercent.ToString("F0") + "%" : "--";
+                lbRight.Content = (rightPercent > 0) ? rightPercent.ToString("F0") + "%" : "--";
+
                 if (!this.IsVisible) this.Show();
             }
             else

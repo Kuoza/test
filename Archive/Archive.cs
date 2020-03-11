@@ -104,6 +104,7 @@ namespace Karst
             this.Stages = HVInquiry.Stages;
         }
 
+        // ----------- CYCLES ---------------------
         private void AddCycleToDb(Cycle cycle)
         {
             // вставка записи в БД  (создание контекста каждый раз практически Не увеличивает время вставки, ~25 мсек.) 
@@ -173,6 +174,94 @@ namespace Karst
                 //return (nsk.HasValue) ? nsk.Value : 1;
             }
         }
+
+        public DateTime GetNowCalendarDate()
+        {
+            return DateTime.Now.AddHours(-App.Settings.DayBeginHour).Date;
+        }
+
+        public class CyclesRange
+        {
+            public int StartCycle { get; set; }
+            public int EndCycle { get; set; }
+            public bool IsToday { get; set; }
+        }
+
+        private Dictionary<DateTime, int> StartCycleOfDay = new Dictionary<DateTime, int>();
+        private Dictionary<DateTime, int> EndCycleOfDay = new Dictionary<DateTime, int>();
+
+        public CyclesRange GetDateCycles(DateTime date)
+        {
+            // determine date selected in calendar (or set `today`)
+            // cache startCycle for some day
+            int startCycle;
+            // use App.Archive.LastNsk for today
+            int endCycle;
+
+            DateTime nowDate = App.Archive.GetNowCalendarDate();
+            bool today = false;
+            if (date == nowDate)
+            {
+                today = true;
+            }
+
+            // determine Begin cycle number using cache
+            if (StartCycleOfDay.ContainsKey(date) && StartCycleOfDay[date] > 1)
+            {
+                startCycle = StartCycleOfDay[date];
+            }
+            else
+            {
+                int? c = App.Archive.GetBeginCycleForDay(date);
+                if (c.HasValue)
+                {
+                    // got value, cache
+                    startCycle = StartCycleOfDay[date] = c.Value;
+                }
+                else
+                {
+                    // data from future, no cache
+                    startCycle = App.Archive.LastNsk + 1;
+                }
+            }
+
+            // determine End cycle number using cache
+            // End cycle of today is always known = LastNsk
+            if (!today)
+            {
+                if (EndCycleOfDay.ContainsKey(date) && EndCycleOfDay[date] > 1)
+                {
+                    endCycle = EndCycleOfDay[date];
+                }
+                else
+                {
+                    int? c = App.Archive.GetEndCycleForDay(date);
+                    if (c.HasValue)
+                    {
+                        // got value, cache
+                        endCycle = EndCycleOfDay[date] = c.Value;
+                    }
+                    else
+                    {
+                        // data from very start, no cache
+                        endCycle = 1;
+                    }
+                }
+            }
+            else
+            {
+                endCycle = App.Archive.LastNsk;
+            }
+
+            return new CyclesRange
+            {
+                StartCycle = startCycle,
+                EndCycle = endCycle,
+                IsToday = today
+            };
+        }
+
+        // ----------- END OF CYCLES ---------------------
 
         private void HVInquiry_HlCycleEnded(object sender, EventArgs e)
         {
@@ -265,172 +354,6 @@ namespace Karst
             return LastHTopIndex;
         }
 
-        private double Sqr(double x)
-        {
-            return x * x;
-        }
-
-        /// <summary>
-        ///  Temporary array for AssignStrokes to make calculations in double type
-        /// </summary>
-        private double[] k1 = new double[10000];
-        /// <summary>
-        /// Made by Dima: Алгоритм выделения ударов.pas
-        /// </summary>
-        /// <param name="k0">Source array</param>
-        /// <param name="destination"></param>
-        private void AssignStrokes(int[] k0, int[] destination, int Length, string debugLabel = "", long debugStartIndex = 0)
-        {
-            // safe length adjust
-            if (k0.Length < Length)
-            {
-                Length = k0.Length;
-            }
-            // prepare resulting k1 array
-            if (Length > k1.Length)
-            {
-                k1 = new double[Length];
-            } else
-            {
-                Array.Clear(k1, 0, k1.Length);
-            }
-            int k1Length = Length;       // || destination.Length
-
-            // points within 1.5 secs
-            int m = (int)((1000 / App.Settings.Resolution) * 1.5);
-            double[] aTmpY2 = new double[Length];        // массив дл¤ коэф ассиметрии
-            double[] aTmpY = new double[Length];         // массив дл¤ среднеквадратич значений
-            double dt = 1.0 / m;                            // 1.0/колич точек окна (чтоб меньше делений в цикле)
-            double sig_exc = 1.0 / Math.Sqrt(24.0 * m * (m - 2) / Sqr(m - 1) * (m - 3) / ((m + 3) * (m + 5)));   //1.0/дисперси¤ эксцесса
-            double sig_ass = 1.0 / Math.Sqrt(6 * (m - 1) / ((m + 1) * (m + 3)));                       //1.0/дисперси¤ ассиметрии
-            double[] nu = new double[5];
-            double[] mu = new double[5];
-            for (int j = 0; j <= Length - m; j++) {
-                if (j == 0)
-                {
-                    for (int n = 0; n <= m - 1; n++)        // //считаем начальные моменты дл¤ первой точки по окну
-                    {
-                        double sqr2 = Sqr(k0[j + n]);
-                        nu[1] = nu[1] + k0[j + n];
-                        nu[2] = nu[2] + sqr2;
-                        nu[3] = nu[3] + sqr2 * k0[j + n];
-                        nu[4] = nu[4] + Sqr(sqr2);
-                    }
-                }
-                else
-                {   // пресчитываем моменты при сдвиге окна
-                    double sqr1 = Sqr(k0[j - 1]);
-                    double sqr2 = Sqr(k0[j + m - 1]);
-                    nu[1] = nu[1] - k0[j - 1] + k0[j + m - 1];
-                    nu[2] = nu[2] - sqr1 + sqr2;
-                    nu[3] = nu[3] - sqr1 * k0[j - 1] + sqr2 * k0[j + m - 1];
-                    nu[4] = nu[4] - Sqr(sqr1) + Sqr(sqr2);
-                }
-                //считаем центральные моменты через начальные
-                mu[2] = nu[2] * dt - Sqr(nu[1] * dt);    //среднеквадратичное отклонение
-                mu[3] = (nu[3] - (3 * nu[1] * nu[2] - 2 * Sqr(nu[1]) * nu[1] * dt) * dt) * dt;
-                mu[4] = (nu[4] - (4 * nu[1] * nu[3] - (6 * Sqr(nu[1]) * nu[2] - 3 * Sqr(Sqr(nu[1])) * dt) * dt) * dt) * dt;
-                double ass = 0;
-                double exc = -3;
-                if (mu[2] != 0 &&
-                    // New condition is added to exlude wrong stokes on empty data
-                    k0[j + m - 1] != 0 && k0[j] != 0
-                    )
-                {
-                    exc = mu[4] / Sqr(mu[2]) - 3;        //коэффициент эксцесса
-                    ass = mu[3] / (mu[2] * Math.Sqrt(mu[2]));   //коэффициент ассиметрии
-                }
-                aTmpY[j] = mu[2];  //запоминаем скз в массив чтоб потом снова не считать
-
-                if ((exc * sig_exc <= 3) && (Math.Abs(ass * sig_ass) <= 3))     //  //занул¤ем, если похоже на случ. процесс с нормальным распред.
-                {
-                    k1[j] = 0;
-                    aTmpY2[j] = 0;
-                } else
-                {
-                    k1[j] = exc;
-                    aTmpY2[j] = ass;
-                }
-            }
-
-            //коррел¤ц функц по эксцесса и ассиметрии в окне
-            double sum = 0;
-            double delta = 0;
-            for (int j = 0; j <= k1Length - m; j++)
-            {
-                if (j == 0)     // считаем первую точку по всему окну
-                {
-                    sum = 0;
-                    for (int i = 0; i <= m - 1; i++)
-                    {
-                        sum = sum + k1[j + i] * aTmpY2[j + i];
-                    }
-                }
-                else    //дл¤ след точек пересчитываем сдвига¤ окно
-                {
-                    sum = sum - delta * aTmpY2[j - 1] + k1[j + m - 1] * aTmpY2[j + m - 1];
-                }
-                delta = k1[j];    //сохр. знач. дл¤ след. шага цикла
-                //среднеквадр. берем из сохраненного массива
-                k1[j] = Math.Sqrt(aTmpY[j]) * sum * dt;   //дисперсию умнож. на коррел¤ц. функц. эксцесса и ассиметрии
-            }
-
-            //сдвигаем массив на m  (подсчет эксцесса сдвигает на m/2 и коррел¤ци¤ сдвигает еще на m/2)
-            for (int j = Length - 1 - m; j >= 0; j--)
-            {
-                k1[j + m] = k1[j];
-            }
-            //заполн¤ем на обсчитанный хвост крайним значением
-            for (int j = Length - 1; j >= Length - 1 -m; j--)
-            {
-                k1[j] = k1[j - m];
-            }
-
-            // DEBUG:
-            int max = 0, jMax = -1;
-
-            // Finally, move k1 to destination
-            for (int j = 0; j < k1Length; j++)
-            {
-                // exlude first and last M points - cutting range effect
-                if (j < m || j >= k1Length - m)
-                {
-                    destination[j] = 0;
-                } else
-                {
-                    destination[j] = (int)k1[j];
-
-                    // DEBUG: found max
-                    if (destination[j] > App.Settings.AccelWarningLevel)
-                    {
-                        if (Math.Abs(destination[j]) > max || jMax < 0)
-                        {
-                            max = Math.Abs(destination[j]);
-                            jMax = j;
-                        }
-                    }
-                    else if (jMax >= 0)
-                    {
-                        AccelInquiry inquirer = (debugLabel[1] == 'L') ? App.AccelInquiryL : App.AccelInquiryR;
-                        CycledArray<int> Harray = (debugLabel[1] == 'L') ? App.HVInquiry.Hl : App.HVInquiry.Hr;
-                        DateTime maxDt = inquirer.GetIndexTime(debugStartIndex + j);
-                        double h = (double)Harray[App.HVInquiry.GetActualIndex(maxDt)] / 1000;
-
-                        App.Logger.Log("AssignStrokes: " + debugLabel, String.Format(
-                            "Max={0}, j={1}, at={2}, Hsk={3}, Stage={4}, Vsk={5}", 
-                            max, jMax, 
-                            maxDt,
-                            h,
-                            HVInquiry.GetStageNum(h),
-                            (double)App.HVInquiry.V[App.HVInquiry.GetActualIndex(maxDt)] / 100
-                            ));
-                        max = 0;
-                        jMax = -1;
-                    }
-                }
-            }
-        }
-
         private void CheckForDataMissingAndLog(string skipName, int[] X, int[] Y, int[] Z, int Length, long absoluteIndex)
         {
             if (Length > X.Length)
@@ -490,16 +413,16 @@ namespace Karst
 
             if (skipName == "L")
             {
-                AssignStrokes(SigSetAlarms.Xl, SigSetAlarms.Xl2, (int)count, "XL", lastCycleBeginIndex);
-                AssignStrokes(SigSetAlarms.Yl, SigSetAlarms.Yl2, (int)count, "YL", lastCycleBeginIndex);
-                AssignStrokes(SigSetAlarms.Zl, SigSetAlarms.Zl2, (int)count, "ZL", lastCycleBeginIndex);
+                StrokesRecognizer.AssignStrokes(SigSetAlarms.Xl, SigSetAlarms.Xl2, (int)count, "XL", lastCycleBeginIndex);
+                StrokesRecognizer.AssignStrokes(SigSetAlarms.Yl, SigSetAlarms.Yl2, (int)count, "YL", lastCycleBeginIndex);
+                StrokesRecognizer.AssignStrokes(SigSetAlarms.Zl, SigSetAlarms.Zl2, (int)count, "ZL", lastCycleBeginIndex);
                 SigSetAlarms.markMissingStrokes("L", count);
             }
             else
             {
-                AssignStrokes(SigSetAlarms.Xr, SigSetAlarms.Xr2, (int)count, "XR", lastCycleBeginIndex);
-                AssignStrokes(SigSetAlarms.Yr, SigSetAlarms.Yr2, (int)count, "YR", lastCycleBeginIndex);
-                AssignStrokes(SigSetAlarms.Zr, SigSetAlarms.Zr2, (int)count, "ZR", lastCycleBeginIndex);
+                StrokesRecognizer.AssignStrokes(SigSetAlarms.Xr, SigSetAlarms.Xr2, (int)count, "XR", lastCycleBeginIndex);
+                StrokesRecognizer.AssignStrokes(SigSetAlarms.Yr, SigSetAlarms.Yr2, (int)count, "YR", lastCycleBeginIndex);
+                StrokesRecognizer.AssignStrokes(SigSetAlarms.Zr, SigSetAlarms.Zr2, (int)count, "ZR", lastCycleBeginIndex);
                 SigSetAlarms.markMissingStrokes("R", count);
             }
 
@@ -992,6 +915,11 @@ namespace Karst
                     saved.Y += stageLoad.Y;
                     saved.Z += stageLoad.Z;
                     saved.NearAlarms++;
+                    // isMissing - only for all records
+                    if (saved.IsMissing && !stageLoad.IsMissing)
+                    {
+                        saved.IsMissing = false;
+                    }
                 }
             }
             // get Average
@@ -1009,7 +937,7 @@ namespace Karst
         }
 
         // Returns triggered Stages count list in descending order
-        public List<StageTriggerCount> GroupByStage(int NskBegin, int NskEnd, string skipName, int alarmValue)
+        public List<StageTriggerCount> GroupByStage(int NskBegin, int NskEnd, string skipName, int alarmValue, string axis = "XY")
         {
             TimeElapsed te = new TimeElapsed();
             App.Logger.Log("GroupByStage Start", String.Format(" skipName: {0}, NskBegin={1}, NskEnd = {2}, alarmValue={3}", skipName, NskBegin, NskEnd, alarmValue));
@@ -1026,9 +954,18 @@ namespace Karst
                                        CountPos = y.Count(sl => sl.Direction == 1),
                                        CountNeg = y.Count(sl => sl.Direction == -1),
                                    };
-
                 // сортировка by number of skip
                 groupedStages = groupedStages.OrderByDescending(m => m.Count).ThenByDescending(m => m.StageNum);
+
+                // axis condition
+                string axisCondition = "(X > @p3 OR Y > @p3)";
+                if (axis == "X")
+                {
+                    axisCondition = "(X > @p3)";
+                } else if (axis == "Y")
+                {
+                    axisCondition = "(Y > @p3)";                
+                }
 
                 string sqlQuery =
                     @"select StageNum, 
@@ -1038,7 +975,7 @@ namespace Karst
                     from StageLoads where 
                     SkipName = @p0 
                     AND AbsNsk >= @p1 AND AbsNsk < @p2
-                    AND (X > @p3 OR Y > @p3)
+                    AND " + axisCondition + @"
                     GROUP BY StageNum
                     ORDER BY [Count] DESC, StageNum DESC";
 

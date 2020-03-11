@@ -185,7 +185,31 @@ namespace Karst
             set
             {
                 _batteryLevel = value;
-                lbBattery.Content = value.ToString("F0") + "%";
+
+                lbBattery.Content = (value > 0) ? value.ToString("F0") + "%" : "--";
+            }
+        }
+
+        private bool _NoConnectionDio = true;
+        /// <summary>
+        /// Manages with label about no connection to DIO device
+        /// </summary>
+        public bool NoConnectionDio
+        {
+            get { return _NoConnectionDio; }
+            set
+            {
+                if (_NoConnectionDio == value) return;
+                _NoConnectionDio = value;
+
+                if (value)
+                {
+                    msgModesNoConn.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    msgModesNoConn.Visibility = Visibility.Hidden;
+                }
             }
         }
     }

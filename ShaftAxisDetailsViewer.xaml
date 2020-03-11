@@ -7,7 +7,7 @@
              mc:Ignorable="d" 
              d:DesignHeight="550" d:DesignWidth="400">
     <Grid>
-        <Label x:Name="lbHeader" Content="Ось &lt;Название&gt;" VerticalAlignment="Top" Height="20" BorderBrush="Black" BorderThickness="0,0,0,1" FontSize="14" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Padding="5,2"/>
+        <Label x:Name="lbHeader" Content="Ось &lt;Название&gt;" VerticalAlignment="Top" Height="25" BorderBrush="Black" BorderThickness="0,0,0,1" FontSize="14" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Padding="5,2"/>
 
 
         <local:VertScaleControl x:Name="RightScale" HorizontalAlignment="Left" Height="466" Margin="10,74,0,0" VerticalAlignment="Top" Width="55" RenderTransformOrigin="0.5,0.5" LeftScale="True" MaxTickWidth="20" LongTicksPeriod="20" ShortTicksCount="4" UseStages="True" />

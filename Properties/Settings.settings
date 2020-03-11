@@ -93,7 +93,7 @@
       <Value Profile="(Default)">11.9</Value>
     </Setting>
     <Setting Name="DataSourceProvider" Type="System.String" Scope="Application">
-      <Value Profile="(Default)">(localdb)\MSSQLLocalDB</Value>
+      <Value Profile="(Default)">localhost</Value>
     </Setting>
     <Setting Name="Resolution" Type="System.Int32" Scope="Application">
       <Value Profile="(Default)">10</Value>
@@ -117,7 +117,7 @@
       <Value Profile="(Default)">4</Value>
     </Setting>
     <Setting Name="OutputPort" Type="System.String" Scope="Application">
-      <Value Profile="(Default)">COM1</Value>
+      <Value Profile="(Default)">192.168.1.5:502</Value>
     </Setting>
     <Setting Name="AccelWarningLevel" Type="System.Int32" Scope="Application">
       <Value Profile="(Default)">100</Value>
@@ -135,7 +135,7 @@
       <Value Profile="(Default)">100</Value>
     </Setting>
     <Setting Name="DataDbName" Type="System.String" Scope="Application">
-      <Value Profile="(Default)">Karst.DB.v4</Value>
+      <Value Profile="(Default)">Karst.DB.v3.miss</Value>
     </Setting>
     <Setting Name="WriteStageLoadsDelay" Type="System.Int32" Scope="Application">
       <Value Profile="(Default)">7000</Value>
@@ -144,7 +144,7 @@
       <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="DbConnectionString" Type="System.String" Scope="Application">
-      <Value Profile="(Default)" />
+      <Value Profile="(Default)">Data Source=localhost;Database=Karst.DB.v1;Integrated Security=SSPI</Value>
     </Setting>
     <Setting Name="ReadOnlyUpdateDataPeriodSeconds" Type="System.Int32" Scope="Application">
       <Value Profile="(Default)">60</Value>
@@ -172,6 +172,12 @@
     </Setting>
     <Setting Name="ForbidStrokesThreshold" Type="System.String" Scope="Application">
       <Value Profile="(Default)">Y</Value>
+    </Setting>
+    <Setting Name="StrokesAlgorithmWindow" Type="System.Double" Scope="Application">
+      <Value Profile="(Default)">1.5</Value>
+    </Setting>
+    <Setting Name="DisableStrokesAlgorithm" Type="System.Boolean" Scope="Application">
+      <Value Profile="(Default)">False</Value>
     </Setting>
   </Settings>
 </SettingsFile>

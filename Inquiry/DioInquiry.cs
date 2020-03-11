@@ -24,6 +24,10 @@ namespace Karst
         /// Triggers on switching to Revision mode (after delay of ModeChangingDelay)
         /// </summary>
         public event EventHandler OnRevisionMode;
+        /// <summary>
+        /// Triggers on switching From Revision mode (after delay of ModeChangingDelay)
+        /// </summary>
+        public event EventHandler OnRevisionModeEnd;
 
         /// <summary>
         /// Timer delay to be sure the Revision Mode is switched on
@@ -33,7 +37,11 @@ namespace Karst
         /// <summary>
         /// The time from Revision Mode is swithed On
         /// </summary>
-        public TOn ModeRevisionTon;
+        public TOnOff ModeRevisionTon;
+        /// <summary>
+        /// The time from Revision Mode is swithed Off
+        /// </summary>
+        public TOnOff ModeRevisionToff;
 
         /// <summary>
         /// Задержка перед выполнением следующего цикла чтения данных (мс)
@@ -56,7 +64,9 @@ namespace Karst
                 MessageBox.Show("DIO: Не могу открыть порт " + this.Device.ComPortNumber + " для обмена с IPC CON. ", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
-            this.ModeRevisionTon = new TOn(this.ModeChangingDelay);
+            this.ModeRevisionTon = new TOnOff(this.ModeChangingDelay);
+            this.ModeRevisionToff = new TOnOff(this.ModeChangingDelay, TriggerMode.Off);
+            this.ModeRevisionToff.DelayElapsedCount = 2;        // do not trigger for the first time
 
             try
             {
@@ -79,10 +89,17 @@ namespace Karst
                         {
                             if (this.OnRevisionMode != null) OnRevisionMode(this, EventArgs.Empty);
                         }
+                        if (ModeRevisionToff.IsOn(Device.ModeRevision))
+                        {
+                            if (this.OnRevisionModeEnd != null) OnRevisionModeEnd(this, EventArgs.Empty);
+                        }
+
+                        this.Status = InquirerStatus.Ok;
                     }
                     else
                     {
                         // TODO: check if no connection for a long time
+                        this.Status = InquirerStatus.NoConnection;
                     }
 
                     // 

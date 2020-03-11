@@ -161,14 +161,25 @@ namespace Karst
 
             DeviceHV.ComPortNumber = Settings.HSkipPort;
 
-            // creating Ipc Con device manager
+            // creating Ipc Con device manager (if it's not already created as virtual)
             if (DioDevice == null)
             {
-                DioDevice = new DioDevice
+                if (Settings.OutputPort.Contains("COM"))
                 {
-                    ComPortNumber = Settings.OutputPort,
-                    BaudRate = 9600
-                };
+                    DioDevice = new DioDevice
+                    {
+                        ComPortNumber = Settings.OutputPort,
+                        BaudRate = 9600
+                    };
+                }
+                else
+                {
+                    DioDevice = new DioDeviceTcpModbus
+                    {
+                        IpEndPoint = Settings.OutputPort,
+                    };
+                }
+
             }
 
             // processor of SSI signal, transform SSI to effective Hsk

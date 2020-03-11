@@ -31,6 +31,16 @@ namespace Karst
             App.HVInquiry.HrCycleEnded += DataUpdatedHandler;
 
             App.Archive.StageLoadsUpdated += DataUpdatedHandler;
+
+            if (App.ReadOnlyMode)
+            {
+                // auto update by timer
+                System.Windows.Threading.DispatcherTimer periodicRefresh = new System.Windows.Threading.DispatcherTimer();
+                periodicRefresh.Tick += DataUpdatedHandler;
+                periodicRefresh.Interval = new TimeSpan(0, 0, App.Settings.ReadOnlyUpdateDataPeriodSeconds);   // check every _X_ seconds
+                periodicRefresh.Start();
+            }
+
         }
 
         private void DataUpdatedHandler(object sender, EventArgs e)
@@ -189,5 +199,16 @@ namespace Karst
         }
 
         public string SkipIndex { get; set; }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+            if (SkipIndex == "L")
+            {
+                App.MainWindowInstance.ShowCompareSkipsL();
+            } else
+            {
+                App.MainWindowInstance.ShowCompareSkipsR();
+            }
+        }
     }
 }
