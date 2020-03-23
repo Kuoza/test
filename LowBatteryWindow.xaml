@@ -7,10 +7,10 @@
         <Label Height="40" Margin="0,0,0,0" Content="Внимание! Аккумуляторы почти полностью разряжены." VerticalAlignment="Top" HorizontalAlignment="Center" FontSize="20" Background="{x:Null}" Foreground="White" />
 
         <Image Source="/Icons/battery_empty-48.png" Width="48" Height="48" Margin="50,41,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" ></Image>
-        <Label x:Name="lbLeft" Height="40" Margin="100,45,0,0" Content="15%" VerticalAlignment="Top" HorizontalAlignment="Left" FontSize="22" Background="{x:Null}" Foreground="White" />
+        <Label x:Name="lbLeft" Height="40" Margin="100,45,0,0" Content="-- " VerticalAlignment="Top" HorizontalAlignment="Left" FontSize="22" Background="{x:Null}" Foreground="White" />
 
         <Image Source="/Icons/battery_empty-48.png" Width="48" Height="48" Margin="600,41,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" ></Image>
-        <Label x:Name="lbRight" Height="40" Margin="650,45,0,0" Content="15%" VerticalAlignment="Top" HorizontalAlignment="Left" FontSize="22" Background="{x:Null}" Foreground="White" HorizontalContentAlignment="Right" />
+        <Label x:Name="lbRight" Height="40" Margin="650,45,0,0" Content="-- " VerticalAlignment="Top" HorizontalAlignment="Left" FontSize="22" Background="{x:Null}" Foreground="White" HorizontalContentAlignment="Right" />
 
         <Button x:Name="btnClose" Content="Временно закрыть" HorizontalAlignment="Center" Margin="0,0,0,5" VerticalAlignment="Bottom" Width="137" Height="29" Click="btnClose_Click"/>
 

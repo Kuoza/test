@@ -87,9 +87,9 @@ namespace Karst
                 double leftPercent = BatteryPercent(LeftBattery);
                 double rightPercent = BatteryPercent(RightBattery);
 
-                // do not show 0% - change it to --
-                lbLeft.Content  = ( leftPercent > 0) ?  leftPercent.ToString("F0") + "%" : "--";
-                lbRight.Content = (rightPercent > 0) ? rightPercent.ToString("F0") + "%" : "--";
+                // do not show 0% только когда нет связи- change it to --
+                lbLeft.Content  = ( leftPercent >= 0) ?  leftPercent.ToString("F0") + "%" : "--";
+                lbRight.Content = (rightPercent >= 0) ? rightPercent.ToString("F0") + "%" : "--";
 
                 if (!this.IsVisible) this.Show();
             }
