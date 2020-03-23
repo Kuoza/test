@@ -34,9 +34,9 @@
             <TextBlock x:Name="txtAccelNoConn" VerticalAlignment="Center" Margin="5,0,0,0">Нет связи с устройством...</TextBlock>
         </StackPanel>
 
-        <Label Content="X, Лобовые ускорения (mG)" HorizontalAlignment="Center" Margin="20,185,27,0" VerticalAlignment="Top" Height="35" Width="354" VerticalContentAlignment="Center" FontSize="18" HorizontalContentAlignment="Center"/>
+        <Label Content="X, Боковые ускорения (mG)" HorizontalAlignment="Center" Margin="20,185,27,0" VerticalAlignment="Top" Height="35" Width="354" VerticalContentAlignment="Center" FontSize="18" HorizontalContentAlignment="Center"/>
         <local:AccelControl x:Name="acX" x:FieldModifier="private" HorizontalAlignment="Left" Margin="20,220,0,0" VerticalAlignment="Top" Foreground="#FF5B9BD5" Value="1200" BorderThickness="0"/>
-        <Label Content="Y, Боковые ускорения (mG)" HorizontalAlignment="Center" Margin="20,275,26,0" VerticalAlignment="Top" Height="35" Width="354" VerticalContentAlignment="Center" FontSize="18" HorizontalContentAlignment="Center"/>
+        <Label Content="Y, Лобовые ускорения (mG)" HorizontalAlignment="Center" Margin="20,275,26,0" VerticalAlignment="Top" Height="35" Width="354" VerticalContentAlignment="Center" FontSize="18" HorizontalContentAlignment="Center"/>
         <local:AccelControl x:Name="acY" x:FieldModifier="private" HorizontalAlignment="Left" Margin="20,310,0,0" VerticalAlignment="Top" Foreground="#FF70AD47" Value="700"/>
         <Label Content="Z, Вертикальные ускорения (mG)" HorizontalAlignment="Center" Margin="20,365,26,0" VerticalAlignment="Top" Height="35" Width="354" VerticalContentAlignment="Center" FontSize="18" HorizontalContentAlignment="Center"/>
         <local:AccelControl x:Name="acZ" x:FieldModifier="private"  HorizontalAlignment="Left" Margin="20,400,0,0" VerticalAlignment="Top" Foreground="#FFFFC000" Value="1400"/>

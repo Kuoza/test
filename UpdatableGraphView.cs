@@ -101,11 +101,11 @@ namespace Karst
                 Color.FromArgb(Int32.Parse("ffed047b", System.Globalization.NumberStyles.AllowHexSpecifier)), Color.Gray,
                 };
             string[] Names = new string[] {
-                "Лоб. " + l, "Бок. " + l, "Верт. " + l, 
-                "Лоб. " + r, "Бок. " + r, "Верт. " + r, 
+                "Бок. " + l, "Лоб. " + l, "Верт. " + l,
+                "Бок. " + r, "Лоб. " + r, "Верт. " + r, 
                 "Пол. " + l, "Скор.", "Пол. " + r,
-                "Лоб'. " + l, "Бок'. " + l, "Верт'. " + l,
-                "Лоб'. " + r, "Бок'. " + r, "Верт'. " + r,
+                "Бок'. " + l, "Лоб'. " + l, "Верт'. " + l,
+                "Бок'. " + r, "Лоб'. " + r, "Верт'. " + r,
             };
 
             for (int i = 0; i < Data.SigsCount; i++)
