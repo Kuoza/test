@@ -59,7 +59,7 @@ namespace Karst.DB
         /// </summary>
         public int AbsNsk { get; set; }
 
-        public string HumanSkipName { get { return (SkipName == "L") ? App.Settings.SkipNameL : App.Settings.SkipNameL; } }
+        public string HumanSkipName { get { return (SkipName == "L") ? App.Settings.SkipNameL : App.Settings.SkipNameR; } } //нашел и исправил на R 17.07.2020
 
         /// <summary>
         /// +1 when speed of skip is possitive, otherwise -1
