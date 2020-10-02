@@ -69,6 +69,7 @@ namespace Karst
         {
             Properties.Settings Settings = Karst.Properties.Settings.Default;
             App.Settings = Settings;
+            DemoMode = e.Args.Any(arg => arg.ToUpper() == "-DEMO");
 
             // инициализация БД
             if (Settings.DataSourceProvider != "") KarstContext.DataSource = Settings.DataSourceProvider;
@@ -87,13 +88,13 @@ namespace Karst
             //db.AlarmMessages.Add(msg);
             //db.SaveChanges();
 
-            if (e.Args.Any(arg => arg.ToUpper() == "-DEMO"))
+            if (DemoMode)
             {
                 DeviceL = new VirtualDevice();
                 DeviceR = new VirtualDevice();
                 DeviceHV = new VirtualHVDevice();
                 DioDevice = new VirtualDioDevice();
-                DemoMode = true;
+                //DemoMode = true;
             }
             else if (e.Args.Any(arg => arg.ToUpper() == "-READ-ONLY") || Settings.ReadOnlyMode)
             {

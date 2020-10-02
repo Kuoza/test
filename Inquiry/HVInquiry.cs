@@ -405,17 +405,23 @@ namespace Karst
             {
                 if (!(exc is TaskCanceledException))
                 {
-                    string msg = App.Logger.LogError(this.Name + ": ОШИБКА В ПОТОКЕ чтения положения и скорости! Необходимо перезапустить программу.", exc);
-                    //MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
-                    System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath); // to start new instance of application
+                    string msg = App.Logger.LogError(this.Name + ": ОШИБКА В ПОТОКЕ чтения положения и скорости! Программа будет перезапущена.", exc);
+                    MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    if (App.DemoMode)
+                        System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath, " -DEMO"); // to start new instance of application
+                    else
+                        System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath); // to start new instance of application
                     System.Diagnostics.Process.GetCurrentProcess().Kill();
                 }
             }
             catch (Exception exc)
             {
-                string msg = App.Logger.LogError(this.Name + ": СЕРЬЕЗНАЯ ОШИБКА В ПОТОКЕ! Необходимо перезапустить программу.", exc);
-                //MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
-                System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath); // to start new instance of application
+                string msg = App.Logger.LogError(this.Name + ": СЕРЬЕЗНАЯ ОШИБКА В ПОТОКЕ! Программа будет перезапущена.", exc);
+                MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                if (App.DemoMode)
+                    System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath, " -DEMO"); // to start new instance of application
+                else
+                    System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath); // to start new instance of application
                 System.Diagnostics.Process.GetCurrentProcess().Kill();
             }
             finally
