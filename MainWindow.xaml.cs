@@ -382,7 +382,7 @@ namespace Karst
             {
                 //string msg = App.Logger.LogError("MainWindow.UpdateWindow: ОШИБКА ОТОБРАЖЕНИЯ ДАННЫХ! Необходимо перезапустить программу.", exc);
                 string msg = App.Logger.LogError("MainWindow.UpdateWindow: ОШИБКА ОТОБРАЖЕНИЯ ДАННЫХ! ", exc);
-                MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                //MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 //throw exc;
             }
         }
@@ -559,13 +559,13 @@ namespace Karst
             }
             catch (SystemException exc)
             {
-                string msg = App.Logger.LogError("MainWindow.UpdateAlarmGrid: Не удается обновить таблицу последних сообшений на главном экране. Пожалуйста, проверьте загрузку таблицы на вкладке Сообщения и затем вернитесь на вкладку Основного вида.", exc);
-                MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                string msg = App.Logger.LogError("MainWindow.UpdateAlarmGrid: Не удается обновить таблицу последних сообщений на главном экране. Пожалуйста, проверьте загрузку таблицы на вкладке Сообщения и затем вернитесь на вкладку Основного вида.", exc);
+                MessageBox.Show(msg, "Внимание", MessageBoxButton.OK, MessageBoxImage.Exclamation);
                 //throw exc;
             }
             catch (Exception exc)
             {
-                string msg = App.Logger.LogError("MainWindow.UpdateAlarmGrid: КРИТИЧЕСКАЯ ОШИБКА. Не удается обновить таблицу последних сообшений на главном экране. Пожалуйста, проверьте загрузку таблицы на вкладке Сообщения и затем вернитесь на вкладку Основного вида.", exc);
+                string msg = App.Logger.LogError("MainWindow.UpdateAlarmGrid: КРИТИЧЕСКАЯ ОШИБКА. Не удается обновить таблицу последних сообщений на главном экране. Пожалуйста, проверьте загрузку таблицы на вкладке Сообщения и затем вернитесь на вкладку Основного вида.", exc);
                 MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
 

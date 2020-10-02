@@ -113,7 +113,7 @@ namespace Karst
             }
 
             // TODO: DEBUG: This stageLoad must trigger
-            if (Math.Max(stageLoad.X, stageLoad.Y) < this.ForbidStrokesThresholdValue)
+            if (Math.Max(stageLoad.X, stageLoad.Y) < this.ForbidStrokesThresholdValue)  //stageLoad.Z
             {
                 return false;
             }
@@ -125,7 +125,7 @@ namespace Karst
                 {
                     int countInCycle = StorkesArchive[nsk].Count((stroke) =>
                         // count exceeding of ForbidStrokesThresholdValue ...
-                        Math.Max(stroke.X, stroke.Y) >= this.ForbidStrokesThresholdValue
+                        Math.Max(stroke.X, stroke.Y) >= this.ForbidStrokesThresholdValue    //stageLoad.Z
                         // ... for near stages
                         && Math.Abs(stroke.StageNum - stageLoad.StageNum) <= this.ForbidStrokesDelta
                         // and same skip name

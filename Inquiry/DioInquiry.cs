@@ -116,13 +116,17 @@ namespace Karst
                 if (!(exc is TaskCanceledException))
                 {
                     string msg = App.Logger.LogError(this.Name + ": ОШИБКА В ПОТОКЕ! Необходимо перезапустить программу.", exc);
-                    MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    //MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath); // to start new instance of application
+                    System.Diagnostics.Process.GetCurrentProcess().Kill();
                 }
             }
             catch (Exception exc)
             {
                 string msg = App.Logger.LogError(this.Name + ": СЕРЬЕЗНАЯ ОШИБКА В ПОТОКЕ! Необходимо перезапустить программу.", exc);
-                MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                //MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath); // to start new instance of application
+                System.Diagnostics.Process.GetCurrentProcess().Kill();
             }
             finally
             {

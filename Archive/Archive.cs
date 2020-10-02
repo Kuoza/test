@@ -441,9 +441,9 @@ namespace Karst
                 if (!(exc is TaskCanceledException))
                 {
                     string msg = App.Logger.LogError(
-                        String.Format("Archive.CalcAndSaveStrokes: ОШИБКА АРХИВИРОВАНИЯ! iFrom={0}, Count={1}", lastCycleBeginIndex, count),
+                        String.Format("Archive.CalcAndSaveStrokes: ОШИБКА АРХИВИРОВАНИЯ! iFrom={0}, Count={1}", lastCycleBeginIndex, count) + exc.StackTrace,
                         exc);
-                    MessageBox.Show(msg + exc.StackTrace, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    //MessageBox.Show(msg + exc.StackTrace, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
             finally
@@ -1099,9 +1099,9 @@ namespace Karst
                 if (!(exc is TaskCanceledException))
                 {
                     string msg = App.Logger.LogError(
-                        String.Format("Archive.WriteOldData: ОШИБКА АРХИВИРОВАНИЯ! iFrom={0}, Count={1}", e.iFrom, e.Count),
+                        String.Format("Archive.WriteOldData: ОШИБКА АРХИВИРОВАНИЯ! iFrom={0}, Count={1}", e.iFrom, e.Count) + exc.StackTrace,
                         exc);
-                    MessageBox.Show(msg + exc.StackTrace, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    //MessageBox.Show(msg + exc.StackTrace, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
             finally

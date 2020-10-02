@@ -201,7 +201,8 @@ namespace Karst
                 }
                 catch (SystemException e)
                 {
-                    MessageBox.Show("Ошибка обновления данных на экране: " + e.ToString());
+                    //MessageBox.Show("Ошибка обновления данных на экране: " + e.ToString());
+                    App.Logger.LogError("Ошибка обновления данных на экране: " + e.ToString(), e);
                     return;
                 }
             }
