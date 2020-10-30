@@ -98,7 +98,7 @@
     <Setting Name="Resolution" Type="System.Int32" Scope="Application">
       <Value Profile="(Default)">10</Value>
     </Setting>
-    <Setting Name="LagPagesPerRequest" Type="System.Int32" Scope="Application">
+    <Setting Name="LagPagesPerRequest" Description="кол-во страниц в одном запросе при докачке" Type="System.Int32" Scope="Application">
       <Value Profile="(Default)">28</Value>
     </Setting>
     <Setting Name="ReadIntervalTimeout" Type="System.Int32" Scope="Application">
@@ -178,6 +178,9 @@
     </Setting>
     <Setting Name="DisableStrokesAlgorithm" Type="System.Boolean" Scope="Application">
       <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="MaxLagTotalPages" Description="макс кол-во страниц для докачки" Type="System.Int32" Scope="Application">
+      <Value Profile="(Default)">32768</Value>
     </Setting>
   </Settings>
 </SettingsFile>

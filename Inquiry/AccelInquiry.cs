@@ -713,6 +713,13 @@ namespace Karst
                      
                     LastResponseTime = teResponse.Elapsed();
 
+                    if (this.Device.Modbus.LastModbusResult == ModbusResult.BadFunc4)
+                    {
+                        App.Logger.Log(this.Name, "Флеш стирается. Контроллер перезапустился. Инициализация.");
+                        DoInit = true;
+                        continue;
+                    }
+
                     // если ответ не был получен
                     if (sigs == null)
                     {
@@ -964,7 +971,7 @@ namespace Karst
                         int oldLagFlashPage = LagFlashPage;
                         LagFlashPage = oldFlashPage;
                         // поиск недокачанных страниц от самой актуальной назад по времени          // здесь ограничение на количество докачиваемых страниц назад (= четверть всей памяти контроллера)
-                        while (ReceivedPages[LagFlashPage] && LagFlashPage > MinLagFlashPage && LagFlashPage > oldLagFlashPage - TotalPages / 4)
+                        while (ReceivedPages[LagFlashPage] && LagFlashPage > MinLagFlashPage && LagFlashPage > oldLagFlashPage - App.Settings.MaxLagTotalPages ) //TotalPages / 4)
                             LagFlashPage--;
                                                             // нашли не следующую назад по времени страницу
                         if (!ReceivedPages[LagFlashPage] && oldLagFlashPage != LagFlashPage + 1)

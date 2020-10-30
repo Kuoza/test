@@ -146,7 +146,12 @@ namespace Karst
                     destination[j] = 0;
                 }
                 else
-                {
+                {   //чтоб не вылетало в Archive.cs при приведении к short
+                    if ( k1[j] > short.MaxValue )
+                        k1[j] = short.MaxValue;
+                    if ( k1[j] < short.MinValue )
+                        k1[j] = short.MinValue;
+
                     destination[j] = (int)k1[j];
 
                     // DEBUG: found max

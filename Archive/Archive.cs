@@ -1198,11 +1198,11 @@ namespace Karst
         {
             if (App.ReadOnlyMode)
                 return;
-            if (DetailedArchiveLogs)
+            /*if (DetailedArchiveLogs)
                 App.Logger.Log("Arhive.Write", String.Format(
                     "iFrom = {0}; iTO = {1}; length = {2}, replaceOptions={3}",
                     FromIndex, FromIndex + length, length, replaceOptions)
-                );
+                );*/
 
             // время начального индекса
             DateTime Time = App.AccelInquiryL.GetIndexTime(FromIndex);
@@ -1227,22 +1227,33 @@ namespace Karst
                     karFile.SeekAtRecord(indexInFile);
                 }
 
-                // файл открыт и готов для записи
-                wrRec.Xl = (short)SigSet.Xl[i];
-                wrRec.Yl = (short)SigSet.Yl[i];
-                wrRec.Zl = (short)SigSet.Zl[i];
-                wrRec.Xr = (short)SigSet.Xr[i];
-                wrRec.Yr = (short)SigSet.Yr[i];
-                wrRec.Zr = (short)SigSet.Zr[i];
-                wrRec.H = SigSet.H[i];
-                wrRec.V = (short)SigSet.V[i];
-                wrRec.Xl2 = (short)SigSet.Xl2[i];
-                wrRec.Yl2 = (short)SigSet.Yl2[i];
-                wrRec.Zl2 = (short)SigSet.Zl2[i];
-                wrRec.Xr2 = (short)SigSet.Xr2[i];
-                wrRec.Yr2 = (short)SigSet.Yr2[i];
-                wrRec.Zr2 = (short)SigSet.Zr2[i];
-                wrRec.Write(bw);
+                try
+                {
+                    // файл открыт и готов для записи
+                    wrRec.Xl = (short)SigSet.Xl[i];
+                    wrRec.Yl = (short)SigSet.Yl[i];
+                    wrRec.Zl = (short)SigSet.Zl[i];
+                    wrRec.Xr = (short)SigSet.Xr[i];
+                    wrRec.Yr = (short)SigSet.Yr[i];
+                    wrRec.Zr = (short)SigSet.Zr[i];
+                    wrRec.H = SigSet.H[i];
+                    wrRec.V = (short)SigSet.V[i];
+                    wrRec.Xl2 = (short)SigSet.Xl2[i];
+                    wrRec.Yl2 = (short)SigSet.Yl2[i];
+                    wrRec.Zl2 = (short)SigSet.Zl2[i];
+                    wrRec.Xr2 = (short)SigSet.Xr2[i];
+                    wrRec.Yr2 = (short)SigSet.Yr2[i];
+                    wrRec.Zr2 = (short)SigSet.Zr2[i];
+                    wrRec.Write(bw);
+
+                }
+                catch(Exception exc)
+                {
+                    App.Logger.LogError(String.Format(
+                                        "SigSet.Length = {0}; length = {1}, i= {2}",
+                                        SigSet.Length, length, i) + exc.StackTrace, exc
+                                    );
+                }
 
                 //if (Math.Abs(wrRec.V - oldV) > 20)
                 //    oldV = (short)(oldV + 1);
@@ -1358,12 +1369,12 @@ namespace Karst
             // если файл изменился, открываем/создаем нужный (Это происходит в первый цикл for)
             if (fileNum != oldFileNum)
             {
-                if (DetailedArchiveLogs)
+                /*if (DetailedArchiveLogs)
                 {
                     App.Logger.Log("Arhive.OpenFileIfNeeded", String.Format(
                         "File Changed from {0} to {1}", oldFileNum, fileNum)
                     );
-                }
+                }*/
 
                 // закрыть предыдущий файл, если нужно
                 if (karFile != null) karFile.Close();
