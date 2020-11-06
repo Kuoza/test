@@ -1247,11 +1247,11 @@ namespace Karst
                     wrRec.Write(bw);
 
                 }
-                catch(Exception exc)
+                catch(SystemException exc)
                 {
                     App.Logger.LogError(String.Format(
-                                        "SigSet.Length = {0}; length = {1}, i= {2}",
-                                        SigSet.Length, length, i) + exc.StackTrace, exc
+                                        "SigSet.Length = {0}; length = {1}, i= {2}, SigSet.Zr[i]= {3}, SigSet.H[i]= {4}, SigSet.V[i]= {5}",
+                                        SigSet.Length, length, i, SigSet.Zr[i], SigSet.H[i], SigSet.V[i]) + exc.StackTrace, exc
                                     );
                 }
 
