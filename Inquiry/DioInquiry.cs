@@ -56,14 +56,24 @@ namespace Karst
 
         public override void Start()
         {
+            Device.ClosePort();  //1.0.0.9
+
             bool init = Device.InitCommPort();
+
             //this.StartTime = DateTime.Now;
             WaitForStart();
             if (!init)
             {
-                MessageBox.Show("DIO: Не могу открыть порт " + this.Device.ComPortNumber + " для обмена с IPC CON. ", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
+                App.Logger.Log("ошибка","DIO: Не могу открыть порт " + this.Device.ComPortNumber + " для обмена с IPC CON. "); //1.0.0.9
+                if (App.DemoMode)
+                    System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath, " -DEMO"); // to start new instance of application
+                else
+                    System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath); // to start new instance of application
+                System.Diagnostics.Process.GetCurrentProcess().Kill();
+                //MessageBox.Show("DIO: Не могу открыть порт " + this.Device.ComPortNumber + " для обмена с IPC CON. ", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);1.0.0.9
+                //return;
             }
+
             this.ModeRevisionTon = new TOnOff(this.ModeChangingDelay);
             this.ModeRevisionToff = new TOnOff(this.ModeChangingDelay, TriggerMode.Off);
             this.ModeRevisionToff.DelayElapsedCount = 2;        // do not trigger for the first time

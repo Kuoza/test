@@ -43,7 +43,7 @@ namespace Karst
         protected Stream Stream;
 
         protected const int ReadIntervalTimeout = 40;
-        protected const int ReadTotalTimeoutConstant = 50;
+        protected const int ReadTotalTimeoutConstant = 500;//1.0.0.9
         protected const int WriteTotalTimeoutConstant = 40;
 
         protected bool _UpL = false;
