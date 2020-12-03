@@ -54,18 +54,24 @@ namespace Karst
 
         private void pbPassword_GotFocus(object sender, RoutedEventArgs e)
         {
+            TabTip.HideKeyboard();  //1.0.0.10
             TabTip.ShowKeyboard();
         }
 
         private void pbPassword_LostFocus(object sender, RoutedEventArgs e)
         {
-            TabTip.HideKeyboard();
+            //TabTip.HideKeyboard();    1.0.0.10
         }
 
         private void Grid_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
             // при активации страницы - фокус на ввод пароля
             if (this.IsVisible) pbPassword.Focus();
+        }
+
+        private void PbPassword_TouchDown(object sender, TouchEventArgs e)
+        {
+            
         }
     }
 }

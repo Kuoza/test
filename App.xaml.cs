@@ -186,13 +186,29 @@ namespace Karst
             // processor of SSI signal, transform SSI to effective Hsk
             try
             {
-                SSI_Processor = SSI_Processor.LoadFromFile();
+                SSI_Processor = SSI_Processor.LoadFromFile("ssi.json");
                 // TODO: reserve ssi.json and use ssi.json.bak in case of error?
             }
             catch (Exception exc)
             {
-                MessageBox.Show("Ошибка при открытии файла ssi.json.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                //MessageBox.Show("Ошибка при открытии файла ssi.json.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                App.Logger.Log("Ошибка при открытии файла ssi.json.");
+                SSI_Processor = null;
             }
+
+            try
+            {
+                if (SSI_Processor == null)
+                    SSI_Processor = SSI_Processor.LoadFromFile("ssi.bak.json");
+                else
+                    SSI_Processor.SaveToFile("ssi.bak.json");
+
+            }
+            catch (Exception exc)
+            {
+                MessageBox.Show("Ошибка при открытии файла ssi.bak.json.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+
             SSI_Processor.H0 = (int)(Settings.H0 * 1000);
             SSI_Processor.HL = (int)(Settings.HL * 1000);
 

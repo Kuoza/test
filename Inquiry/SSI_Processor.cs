@@ -82,35 +82,36 @@ namespace Karst
                 this.SSI_L = this.prevSSI;
 
                 this.LastCalibrate = DateTime.Now;
-                this.SaveToFile();
+                this.SaveToFile("ssi.json");
             }
             else if (dio.UpR && !dio.UpL)
             {
                 this.SSI_R = this.prevSSI;
 
                 this.LastCalibrate = DateTime.Now;
-                this.SaveToFile();
+                this.SaveToFile("ssi.json");
             }
         }
 
-        public void SaveToFile()
+        public void SaveToFile(string FileName)
         {
             string json = new JavaScriptSerializer().Serialize(this);
 
             string exePath = System.Reflection.Assembly.GetExecutingAssembly().Location;
             string dirName = System.IO.Path.GetDirectoryName(exePath);
 
-            StreamWriter File = new StreamWriter(dirName + @"\" + "ssi.json", false);
+            StreamWriter File = new StreamWriter(dirName + @"\" + FileName, false);
             File.Write(json);
+            File.Flush();
             File.Close();
         }
 
-        public static SSI_Processor LoadFromFile()
+        public static SSI_Processor LoadFromFile(string FileName)
         {
             string exePath = System.Reflection.Assembly.GetExecutingAssembly().Location;
             string dirName = System.IO.Path.GetDirectoryName(exePath);
 
-            StreamReader File = new StreamReader(dirName + @"\" + "ssi.json", true);
+            StreamReader File = new StreamReader(dirName + @"\" + FileName, true);
             string json = File.ReadToEnd();
             File.Close();
 

@@ -377,20 +377,21 @@ namespace Karst
                         {
                             // TODO: remove to start only full new cycle (left on the top, then right one, then left, etc)
                             HlTriggered = false;
-                        }
-                        if (Math.Abs(Hr[Index - 1] - H0) < CycleEndedDelta)
-                        {
-                            if (!HrTriggered)
+
+                            if (Math.Abs(Hr[Index - 1] - H0) < CycleEndedDelta)     //правый привязывать только если левый не у привязки 1.0.0.10
                             {
-                                HrCycleEnded?.Invoke(this, EventArgs.Empty);
-                                HrTriggered = true;
-                                HlTriggered = false;
+                                if (!HrTriggered)
+                                {
+                                    HrCycleEnded?.Invoke(this, EventArgs.Empty);
+                                    HrTriggered = true;
+                                    HlTriggered = false;
+                                }
                             }
-                        }
-                        else
-                        {
-                            // TODO: remove to start only full new cycle (left on the top, then right one, then left, etc)
-                            HrTriggered = false;
+                            else
+                            {
+                                // TODO: remove to start only full new cycle (left on the top, then right one, then left, etc)
+                                HrTriggered = false;
+                            }
                         }
                     }
 
