@@ -407,7 +407,8 @@ namespace Karst
                 if (!(exc is TaskCanceledException))
                 {
                     string msg = App.Logger.LogError(this.Name + ": ОШИБКА В ПОТОКЕ чтения положения и скорости! Программа будет перезапущена.", exc);
-                    MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    //MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);   v1.0.0.11
+                    Thread.Sleep(10000);    //v1.0.0.11
                     if (App.DemoMode)
                         System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath, " -DEMO"); // to start new instance of application
                     else
@@ -418,7 +419,8 @@ namespace Karst
             catch (Exception exc)
             {
                 string msg = App.Logger.LogError(this.Name + ": СЕРЬЕЗНАЯ ОШИБКА В ПОТОКЕ! Программа будет перезапущена.", exc);
-                MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                //MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);   v1.0.0.11
+                Thread.Sleep(10000);    //v1.0.0.11
                 if (App.DemoMode)
                     System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath, " -DEMO"); // to start new instance of application
                 else
