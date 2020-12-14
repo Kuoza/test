@@ -133,12 +133,19 @@ namespace Karst
         public void CopyDatabase()
         {
             string BakName = App.Archive.DataPath + @"\Karst.DB." + DateTime.Now.ToString("yy-MM-dd") + ".bak";
-            using (DB.KarstContext db = new DB.KarstContext())
+            try
             {
-                db.Database.ExecuteSqlCommand(System.Data.Entity.TransactionalBehavior.DoNotEnsureTransaction,
-                    @"BACKUP DATABASE ""Karst.DB.KarstContext"" TO DISK = '" + BakName + "'");
+                using (DB.KarstContext db = new DB.KarstContext())
+                {
+                    db.Database.ExecuteSqlCommand(System.Data.Entity.TransactionalBehavior.DoNotEnsureTransaction,
+                        @"BACKUP DATABASE ""Karst.DB.KarstContext"" TO DISK = '" + BakName + "'");
+                }
+                CopyQueue.Enqueue(BakName);
             }
-            CopyQueue.Enqueue(BakName);
+            catch
+            {
+                MessageBox.Show("Отсутствует или повреждена база данных "+ DB.KarstContext.DbName + " в "+ App.Archive.DataPath);  //v1.0.0.12
+            }
 
         }
 
