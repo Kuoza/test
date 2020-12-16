@@ -968,16 +968,9 @@ namespace Karst
                 }
 
                 string sqlQuery =
-                    @"select StageNum, 
-                    count(*) AS[Count],
-                    sum(case when Direction = 1 then 1 else 0 end) CountPos,
-                    sum(case when Direction = -1 then 1 else 0 end) CountNeg
-                    from StageLoads where 
-                    SkipName = @p0 
-                    AND AbsNsk >= @p1 AND AbsNsk < @p2
-                    AND " + axisCondition + @"
-                    GROUP BY StageNum
-                    ORDER BY [Count] DESC, StageNum DESC";
+                    @"select StageNum, count(*) AS[Count], sum(case when Direction = 1 then 1 else 0 end) CountPos, sum(case when Direction = -1 then 1 else 0 end) CountNeg "+
+                    @"from StageLoads where SkipName = @p0 AND AbsNsk >= @p1 AND AbsNsk < @p2 AND " + axisCondition + 
+                    @"GROUP BY StageNum ORDER BY [Count] DESC, StageNum DESC";  //v1.0.0.13
 
                 App.Logger.Log("GroupByStage SQL", String.Format(/*groupedStages.ToString() +*/ " skipName: {0}, NskBegin={1}, NskEnd = {2}, alarmValue={3}", skipName, NskBegin, NskEnd, alarmValue));
 

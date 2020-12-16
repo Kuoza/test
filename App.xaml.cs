@@ -68,7 +68,7 @@ namespace Karst
         protected override void OnStartup(StartupEventArgs e)
         {
             Properties.Settings Settings = Karst.Properties.Settings.Default;
-            App.Settings = Settings;
+            //App.Settings = Settings;
             DemoMode = e.Args.Any(arg => arg.ToUpper() == "-DEMO");
 
             // инициализация БД
@@ -83,6 +83,7 @@ namespace Karst
             } else {
                 KarstContext.BuildConnectionString();
             }
+            App.Settings = Settings;    //v1.0.0.13
             //KarstContext db = new KarstContext();
             //AlarmMessage msg = new AlarmMessage() { X = 50, Y = 20, Z = 30, Hsk = 0.0, Vsk = 0.0, Time = new DateTime(2000, 1, 1), Xalm = false, Yalm = false, Zalm = false, SkipName = "L" };
             //db.AlarmMessages.Add(msg);

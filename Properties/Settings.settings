@@ -135,7 +135,7 @@
       <Value Profile="(Default)">100</Value>
     </Setting>
     <Setting Name="DataDbName" Type="System.String" Scope="Application">
-      <Value Profile="(Default)">Karst.DB.v3.miss</Value>
+      <Value Profile="(Default)">Karst.DB.v1</Value>
     </Setting>
     <Setting Name="WriteStageLoadsDelay" Type="System.Int32" Scope="Application">
       <Value Profile="(Default)">7000</Value>
@@ -180,7 +180,7 @@
       <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="MaxLagTotalPages" Description="макс кол-во страниц для докачки" Type="System.Int32" Scope="Application">
-      <Value Profile="(Default)">32768</Value>
+      <Value Profile="(Default)">1500</Value>
     </Setting>
   </Settings>
 </SettingsFile>

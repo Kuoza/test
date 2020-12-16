@@ -58,8 +58,15 @@ namespace Karst.DB
         public override int SaveChanges()
         {
             //if (NewDataAdded != null) NewDataAdded(this, EventArgs.Empty);
-
-            return base.SaveChanges();
+            try
+            {
+                return base.SaveChanges();
+            }
+            catch (Exception exc)   //v1.0.0.13
+            {
+                App.Logger.LogError("Ошибка сохранения в базу.", exc);
+                return 0;
+            }
             //return 0;
         }
     }

@@ -46,23 +46,31 @@ namespace Karst
         /// </summary>
         public DateTime SelectedDate
         {
-            get
-            {
-                int Hour = Int32.Parse(tbHour.Text);
-                int Minute = Int32.Parse(tbMinute.Text);
-                if (!calendar.SelectedDate.HasValue) calendar.Focus();
+                get
+                {
+                    try
+                    {
 
-                DateTime dt = calendar.SelectedDate.Value;
-                dt = dt.AddHours(Hour);
-                dt = dt.AddMinutes(Minute);
-                return dt;
-            }
-            set
-            {
-                calendar.SelectedDate = value.Date;
-                tbHour.Text = value.Hour.ToString();
-                tbMinute.Text = value.Minute.ToString();
-            }
+                    int Hour = Int32.Parse(tbHour.Text);
+                    int Minute = Int32.Parse(tbMinute.Text);
+                    if (!calendar.SelectedDate.HasValue) calendar.Focus();
+                    DateTime dt = calendar.SelectedDate.Value;
+                    dt = dt.AddHours(Hour);
+                    dt = dt.AddMinutes(Minute);
+                    return dt;
+                    }
+                    catch
+                    { return calendar.SelectedDate.Value; }   //v1.0.0.13
+
+
+
+                }
+                set
+                {
+                    calendar.SelectedDate = value.Date;
+                    tbHour.Text = value.Hour.ToString();
+                    tbMinute.Text = value.Minute.ToString();
+                }
         }
 
         /// <summary>

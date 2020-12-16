@@ -425,7 +425,7 @@ namespace Karst.Properties {
         
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("Karst.DB.v3.miss")]
+        [global::System.Configuration.DefaultSettingValueAttribute("Karst.DB.v1")]
         public string DataDbName {
             get {
                 return ((string)(this["DataDbName"]));
@@ -564,7 +564,7 @@ namespace Karst.Properties {
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Configuration.SettingsDescriptionAttribute("макс кол-во страниц для докачки")]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("32768")]
+        [global::System.Configuration.DefaultSettingValueAttribute("1500")]
         public int MaxLagTotalPages {
             get {
                 return ((int)(this["MaxLagTotalPages"]));
