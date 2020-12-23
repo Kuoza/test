@@ -138,7 +138,8 @@ namespace Karst
                 using (DB.KarstContext db = new DB.KarstContext())
                 {
                     db.Database.ExecuteSqlCommand(System.Data.Entity.TransactionalBehavior.DoNotEnsureTransaction,
-                        @"BACKUP DATABASE ""Karst.DB.KarstContext"" TO DISK = '" + BakName + "'");
+                        //@"BACKUP DATABASE ""Karst.DB.KarstContext"" TO DISK = '" + BakName + "'");
+                    @"BACKUP DATABASE ["+ DB.KarstContext.DbName + @"] TO DISK = '" + BakName + "'");   //v1.0.0.14
                 }
                 CopyQueue.Enqueue(BakName);
             }

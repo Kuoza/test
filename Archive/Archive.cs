@@ -141,7 +141,8 @@ namespace Karst
                 */
 
                 var cycles = from m in db.Cycles
-                             where m.Time > dayStart
+                             where m.Time > dayStart 
+                             where m.Time < dayEnd     //v1.0.0.15
                              select m;
 
                 int? nsk = cycles.Min(msg => (int?)msg.AbsNsk);
@@ -166,7 +167,8 @@ namespace Karst
                 */
 
                 var cycles = from m in db.Cycles
-                             where m.Time < dayEnd
+                             where m.Time > dayStart     //v1.0.0.15
+                             where m.Time < dayEnd 
                              select m;
 
                 int? nsk = cycles.Max(msg => (int?)msg.AbsNsk);
@@ -784,6 +786,8 @@ namespace Karst
             {
                 if (_LastNsk < 0)
                 {
+                    if (_LastNsk != -1)
+                        App.Logger.Log("Ошибка чтения последнего номера скипа _LastNsk=", Convert.ToString(_LastNsk));   //v1.0.0.15
                     // load in cache from DB for the first time
                     _LastNsk = this.FetchMaxNsk() + 1;
                 }
@@ -793,6 +797,7 @@ namespace Karst
             {
                 if (_LastNsk < 0)
                 {
+                    App.Logger.Log("Ошибка записи последнего номера скипа _LastNsk=", Convert.ToString(_LastNsk));   //v1.0.0.15
                     // load in cache from DB for the first time
                     _LastNsk = this.FetchMaxNsk() + 1;
                     return;
@@ -801,15 +806,18 @@ namespace Karst
             }
         }
 
-        public int FetchMaxNsk()
+        public int FetchMaxNsk()    
         {
-            int Nsk = 0;
+            int Nsk = -1;   //v1.0.0.15
             using (DB.KarstContext db = new KarstContext())
             {
                 int? nsk = db.Cycles.Max(msg => (int?)msg.AbsNsk);
-                if (nsk == null) Nsk = 1; else Nsk = nsk.Value;
+                if (nsk == null)
+                    Nsk = 0;    //v1.0.0.15
+                else Nsk = nsk.Value;
             }
-            if (Nsk <= 0) Nsk = 1;
+            if (Nsk < 0)    //v1.0.0.15
+                Nsk = 0;    //v1.0.0.15
             return Nsk;
         }
 
