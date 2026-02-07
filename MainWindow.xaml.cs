@@ -70,6 +70,9 @@ namespace Karst
             ShaftViewPage.LeftSkip.Header = "Скип " + Settings.SkipNameL;
             ShaftViewPage.RightSkip.Header = "Скип " + Settings.SkipNameR;
 
+            btnShaftViewLeft.Content = Settings.SkipNameL;  //1.0.0.28
+            btnShaftViewRight.Content = Settings.SkipNameR;
+
             ShaftSkipDetailsL.SkipName = "Скип " + Settings.SkipNameL;
             ShaftSkipDetailsL.SkipIndex = "L";
             ShaftSkipDetailsR.SkipName = "Скип " + Settings.SkipNameR;
@@ -84,17 +87,17 @@ namespace Karst
                 ToOldColor((RightSkip.BrushZ as SolidColorBrush).Color),
              };
 
-            // hide some buttons if read only
+            // скрываем некоторые кнопки в режиме ReadOnly
             if (App.ReadOnlyMode)
             {
                 btnViewGraph.Visibility = Visibility.Hidden;
                 btnViewActualInfo.Visibility = Visibility.Hidden;
             }
 
-            // initial tab selection
+            // начальный выбор вкладки
             btnShaftView_Click(this, null);
 
-            // TODO: Ability to set another start screen (for Debug)
+            // TODO: Возможность установить другой стартовый экран (for Debug)
             // ShowCompareSkipsL();
         }
 
@@ -187,6 +190,7 @@ namespace Karst
 
             UpdateActualInfo();
             App.StartInquiry();
+            App.Logger.Log("Запуск окна программы ");    //v1.0.0.40
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -228,6 +232,10 @@ namespace Karst
             skip.X = inquirer.X[i];
             skip.Y = inquirer.Y[i];
             skip.Z = inquirer.Z[i];
+
+            skip.maxX = App.Settings.AccelHighAlarmLimit;   //v1.0.0.36
+            skip.maxY = App.Settings.AccelHighAlarmLimit;   //v1.0.0.36
+            skip.maxZ = App.Settings.AccelHighAlarmLimit;   //v1.0.0.36
 
             // TODO: DEBUG: calc max periodically
             /*
@@ -329,23 +337,34 @@ namespace Karst
             ShaftViewPage.LeftSkip.NoConnectionDio = ShaftViewPage.RightSkip.NoConnectionDio = (App.DioInquiry.Status == InquirerStatus.NoConnection);
 
             // set battery level as 0% if no connection for a long time
-            if (App.AccelInquiryL.GetDownloadLag().TotalSeconds > 600)
-            {
-                ShaftViewPage.LeftSkip.BatteryLevel = -1;
-            } 
-            else
-            {
-                ShaftViewPage.LeftSkip.BatteryLevel = App.LowBatteryManager.BatteryPercent(App.AccelInquiryL.BatteryVolts);
-            }
+            double BattLvl; //v1.0.0.42
+            //if (App.AccelInquiryL.GetDownloadLag().TotalSeconds > 600)
+            //if (App.AccelInquiryL.GetDataLagTime().TotalSeconds > 600)  //v1.0.0.36   //v1.0.0.43
+            //{
+            //    ShaftViewPage.LeftSkip.BatteryLevel = -1;
+            //    App.AccelInquiryL.BatteryPerc = (byte)0;    //v1.0.0.41
+            //} 
+            //else
+            //{
+                BattLvl = App.LowBatteryManager.BatteryPercent(App.AccelInquiryL.BatteryVolts);     //v1.0.0.42
+                ShaftViewPage.LeftSkip.BatteryLevel = BattLvl;                                      //v1.0.0.42
+                App.AccelInquiryL.BatteryPerc = (BattLvl == -2) ? (byte)0 : (byte)(BattLvl + 100);    //v1.0.0.42
+            //}
+             
             // the same for R skip
-            if (App.AccelInquiryR.GetDownloadLag().TotalSeconds > 600)
-            {
-                ShaftViewPage.RightSkip.BatteryLevel = -1;
-            }
-            else
-            {
-                ShaftViewPage.RightSkip.BatteryLevel = App.LowBatteryManager.BatteryPercent(App.AccelInquiryR.BatteryVolts);
-            }                
+            //if (App.AccelInquiryR.GetDownloadLag().TotalSeconds > 600)
+            //if (App.AccelInquiryR.GetDataLagTime().TotalSeconds > 600)  //v1.0.0.36   //v1.0.0.43
+            //{
+            //    ShaftViewPage.RightSkip.BatteryLevel = -1;
+            //    App.AccelInquiryR.BatteryPerc = (byte)0;    //v1.0.0.41 
+            //}
+            //else
+            //{
+                BattLvl = App.LowBatteryManager.BatteryPercent(App.AccelInquiryR.BatteryVolts);     //v1.0.0.42
+                ShaftViewPage.RightSkip.BatteryLevel = BattLvl;                                     //v1.0.0.42
+                App.AccelInquiryR.BatteryPerc = (BattLvl == -2) ? (byte)0 : (byte)(BattLvl + 100);    //v1.0.0.42 
+            //}
+            
         }
 
         private void UpdateWindow()
@@ -508,8 +527,8 @@ namespace Karst
 
             Task.Factory.StartNew(() => 
                 {
-                    UpdateAlarmGrid("L", LeftSkip.AlarmsGrid);
-                    UpdateAlarmGrid("R", RightSkip.AlarmsGrid);
+                    UpdateAlarmGrid("L", LeftSkip.AlarmsGrid);    
+                    UpdateAlarmGrid("R", RightSkip.AlarmsGrid);   
                 }
             );
         }
@@ -585,5 +604,6 @@ namespace Karst
                 lblTime.Content = DateTime.Now.ToString("HH:mm | dd.MM");
             }
         }
+
     }
 }

@@ -57,9 +57,11 @@ namespace Karst
         public double BatteryPercent(double Volts)
         {
             double percent = (Volts - MinVolts) / (MaxVolts - MinVolts) * 100;
-            if (percent < 0) percent = 0;
-            if (percent > 100) percent = 100;
+            //v1.0.0.41 if (percent < 0) percent = 0;
+            //v1.0.0.41 if (percent > 100) percent = 100;
             if (Volts == 0) percent = -2;       //нет данных addLength == 0
+             if (percent < -2) percent = -2;  //v1.0.0.43
+             if (percent > 155) percent = 155;  //v1.0.0.43
             return percent;
         }
 

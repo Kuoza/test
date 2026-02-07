@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Diagnostics;
 
 namespace Karst
 {
@@ -125,6 +126,14 @@ namespace Karst
         private void SaveLogs_MenuItem_Click(object sender, RoutedEventArgs e)
         {
             if (SaveLogsPressed != null) SaveLogsPressed(this, e);
+        }
+        private void Statistic_MenuItem_Click(object sender, RoutedEventArgs e)     //v1.0.0.32
+        {
+            try
+            {
+                Process.Start("Karst_stat.exe");
+            }
+            catch { return; }
         }
 
 

@@ -27,6 +27,8 @@ namespace Karst.DB
 
         public DbSet<StageLoads> StageLoads { get; set; }
 
+        public DbSet<Battery> Batteries { get; set; }   //v1.0.0.39
+
         public KarstContext(string connectionString) 
             : base(connectionString)
         { 

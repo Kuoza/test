@@ -201,8 +201,8 @@ namespace Karst
             {
                 if (SSI_Processor == null)
                     SSI_Processor = SSI_Processor.LoadFromFile("ssi.bak.json");
-                else
-                    SSI_Processor.SaveToFile("ssi.bak.json");
+                if (SSI_Processor != null)                                          //v 1.0.0.31
+                    SSI_Processor.SaveToFile("ssi.json");
 
             }
             catch (Exception exc)
@@ -237,10 +237,13 @@ namespace Karst
             System.Windows.Forms.Application.EnableVisualStyles();
 
             // Создание Опрашивателей
+            DeviceL.TypeInputData = Settings.TypeDataL;//1.0.0.21
+            DeviceL.VmaxKdivAkkum = Settings.VmaxKdivAkkumL;  //1.0.0.30
+            DeviceL.VoffsAkkum = Settings.VoffsAkkumL;    //1.0.0.30
             AccelInquiryL = new AccelInquiry(DeviceL);
             AccelInquiryL.InquirySync = App.InquirySync;
-            AccelInquiry_LThread = new Thread(new ThreadStart(AccelInquiryL.Start));
-            AccelInquiry_LThread.Priority = ThreadPriority.Highest;
+            //AccelInquiry_LThread = new Thread(new ThreadStart(AccelInquiryL.Start));
+            //AccelInquiry_LThread.Priority = ThreadPriority.Highest;
             AccelInquiryL.Resolution = Settings.Resolution;
             AccelInquiryL.Name = "Скип_" + Settings.SkipNameL;
             AccelInquiryL.ShortName = "L";
@@ -248,17 +251,23 @@ namespace Karst
             AccelInquiryL.Xoffset = Settings.XlOffset;
             AccelInquiryL.Yoffset = Settings.YlOffset;
             AccelInquiryL.Zoffset = Settings.ZlOffset;
-            AccelInquiryL.Adc1000mg = Settings.Adc1000mg;
+            AccelInquiryL.Adc1000mg = Settings.Adc1000mgL; //1.0.0.30
+            //AccelInquiryL.Adc1000mg = Settings.Adc1000mg;
             AccelInquiryL.Xmap = XyzToNum(Settings.Xl);
             AccelInquiryL.Ymap = XyzToNum(Settings.Yl);
             AccelInquiryL.Zmap = XyzToNum(Settings.Zl);
             if (Settings.Zl[0] == '-') AccelInquiryL.Zsign = -1;
             AccelInquiryL.LagPagesPerRequest = Settings.LagPagesPerRequest;
+            AccelInquiry_LThread = new Thread(new ThreadStart(AccelInquiryL.Start));    //v1.0.0.40
+            AccelInquiry_LThread.Priority = ThreadPriority.Highest;    //v1.0.0.40
 
+            DeviceR.TypeInputData = Settings.TypeDataR;//1.0.0.21
+            DeviceR.VmaxKdivAkkum = Settings.VmaxKdivAkkumR;  //1.0.0.30
+            DeviceR.VoffsAkkum = Settings.VoffsAkkumR;    //1.0.0.30
             AccelInquiryR = new AccelInquiry(DeviceR);
             AccelInquiryR.InquirySync = App.InquirySync;
-            AccelInquiry_RThread = new Thread(new ThreadStart(AccelInquiryR.Start));
-            AccelInquiry_RThread.Priority = ThreadPriority.Highest;
+            //AccelInquiry_RThread = new Thread(new ThreadStart(AccelInquiryR.Start));
+            //AccelInquiry_RThread.Priority = ThreadPriority.Highest;
             AccelInquiryR.Resolution = Settings.Resolution;
             AccelInquiryR.Name = "Скип_" + Settings.SkipNameR;
             AccelInquiryR.ShortName = "R";
@@ -266,16 +275,19 @@ namespace Karst
             AccelInquiryR.Xoffset = Settings.XrOffset;
             AccelInquiryR.Yoffset = Settings.YrOffset;
             AccelInquiryR.Zoffset = Settings.ZrOffset;
-            AccelInquiryR.Adc1000mg = Settings.Adc1000mg;
+            AccelInquiryR.Adc1000mg = Settings.Adc1000mgR; //1.0.0.30
+            //AccelInquiryR.Adc1000mg = Settings.Adc1000mg;
             AccelInquiryR.Xmap = XyzToNum(Settings.Xr);
             AccelInquiryR.Ymap = XyzToNum(Settings.Yr);
             AccelInquiryR.Zmap = XyzToNum(Settings.Zr);
             if (Settings.Zr[0] == '-') AccelInquiryR.Zsign = -1;
             AccelInquiryR.LagPagesPerRequest = Settings.LagPagesPerRequest;
+            AccelInquiry_RThread = new Thread(new ThreadStart(AccelInquiryR.Start));    //v1.0.0.40
+            AccelInquiry_RThread.Priority = ThreadPriority.Highest;    //v1.0.0.40
 
             HVInquiry = new HVInquiry(DeviceHV);
-            HVInquiry_Thread = new Thread(new ThreadStart(HVInquiry.Start));
-            HVInquiry_Thread.Priority = ThreadPriority.Highest;
+            //HVInquiry_Thread = new Thread(new ThreadStart(HVInquiry.Start));
+            //HVInquiry_Thread.Priority = ThreadPriority.Highest;
             HVInquiry.Resolution = Settings.Resolution;
             HVInquiry.Name = "РПУ";
             HVInquiry.H0 = (int)(Settings.H0 * 1000);
@@ -283,18 +295,27 @@ namespace Karst
             HVInquiry.HSkipIndex = Settings.HSkipIndex;
             HVInquiry.Processor = SSI_Processor;
             App.Hskip = Settings.Hskip;
+            HVInquiry_Thread = new Thread(new ThreadStart(HVInquiry.Start));    //v1.0.0.40
+            HVInquiry_Thread.Priority = ThreadPriority.Highest;                 //v1.0.0.40
 
             // ICP CON inquirer
+            // set inverse options from settings
+            DioDevice.UpLInverse = Settings.DigUpLInverse;  //v1.0.0.40
+            DioDevice.UpRInverse = Settings.DigUpRInverse;  //v1.0.0.40
+            DioDevice.ModeRevisionInverse = Settings.DigModeRevisionInverse;    //v1.0.0.40
+            DioDevice.RelayControlInverse = Settings.DigRelayControlInverse;    //v1.0.0.40
             DioInquiry = new DioInquiry(DioDevice);
-            DioInquiry_Thread = new Thread(new ThreadStart(DioInquiry.Start));
-            DioInquiry_Thread.Priority = ThreadPriority.Normal;
+            //DioInquiry_Thread = new Thread(new ThreadStart(DioInquiry.Start));
+            //DioInquiry_Thread.Priority = ThreadPriority.Normal;
             DioInquiry.Resolution = 100;    // 100 ms
             // set inverse options from settings
-            DioDevice.UpLInverse = Settings.DigUpLInverse;
-            DioDevice.UpRInverse = Settings.DigUpRInverse;
-            DioDevice.ModeRevisionInverse = Settings.DigModeRevisionInverse;
-            DioDevice.RelayControlInverse = Settings.DigRelayControlInverse;
+            //DioDevice.UpLInverse = Settings.DigUpLInverse;
+            //DioDevice.UpRInverse = Settings.DigUpRInverse;
+            //DioDevice.ModeRevisionInverse = Settings.DigModeRevisionInverse;
+            //DioDevice.RelayControlInverse = Settings.DigRelayControlInverse;
             DioInquiry.Name = "ICP_CON";
+            DioInquiry_Thread = new Thread(new ThreadStart(DioInquiry.Start));  //v1.0.0.40
+            DioInquiry_Thread.Priority = ThreadPriority.Normal;                 //v1.0.0.40
 
             // задание времени старта опроса
             DateTime startTime = DateTime.Now.AddSeconds(0.5);
@@ -323,7 +344,7 @@ namespace Karst
             DeviceL.LogMessageMethod = App.Logger.LogError;
             DeviceR.LogMessageMethod = App.Logger.LogError;
 
-            Logger.Log("Запуск программы");
+            Logger.Log("Запуск программы ");
         }
 
         private static Thread AccelInquiry_LThread, AccelInquiry_RThread, HVInquiry_Thread, DioInquiry_Thread;

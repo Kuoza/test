@@ -72,38 +72,48 @@ namespace Karst
         public Signals[] ReadFlashPagesSamePlaces(int address, int startPage, int pages, ref int pagesRead)
         {
             DateTime Now = DateTime.Now;
-            int newTick = (int)((Now - StartTime).TotalMilliseconds / 400);
-            if (newTick > oldTick)
-            {
-                oldTick = newTick;
-                Signals[] Sigs = new Signals[40];
-                for (int i = 0; i < 40; i++)
-                {
-                    Sigs[i] = new Signals();
-                    int rnd = (int)(Now.Ticks % 1000);
-                    int v = rnd / 30 + i;
-                    int vX = v, vY = v, vZ = v;
-                    if (Math.Abs(App.HVInquiry.Hl_last + 50.0) < 3.0)
-                    {
-                        //vX = vY = 900;
-                        vX = 900;
-                    }
-                    if (Math.Abs(App.HVInquiry.Hl_last + 100.0) < 3.0)
-                    {
-                        vX = 800;
-                    }
-                    if (Math.Abs(App.HVInquiry.Hl_last + 150.0) < 3.0)
-                    {
-                        vY = 700;
-                    }
 
-                    //v = newTick;
-                    Sigs[i].AllSignals = new int[] { vX, vY, vZ - 400, 1000 };
-                }
-                return Sigs;
+            if ((this == App.DeviceL && App.HVInquiry.Hl_last < App.HVInquiry.Hr_last) || (this == App.DeviceR && App.HVInquiry.Hr_last < App.HVInquiry.Hl_last))   //1.0.0.17
+            {
+                this.Modbus.LastModbusResult = ModbusResult.NoAnswer;
+                return null;
             }
-            else return new Signals[0];
-        }
+            else
+            {
+
+                int newTick = (int)((Now - StartTime).TotalMilliseconds / 400);
+                if (newTick > oldTick)
+                {
+                    oldTick = newTick;
+                    Signals[] Sigs = new Signals[40];
+                    for (int i = 0; i < 40; i++)
+                    {
+                        Sigs[i] = new Signals();
+                        int rnd = (int)(Now.Ticks % 1000);
+                        int v = rnd / 30 + i;
+                        int vX = v, vY = v, vZ = v;
+                        if (Math.Abs(App.HVInquiry.Hl_last + 50.0) < 3.0)
+                        {
+                            //vX = vY = 900;
+                            vX = 900;
+                        }
+                        if (Math.Abs(App.HVInquiry.Hl_last + 100.0) < 3.0)
+                        {
+                            vX = 800;
+                        }
+                        if (Math.Abs(App.HVInquiry.Hl_last + 150.0) < 3.0)
+                        {
+                            vY = 700;
+                        }
+
+                        //v = newTick;
+                        Sigs[i].AllSignals = new int[] { vX, vY, vZ - 400, 1000 };
+                    }
+                    return Sigs;
+                }
+                else return new Signals[0];
+            }
+       }
 
         public override Signals[][] ReadManyFlashPages(int address, int startPage1, int pages1, int startPage2, int pages2, ref int pagesRead1, ref int pagesRead2)
         {

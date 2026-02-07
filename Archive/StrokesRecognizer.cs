@@ -167,7 +167,8 @@ namespace Karst
                     {
                         AccelInquiry inquirer = (debugLabel[1] == 'L') ? App.AccelInquiryL : App.AccelInquiryR;
                         CycledArray<int> Harray = (debugLabel[1] == 'L') ? App.HVInquiry.Hl : App.HVInquiry.Hr;
-                        DateTime maxDt = inquirer.GetIndexTime(debugStartIndex + j);
+                        //DateTime maxDt = inquirer.GetIndexTime(debugStartIndex + j);
+                        DateTime maxDt = inquirer.GetIndexTime(debugStartIndex + jMax); //1.0.0.26
                         double h = (double)Harray[App.HVInquiry.GetActualIndex(maxDt)] / 1000;
 
                         App.Logger.Log("AssignStrokes: " + debugLabel, String.Format(

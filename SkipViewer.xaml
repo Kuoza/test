@@ -41,7 +41,7 @@
         <Label Content="Z, Вертикальные ускорения (mG)" HorizontalAlignment="Center" Margin="20,365,26,0" VerticalAlignment="Top" Height="35" Width="354" VerticalContentAlignment="Center" FontSize="18" HorizontalContentAlignment="Center"/>
         <local:AccelControl x:Name="acZ" x:FieldModifier="private"  HorizontalAlignment="Left" Margin="20,400,0,0" VerticalAlignment="Top" Foreground="#FFFFC000" Value="1400"/>
 
-        <DataGrid x:Name="AlarmsGrid" Margin="0,470,0,0" ColumnHeaderHeight="30" HeadersVisibility="Column" Grid.ColumnSpan="2" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True" FontSize="14" CanUserSortColumns="False" CanUserResizeColumns="False" CanUserReorderColumns="False" CanUserResizeRows="False" VerticalScrollBarVisibility="Disabled"  HorizontalScrollBarVisibility="Disabled" >
+        <DataGrid x:Name="AlarmsGrid" Margin="0,470,0,0" ColumnHeaderHeight="30" HeadersVisibility="Column" Grid.ColumnSpan="2" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True" FontSize="14" CanUserSortColumns="False" CanUserResizeColumns="False" CanUserReorderColumns="False" CanUserResizeRows="False" VerticalScrollBarVisibility="Disabled"  HorizontalScrollBarVisibility="Disabled" Visibility="Hidden" >
             <DataGrid.ColumnHeaderStyle>
                 <Style TargetType="DataGridColumnHeader">
                     <Setter Property="HorizontalContentAlignment" Value="Center" />

@@ -9,7 +9,7 @@
 
     <Grid>
         <TextBlock HorizontalAlignment="Center" Margin="0,20,0,0" TextWrapping="Wrap" Text="Страница Конфигурации" VerticalAlignment="Top" FontSize="24"/>
-        <Button x:Name="btnRunExplorer" Content="Открыть проводник" HorizontalAlignment="Left" Margin="480,386,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnRunExplorer_Click" RenderTransformOrigin="1.429,1.711"/>
+        <Button x:Name="btnRunExplorer" Content="Открыть проводник" HorizontalAlignment="Left" Margin="657,444,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnRunExplorer_Click" RenderTransformOrigin="1.429,1.711"/>
         <Button x:Name="btnExploreDataPath" Content="Папка с данными" HorizontalAlignment="Left" Margin="480,444,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnExploreDataPath_Click" RenderTransformOrigin="0.609,0.711"/>
         <Button x:Name="btnExploreAppPath" Content="Папка с программой" HorizontalAlignment="Left" Margin="480,502,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnExploreAppPath_Click"/>
         <Button x:Name="btnRunTaskMgr" Content="Диспетчер задач" HorizontalAlignment="Left" Margin="28,444,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnRunTaskMgr_Click"/>
@@ -40,25 +40,25 @@
             </Grid>
         </GroupBox>
 
-        <GroupBox Header="Аккумулятор" HorizontalAlignment="Left" Margin="446,90,0,0" VerticalAlignment="Top" Height="119" Width="286" FontSize="18" >
+        <GroupBox Header="Аккумулятор" HorizontalAlignment="Left" Margin="446,90,0,0" VerticalAlignment="Top" Height="89" Width="286" FontSize="18" >
             <Grid>
-                <TextBlock x:Name="tbLeftSkipName" HorizontalAlignment="Left" Margin="30,20,0,0" TextWrapping="Wrap" Text="левый" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
-                <TextBlock x:Name="tbLeftBattery" HorizontalAlignment="Left" Margin="30,43,0,0" TextWrapping="Wrap" Text="3.02 V" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
-                <TextBlock x:Name="tbRightSkipName" HorizontalAlignment="Left" Margin="178,20,0,0" TextWrapping="Wrap" Text="правый" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
-                <TextBlock x:Name="tbRightBattery" HorizontalAlignment="Left" Margin="178,43,0,0" TextWrapping="Wrap" Text="3.03 V" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+                <TextBlock x:Name="tbLeftSkipName" HorizontalAlignment="Left" Margin="50,5,0,0" TextWrapping="Wrap" Text="левый" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+                <TextBlock x:Name="tbLeftBattery" HorizontalAlignment="Left" Margin="50,29,0,0" TextWrapping="Wrap" Text="3.02 V" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+                <TextBlock x:Name="tbRightSkipName" HorizontalAlignment="Left" Margin="178,5,0,0" TextWrapping="Wrap" Text="правый" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+                <TextBlock x:Name="tbRightBattery" HorizontalAlignment="Left" Margin="178,29,0,0" TextWrapping="Wrap" Text="3.03 V" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
             </Grid>
         </GroupBox>
 
-        <TextBlock HorizontalAlignment="Left" Margin="25,259,0,0" TextWrapping="Wrap" Text="Фильтры" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
-        <TextBox x:Name="tbFilter1" HorizontalAlignment="Left" Height="23" Margin="79,257,0,0" TextWrapping="Wrap" Text="00" VerticalAlignment="Top" Width="120"/>
-        <TextBox x:Name="tbFilter2" HorizontalAlignment="Left" Height="23" Margin="204,257,0,0" TextWrapping="Wrap" Text="00" VerticalAlignment="Top" Width="120"/>
-        <Button x:Name="btnSetFilter" Content="применить" HorizontalAlignment="Left" Margin="338,257,0,0" VerticalAlignment="Top" Width="75" Click="btnSetFilter_Click"/>
+        <TextBlock HorizontalAlignment="Left" Margin="25,259,0,0" TextWrapping="Wrap" Text="Фильтры" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" Visibility="Hidden" />
+        <TextBox x:Name="tbFilter1" HorizontalAlignment="Left" Height="23" Margin="79,257,0,0" TextWrapping="Wrap" Text="00" VerticalAlignment="Top" Width="120" Visibility="Hidden"/>
+        <TextBox x:Name="tbFilter2" HorizontalAlignment="Left" Height="23" Margin="204,257,0,0" TextWrapping="Wrap" Text="00" VerticalAlignment="Top" Width="120" Visibility="Hidden"/>
+        <Button x:Name="btnSetFilter" Content="применить" HorizontalAlignment="Left" Margin="338,257,0,0" VerticalAlignment="Top" Width="75" Click="btnSetFilter_Click" Visibility="Hidden"/>
         <Button x:Name="btnReboot" Content="Перезагрузить контроллер" HorizontalAlignment="Left" Margin="79,303,0,0" VerticalAlignment="Top" Width="162" Height="38" Click="btnReboot_Click"/>
         <Button x:Name="btnStopMeasure" Content="Остановить замер" HorizontalAlignment="Left" Margin="263,303,0,0" VerticalAlignment="Top" Width="162" Height="38" Click="btnStopMeasure_Click"/>
-        <Button x:Name="btnRebootWifi" Content="Перезагрузить WiFi модуль" HorizontalAlignment="Left" Margin="79,358,0,0" VerticalAlignment="Top" Width="162" Height="38" Click="btnRebootWifi_Click"/>
+        <Button x:Name="btnRebootWifi" Content="Перезагрузить WiFi модуль" HorizontalAlignment="Left" Margin="79,358,0,0" VerticalAlignment="Top" Width="162" Height="38" Click="btnRebootWifi_Click" Visibility="Hidden"/>
         <Button x:Name="btnRestartMeasure" Content="Перезапустить замер" HorizontalAlignment="Left" Margin="263,358,0,0" VerticalAlignment="Top" Width="162" Height="38" Click="btnRestartMeasure_Click"/>
 
-        <GroupBox Header="Дискреты" HorizontalAlignment="Left" Margin="446,214,0,0" VerticalAlignment="Top" Height="127" Width="286" FontSize="14" >
+        <GroupBox Header="Дискреты" HorizontalAlignment="Left" Margin="446,230,0,0" VerticalAlignment="Top" Height="124" Width="286" FontSize="14" >
             <Grid>
                 <CheckBox x:Name="cbForbidStart" Content="Запрет пуска (ручное управление)" HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" Checked="cbForbidStart_CheckedChanged" Unchecked="cbForbidStart_CheckedChanged" />
                 <CheckBox x:Name="cbUpL" Content="Левый Точная" HorizontalAlignment="Left" Margin="0,40,0,0" VerticalAlignment="Top" IsEnabled="False"  />
@@ -67,6 +67,15 @@
                 <CheckBox x:Name="cbRelayControl" Content="Реле Контроль" HorizontalAlignment="Left" Margin="0,80,0,0" VerticalAlignment="Top" IsEnabled="False"  />
             </Grid>
         </GroupBox>
+        <TextBlock HorizontalAlignment="Left" Margin="446,184,0,0" TextWrapping="Wrap" Text="HW Ver. L.:" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+        <TextBlock HorizontalAlignment="Left" Margin="570,184,0,0" TextWrapping="Wrap" Text="HW Ver. R.:" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+        <TextBlock HorizontalAlignment="Left" Margin="448,201,0,0" TextWrapping="Wrap" Text="SW Ver. L.:" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+        <TextBlock HorizontalAlignment="Left" Margin="572,201,0,0" TextWrapping="Wrap" Text="SW Ver. R.:" VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+        <TextBlock x:Name="tbHWLeft" HorizontalAlignment="Left" Margin="508,184,0,0" TextWrapping="Wrap" Text="   " VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+        <TextBlock x:Name="tbSWLeft" HorizontalAlignment="Left" Margin="508,201,0,0" TextWrapping="Wrap" Text="   " VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+        <TextBlock x:Name="tbHWRight" HorizontalAlignment="Left" Margin="633,184,0,0" TextWrapping="Wrap" Text="   " VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+        <TextBlock x:Name="tbSWRight" HorizontalAlignment="Left" Margin="633,201,0,0" TextWrapping="Wrap" Text="   " VerticalAlignment="Top" RenderTransformOrigin="0.329,0" />
+        <Button x:Name="btnRunStatistic" Content="Статистика выдачи" HorizontalAlignment="Left" Margin="657,387,0,0" VerticalAlignment="Top" Width="133" Height="38" Click="btnRunStatistic_Click" RenderTransformOrigin="1.429,1.711"/>
 
     </Grid>
 </Page>

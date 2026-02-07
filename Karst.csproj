@@ -110,6 +110,7 @@
     </ApplicationDefinition>
     <Compile Include="Archive\ForbidAnalyzer.cs" />
     <Compile Include="Archive\StrokesRecognizer.cs" />
+    <Compile Include="DB\Battery.cs" />
     <Compile Include="DB\Cycle.cs" />
     <Compile Include="DB\StageLoads.cs" />
     <Compile Include="Inquiry\DioDeviceTcpModbus.cs" />

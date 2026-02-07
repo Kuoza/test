@@ -124,6 +124,23 @@ namespace Karst
                 MessageBox.Show(errmsg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+        private void AddBatteryToDb(Battery batt)   //v1.0.0.39
+        {
+            // вставка записи в БД  (создание контекста каждый раз практически Не увеличивает время вставки, ~25 мсек.) 
+            try
+            {
+                using (DB.KarstContext db = new KarstContext())
+                {
+                    db.Batteries.Add(batt);
+                    db.SaveChanges();
+                }
+            }
+            catch (System.Data.Entity.Core.ProviderIncompatibleException exc)
+            {
+                string errmsg = App.Logger.LogError("AddBatteryToDb ProviderIncompatibleException: Не удается найти MS SQL LocalDB.", exc);
+                MessageBox.Show(errmsg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
 
         public int? GetBeginCycleForDay(DateTime dt)
         {
@@ -470,17 +487,19 @@ namespace Karst
                         SkipName = (inquirer == App.AccelInquiryL) ? "L" : "R",
                         AbsNsk = LastNsk,
                         Direction = +1,
-                        StageNum = j + HVInquiry.StageOffset
+                        StageNum = j + HVInquiry.StageOffset,
+                        X = 0, Y = 0, Z = 0  //1.0.0.23
                     };
                     stageLoadsNeg[j] = new StageLoads()
                     {
                         SkipName = (inquirer == App.AccelInquiryL) ? "L" : "R",
                         AbsNsk = (inquirer == App.AccelInquiryL) ? LastNsk : LastNsk - 1,       // right skip stores data for last skip
                         Direction = -1,
-                        StageNum = j + HVInquiry.StageOffset
+                        StageNum = j + HVInquiry.StageOffset,
+                        X = 0, Y = 0, Z = 0  //1.0.0.23
                     };
                 }
-                int lastStage = HVInquiry.StageOffset;
+                //int lastStage = HVInquiry.StageOffset;    1.0.0.26
 
                 //for (long i = lastCycleBeginIndex; i < indexToWait; i++)
                 for (int i = 0; i < count; i++)
@@ -494,13 +513,13 @@ namespace Karst
                     double V = ((inquirer == App.AccelInquiryL) ? sigSet.V[i] : -sigSet.V[i]) / 100;        // TODO: check speed sign
 
                     // search from last index -1 for faster lookup
-                    int currentStage = HVInquiry.GetStageNum(H, lastStage - HVInquiry.StageOffset - 2);
-                    if (currentStage != lastStage)
-                    {
+                    //int currentStage = HVInquiry.GetStageNum(H, lastStage - HVInquiry.StageOffset - 2);1.0.0.26
+                    //if (currentStage != lastStage)1.0.0.26
+                    //{1.0.0.26
                         // if stage changed, search again
-                        currentStage = HVInquiry.GetStageNum(H);
-                    }
-                    lastStage = currentStage;
+                        int currentStage = HVInquiry.GetStageNum(H);
+                    //}1.0.0.26
+                    //lastStage = currentStage;1.0.0.26
 
                     // get stage
                     StageLoads stageLoad = (V > 0) ? stageLoadsPos[currentStage - HVInquiry.StageOffset] : stageLoadsNeg[currentStage - HVInquiry.StageOffset];
@@ -549,49 +568,70 @@ namespace Karst
         /// <param name="stageLoad"></param>
         private static void SetSingleAlarmInStagesRow(StageLoads[] stageLoad, string debugLabel = "")
         {
-            for (int j = 0; j < HVInquiry.Stages.Length; j++)
+            int AxisLoad(int i, int j) { return (i == 0) ? stageLoad[j].X : stageLoad[j].Y; }  //1.0.0.27
+
+            //for (int j = 0; j < HVInquiry.Stages.Length; j++)
+            for (int i = 0; i < 2; i++)  //1.0.0.27 0=x 1=y
             {
-                // look for stages with warning loads - mark only one in row
-                if (stageLoad[j].X >= App.Settings.AccelWarningLevel || stageLoad[j].Y >= App.Settings.AccelWarningLevel)
+                int j = 0;
+                while (j < HVInquiry.Stages.Length) //1.0.0.26
                 {
-                    // new set of warning stages in a row, find maximum
-                    int startFrom = j;
-                    int indexMax = j;
-                    j++;
-                    while (j < HVInquiry.Stages.Length &&
-                        (stageLoad[j].X >= App.Settings.AccelWarningLevel || stageLoad[j].Y >= App.Settings.AccelWarningLevel))
+                    
+                    // look for stages with warning loads - mark only one in row
+                    //if ((stageLoad[j].X >= App.Settings.AccelWarningLevel) || (stageLoad[j].Y >= App.Settings.AccelWarningLevel))   //1.0.0.24 скобки
+                    if (AxisLoad(i,j) >= App.Settings.AccelWarningLevel)  //1.0.0.27
                     {
-                        if (stageLoad[j].X > stageLoad[indexMax].X || stageLoad[j].Y > stageLoad[indexMax].Y)
-                        {
-                            indexMax = j;
-                        }
+                        // new set of warning stages in a row, find maximum
+                        int startFrom = j;
+                        int indexMax = j;
+                        int indexMax2 = j;  //1.0.0.27
                         j++;
-                    }
-                    // mark stage with found maximum
-                    stageLoad[indexMax].IsWarning = true;
-                    App.ForbidAnalyzer.AddWarningStage(stageLoad[indexMax]);
-
-                    // DEBUG logging
-                    App.Logger.Log("SetSingleAlarmInStagesRow: " + debugLabel, 
-                        String.Format("from={0}, to={1}, max={2}, X={3}, Y={4}, Nsk={5}, Dir={6}",
-                            startFrom + HVInquiry.StageOffset, 
-                            j + HVInquiry.StageOffset, 
-                            indexMax + HVInquiry.StageOffset, 
-                            stageLoad[indexMax].X, stageLoad[indexMax].Y, stageLoad[indexMax].AbsNsk, 
-                            stageLoad[indexMax].Direction                            
-                        ));
-
-                    // Assign other stages to previous values.
-                    int assignTo = (startFrom > 0) ? startFrom - 1 : j;
-                    if (j == HVInquiry.Stages.Length) assignTo--;
-                    for (int k = startFrom; k < j; k++)
-                    {
-                        if (k != indexMax)
+                        while ((j < HVInquiry.Stages.Length) && (AxisLoad(i,j) >= App.Settings.AccelWarningLevel))  //1.0.0.27
+                            //((stageLoad[j].X >= App.Settings.AccelWarningLevel) || (stageLoad[j].Y >= App.Settings.AccelWarningLevel))) //1.0.0.24 скобки
                         {
-                            stageLoad[k].X = stageLoad[assignTo].X;
-                            stageLoad[k].Y = stageLoad[assignTo].Y;
+                            //if ((stageLoad[j].X > stageLoad[indexMax].X) || (stageLoad[j].Y > stageLoad[indexMax].Y))   //1.0.0.24 скобки
+                            if (AxisLoad(i,j) > AxisLoad(i,indexMax))  //1.0.0.27
+                            {
+                                indexMax = j;
+                                indexMax2 = j;  //1.0.0.27
+                            }
+                            if (AxisLoad(i, j) == AxisLoad(i, indexMax))  //1.0.0.27 второй макс если площадка
+                            {
+                                indexMax2 = j;
+                            }
+                            j++;
+                        }
+                        indexMax = (indexMax + indexMax2) / 2;  //1.0.0.27
+                                                                // mark stage with found maximum
+                        stageLoad[indexMax].IsWarning = true;
+                        App.ForbidAnalyzer.AddWarningStage(stageLoad[indexMax]);
+
+                        // DEBUG logging
+                        App.Logger.Log("SetSingleAlarmInStagesRow: " + debugLabel,
+                            String.Format("from={0}, to={1}, max={2}, X={3}, Y={4}, Nsk={5}, Dir={6}, i={7}",
+                                startFrom + HVInquiry.StageOffset,
+                                j + HVInquiry.StageOffset,
+                                indexMax + HVInquiry.StageOffset,
+                                stageLoad[indexMax].X, stageLoad[indexMax].Y, stageLoad[indexMax].AbsNsk,
+                                stageLoad[indexMax].Direction, i
+                            ));
+
+                        // Assign other stages to previous values.
+                        int assignTo = (startFrom > 0) ? startFrom - 1 : j;
+                        if (j == HVInquiry.Stages.Length) assignTo--;
+                        for (int k = startFrom; k < j; k++)
+                        {
+                            if (k != indexMax)
+                            {
+                                if (i == 0)  //1.0.0.27
+                                {
+                                    stageLoad[k].X = stageLoad[assignTo].X;
+                                }
+                                else stageLoad[k].Y = stageLoad[assignTo].Y;
+                            }
                         }
                     }
+                    else j++;   //1.0.0.26
                 }
             }
         }
@@ -659,6 +699,33 @@ namespace Karst
             // анализируем данные на превышение лимитов
             CheckAccelExceed(App.AccelInquiryL, ToIndex, ref LastDBIndexL);
             CheckAccelExceed(App.AccelInquiryR, ToIndex, ref LastDBIndexR);
+
+        }
+
+        /// <summary>
+        /// делает запись в БД уровень заряда батарей
+        /// </summary>
+        DateTime TimeL, TimeR;
+        private void WriteBattery(AccelInquiry inq)             //v1.0.0.39
+        {
+            TimeSpan dt;
+            dt = DateTime.Now - TimeL;
+            if (inq == App.AccelInquiryR) dt = DateTime.Now - TimeR;
+            if (dt.TotalSeconds > 5)        //раз в пять секунд пишем
+            {
+                if (inq.BatteryPerc != 0)   //v1.0.0.41
+                {
+                    Battery batt = new Battery
+                    {
+                        Time = DateTime.Now,
+                        BattPerc = inq.BatteryPerc,
+                        SkipName = (inq == App.AccelInquiryL) ? "L" : "R"
+                    };
+                    this.AddBatteryToDb(batt);
+                }
+                if (inq == App.AccelInquiryL) TimeL = DateTime.Now;
+                if (inq == App.AccelInquiryR) TimeR = DateTime.Now;
+            }
         }
 
         // saves date time of last Alarm message in AlarmMessages table to exlude duplicates
@@ -682,6 +749,7 @@ namespace Karst
             long exceedIndex = 0;
             int r = (ToIndex > LastDbIndex) ? 1 : -1;   // реверс для обратной закачки
 
+            WriteBattery(inq);    //v1.0.0.40
             /*
             App.Logger.Log(inq.Name, String.Format(
                 reverse + " CheckAccelExceed. ToIndex = {0}; LastDbIndex = {1}; ignoreTime = {2};",
@@ -1003,7 +1071,7 @@ namespace Karst
         }
         private void AccelInquiryL_DataReceived(object sender, DataRecievedEventArgs e)
         {
-            ThreadPool.QueueUserWorkItem(new WaitCallback(this.WriteOldData), new WriteParams { state = LactWriter, e = e } );
+            ThreadPool.QueueUserWorkItem(new WaitCallback(this.WriteOldData), new WriteParams { state = LactWriter, e = e } );            
         }
         private void AccelInquiryR_OldDataReceived(object sender, DataRecievedEventArgs e)
         {
@@ -1094,6 +1162,7 @@ namespace Karst
                 // ***** ЗАПИСЬ В БД
                 // анализируем данные на превышение лимитов
                 CheckAccelExceed(state.inq as AccelInquiry, state.ToIndex, ref state.LastDBIndex, false, state.Forward);
+                
             }
             catch (SystemException exc)
             {

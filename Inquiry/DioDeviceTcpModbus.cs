@@ -26,7 +26,7 @@ namespace Karst
         /// </summary>
         public string IpEndPoint { get; set; }
         protected IPEndPoint ipe;
-        protected Socket socket;
+        protected Socket socket=null;   //v1.0.0.40 =null
         /// <summary>
         /// Открыто ли TCP соединение
         /// </summary>
@@ -63,13 +63,15 @@ namespace Karst
 
             try
             {
-                this.socket = new Socket(ipe.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+                if (this.socket == null)    //v1.0.0.40
+                    this.socket = new Socket(ipe.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
                 IAsyncResult result = this.socket.BeginConnect(ipe, null, null);
                 bool success = result.AsyncWaitHandle.WaitOne((int)ReadTotalTimeoutConstant, true);
                 if (!success)
                 {
                     // connect timeout
                     socket.Close();
+                    socket = null;  //v1.0.0.40
                     return false;
                 }
                 NetworkStream ns = new NetworkStream(socket);
@@ -98,7 +100,11 @@ namespace Karst
             try
             {
                 if (Stream != null) this.Stream.Close();
-                if (socket != null) this.socket.Close();
+                if (socket != null)
+                {
+                    this.socket.Close();
+                    socket = null;  //v1.0.0.40
+                }
             }
             catch (IOException exc)
             {

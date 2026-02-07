@@ -46,7 +46,9 @@ namespace Karst
                     // check status, if it's good - continue to work
                     if (this.ActiveWorks 
                         && (inquirer.Status == InquirerStatus.Ok || inquirer.Status == InquirerStatus.Downloading) 
-                        && inquirer.Device.Modbus.LastModbusResult == AtmelDevice.ModbusResult.OK)
+                        // v1.0.0.37 && inquirer.Device.Modbus.LastModbusResult == AtmelDevice.ModbusResult.OK)
+                        && inquirer.Device.Modbus.LastModbusResult != AtmelDevice.ModbusResult.NoAnswer    //1.0.0.37
+                        && inquirer.Device.Modbus.LastModbusResult != AtmelDevice.ModbusResult.WinError)    //1.0.0.38
                     {
                         this.ActiveWorks = true;
                         return true;
@@ -64,7 +66,13 @@ namespace Karst
                 else
                 {
                     // called thread is not active
-                    if (this.ActiveWorks)
+                    if (this.ActiveWorks
+                     && (this.ActiveInquirer.Status == InquirerStatus.Ok || this.ActiveInquirer.Status == InquirerStatus.Downloading) //1.0.0.25
+                     //1.0.0.37 && (this.ActiveInquirer.Device.Modbus.LastModbusResult == AtmelDevice.ModbusResult.OK))   //1.0.0.25
+                     && (this.ActiveInquirer.Device.Modbus.LastModbusResult != AtmelDevice.ModbusResult.NoAnswer)   //1.0.0.37
+                     && (this.ActiveInquirer.Device.Modbus.LastModbusResult != AtmelDevice.ModbusResult.WinError))    //1.0.0.38
+                    // && (this.ActiveInquirer.Status == InquirerStatus.Ok || this.ActiveInquirer.Status == InquirerStatus.Downloading) //1.0.0.17
+                    // && this.ActiveInquirer.Device.Modbus.LastModbusResult == AtmelDevice.ModbusResult.OK)   //1.0.0.17
                     {
                         return false;
                     }

@@ -68,11 +68,20 @@ namespace Karst
             UpdateBatteryVolts();
             // update start forbid status
             UpdateForbidState();
+
+            tbSWLeft.Text = App.AccelInquiryL.SWVersion;    //1.0.0.22
+            tbHWLeft.Text = App.AccelInquiryL.HWVersion;
+            tbSWRight.Text = App.AccelInquiryR.SWVersion;
+            tbHWRight.Text = App.AccelInquiryR.HWVersion;
+        }
+        private void btnRunStatistic_Click(object sender, RoutedEventArgs e)    //1.0.0.35
+        {
+            Process.Start("karst_counter.exe");
         }
 
         private void btnRunExplorer_Click(object sender, RoutedEventArgs e)
         {
-            Process.Start("explorer.exe");
+         Process.Start("explorer.exe");
         }
 
         private void btnExploreDataPath_Click(object sender, RoutedEventArgs e)

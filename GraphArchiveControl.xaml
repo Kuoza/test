@@ -50,6 +50,8 @@
                     <Separator/>
                     <MenuItem Header="Сохранить лог-файл" Click="SaveLogs_MenuItem_Click" />
                     <Separator/>
+                    <MenuItem Header="Статистика" Click="Statistic_MenuItem_Click" />
+                    <Separator/>
                     <MenuItem Header="Закрыть меню" Click="MenuItem_Click" />
                 </ContextMenu>
             </Button.ContextMenu>

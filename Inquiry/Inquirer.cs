@@ -22,7 +22,7 @@ namespace Karst
         /// <summary>
         /// Время между ближайшими индексами данных, мс, по умолчанию 50 Гц
         /// </summary>
-        public int Resolution = 20;
+        public int Resolution = 10;
 
         /// <summary>
         /// Время начала опроса, соответствует 0-му индексу

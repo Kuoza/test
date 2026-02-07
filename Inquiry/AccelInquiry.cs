@@ -19,6 +19,7 @@ namespace Karst
         public CycledArray<int> Y;
         public CycledArray<int> Z;
         public double BatteryVolts;
+        public byte BatteryPerc;    //v1.0.0.40
 
         public bool DoDownload = true;
         public bool DoSynchronize = true;
@@ -118,6 +119,8 @@ namespace Karst
 
         public string FilterParam1 { get; set; }
         public string FilterParam2 { get; set; }
+        public string HWVersion { get; set; }   //1.0.0.22
+        public string SWVersion { get; set; }   //1.0.0.22
 
         /// <summary>
         /// Знак для оси Z, позволяюющий ее инвертировать
@@ -357,6 +360,19 @@ namespace Karst
                 RetryTimes)
                 ) return false;
 
+            //// чтение HW SW версий    1.0.0.22
+            int hw, sw;
+            TryTimes(
+                Device.ReadVersionsHWSW(out hw, out sw),
+                RetryTimes);
+            HWVersion = (hw == -1) ? "   " : hw.ToString("D3");
+            SWVersion = (sw == -1) ? "   " : sw.ToString("D3");
+            if (hw > 3)
+            {
+                HWVersion = "---";  //PC1+PC2 со сдвигом <=3 четыре варианта железа: 0..3 иначе прошивка для старого железа ---
+                SWVersion = "---";
+            }
+
             //// чтение параметров фильтрации
             //int f1, f2;
             //if (!TryTimes(
@@ -483,13 +499,15 @@ namespace Karst
                     CheckTimeChange();
                     LastCyclePeriod = teCycle.Elapsed();
 
-                    // ask Sync manager to get access to port
+                    // ask Sync manager to get access to port 
+                    //попросите менеджера синхронизации получить доступ к порту
                     bool wasActive = this.InquirySync.IsActive(this);
                     if (this.InquirySync.HandleConnection(this))
                     {
                         if (!wasActive)
                         {
                             // if we just handle port (become active), we have to init it
+                            //если мы просто обрабатываем порт (становимся активными), нам нужно его инициализировать
                             bool init = Device.Init();
                             if (DetailedLogs || !init) 
                                 App.Logger.Log(this.Name, "Получил управление соединением, инициализация соединения: " + (init ? "ОК" : "ошибка"));
@@ -498,6 +516,7 @@ namespace Karst
                     else
                     {
                         // another thread handles connection port
+                        //другой поток обрабатывает порт подключения
                         if (wasActive)
                         {
                             string moreInfo = "";
@@ -509,6 +528,7 @@ namespace Karst
                                 App.Logger.Log(this.Name, "Передал управление соединением, статус опроса: " + this.Status + ".   Соединение: " + this.Device.Modbus.LastModbusResult + moreInfo );
                         }
                         Thread.Sleep(PauseBetweenPosts);
+                        Thread.Sleep(100);  //v1.0.0.38
                         continue;
                     }
 
@@ -560,7 +580,7 @@ namespace Karst
                         }
                         else
                         {
-                            InitInquiryAttempts++;
+                            InitInquiryAttempts++;  //увелич попытки подключения неудачные
 
                             if (Status == InquirerStatus.InitConnectionError)
                             {
@@ -575,7 +595,7 @@ namespace Karst
                                 bool sent = Device.SendString("\n");
                                 Thread.Sleep(200);
                                 sent = Device.SendString("DEFRAG\n");
-                                App.Logger.Log(this.Name, "Неудачная инициализация: Отправка WiFi модулю команды DEFRAG..." + sent);
+                                App.Logger.Log(this.Name, "Неудачная инициализация: Отправка беспроводному модулю команды DEFRAG..." + sent);
                             }
 
                             // нет соединения - нет данных до текущего момента
@@ -640,6 +660,7 @@ namespace Karst
                                 // если попытка синхронизации была давно (мы патологически не успееваем все скачать, качаем все время),
                                 // тогда индекс смещается от системного времени
                                 Index = GetActualIndex() - DeviceAccel.SamplesPerPage;
+                                //Index = (GetActualIndex()/DeviceAccel.SamplesPerPage)*DeviceAccel.SamplesPerPage - DeviceAccel.SamplesPerPage;  //1.0.0.19
                             }
                             else
                             {
@@ -684,13 +705,26 @@ namespace Karst
                         if (twoR != null)
                         {
                             sigs = twoR[0];
+                            //if (twoR[0] != null) App.Logger.Log(this.Name, "twoR[0].Length= " + twoR[0].Length); //1.0.0.20
                             lateSigs = twoR[1];
+                            //if (twoR[1] != null) App.Logger.Log(this.Name, "twoR[1].Length= " + twoR[1].Length); //1.0.0.20
                         }
                         else sigs = null;
                     }
                     else 
                     {
                         sigs = Device.ReadFlashPages(FlashAddr, FlashPage, 1, ref pagesRead);
+                        /*if (sigs != null)
+                        {
+                            App.Logger.Log(this.Name, "sigs.Length= " + sigs.Length); //1.0.0.20
+                            if (sigs.Length>3)
+                            { 
+                            App.Logger.Log(this.Name, " sigs[0].AllSignals[Xmap]=" + sigs[0].AllSignals[Xmap]);//test first point
+                            App.Logger.Log(this.Name, " sigs[1].AllSignals[Xmap]=" + sigs[1].AllSignals[Xmap]);//test first point
+                            App.Logger.Log(this.Name, " sigs[2].AllSignals[Xmap]=" + sigs[2].AllSignals[Xmap]);//test first point
+                            App.Logger.Log(this.Name, " sigs[3].AllSignals[Xmap]=" + sigs[3].AllSignals[Xmap]);//test first point
+                            }
+                        }*/
                     }
 
                     /*
@@ -710,14 +744,15 @@ namespace Karst
                         //pagesRead = (pagesRead == 3) ? 1 : 0;
                     }
                      */
-                     
+
                     LastResponseTime = teResponse.Elapsed();
 
                     if (this.Device.Modbus.LastModbusResult == ModbusResult.BadFunc4)
                     {
-                        App.Logger.Log(this.Name, "Флеш стирается. Контроллер перезапустился. Инициализация.");
-                        DoInit = true;
-                        continue;
+                        App.Logger.Log(this.Name, "Запрошенные данные находятся в стираемой области.");//v1.0.0.34
+                        //App.Logger.Log(this.Name, "Флеш стирается. Контроллер перезапустился. Инициализация.");
+                        // v1.0.0.37 DoInit = true;
+                        // v1.0.0.37 continue;
                     }
 
                     // если ответ не был получен
@@ -728,18 +763,25 @@ namespace Karst
                         // ошибочный ответ
                         Thread.Sleep(PauseBetweenPosts);
                         WasClearPage = false;
-                        Errors++;
+                        /*if ((Device.Modbus.LastModbusResult != ModbusResult.BadFunc0) && (Device.Modbus.LastModbusResult != ModbusResult.BadFunc1)
+                            && (Device.Modbus.LastModbusResult != ModbusResult.BadFunc2) && (Device.Modbus.LastModbusResult != ModbusResult.BadFunc3)
+                            && (Device.Modbus.LastModbusResult != ModbusResult.BadFunc4))// && (Device.Modbus.LastModbusResult != ModbusResult.BadSizeWin))     //v1.0.0.34
+                            Errors++;   v1.0.0.38*/
+                        if ( //(Device.Modbus.LastModbusResult == ModbusResult.BadCRC) || (Device.Modbus.LastModbusResult == ModbusResult.BadSize3) ||
+                            (Device.Modbus.LastModbusResult == ModbusResult.WinError) || (Device.Modbus.LastModbusResult == ModbusResult.NoAnswer)) //v1.0.0.38
+                            Errors++;   //ошибка только если нет связи или винда ерор
 
                         // log all bad answers
-                        if (DetailedLogs || this.Device.Modbus.LastModbusResult != ModbusResult.NoAnswer)
-                            App.Logger.Log(this.Name, "Ошибочный ответ: " + this.Device.Modbus.LastModbusResult + " " + this.Device.Modbus.LastReadBytes);
+                        if (DetailedLogs || this.Device.Modbus.LastModbusResult != ModbusResult.NoAnswer)                                                               //v1.0.0.44
+                            App.Logger.Log(this.Name, "Ошибочный ответ: " + this.Device.Modbus.LastModbusResult + " " + this.Device.Modbus.LastReadBytes + " " + this.Device.Modbus.LastAnswerHexString);
 
                         try
                         {
                             // when Stream.Write fails due to closed socket 
                             if (Device.TransportProtocol == TransportProtocol.TCP &&
                             Device.Modbus.LastModbusResult == ModbusResult.WinError
-                           )
+                            || Device.Modbus.LastModbusResult == ModbusResult.NoAnswer  //v1.0.0.38
+                            )
                             {
                                 if (!Device.CheckSocketConnection())
                                 {
@@ -758,7 +800,7 @@ namespace Karst
                                 }
                             }
                             // add more condition to reconnect socket after timeout or when ping works
-                            if (Device.TransportProtocol == TransportProtocol.TCP &&
+                            /*if (Device.TransportProtocol == TransportProtocol.TCP &&
                                 Device.Modbus.LastModbusResult == ModbusResult.NoAnswer &&
                                 Errors >= 3)
                             {
@@ -790,21 +832,22 @@ namespace Karst
                                     sent = Device.SendString("DEFRAG\n");
                                     //Thread.Sleep(1000);
                                     //sent = Device.SendString("DEFRAG\n");
-                                    App.Logger.Log(this.Name, "Отправка WiFi модулю команды DEFRAG..." + sent);
+                                    App.Logger.Log(this.Name, "Отправка беспроводному модулю команды DEFRAG..." + sent);
 
                                     Thread.Sleep(1000);
                                     sent = Device.SendString("+");
                                     sent = Device.SendString("+");
                                     sent = Device.SendString("+");
                                 }
-                            }
+                            }   v1.0.0.38 */
                         }
                         catch (Exception exc)
                         {
                             App.Logger.LogError(this.Name + "Системная ошибка при проверке сокета... ", exc);
-                        }                        
+                        }
 
-                        if (Errors == 5)
+                        //if (Errors == 5)      
+                        if ((Errors == 5) && (Device.Modbus.LastModbusResult == ModbusResult.NoAnswer))     //v1.0.0.33
                         {
                             App.Logger.Log(this.Name, "Устройство не ответило полной страницей 5 раз за  " + NoConnPeriod.ToString("F2") + " сек. ModbusResult = " + Device.Modbus.LastModbusResult + /*App.Logger.LogHVStr(this) +*/ ". Ожидание");
                         }
@@ -847,14 +890,16 @@ namespace Karst
                                 DataSpaceCount = 0;
                             }
                         }
-                        if (Device.LastErrorMessage != "" && Device.LastErrorMessage != null)
-                            App.Logger.Log(this.Name, "Ошибка! " + Device.LastErrorMessage);
+                        //if (Device.LastErrorMessage != "" && Device.LastErrorMessage != null)
+                        //    App.Logger.Log(this.Name, "Ошибка! " + Device.LastErrorMessage);
 
                         // в обычных случаях - подождать и продолжить опрос
                         Thread.Sleep(20);
                         WasClearPage = true;
                         continue;
                     }
+                    if (Device.LastErrorMessage != "" && Device.LastErrorMessage != null)   //перенес сюда в 1.0.0.17
+                        App.Logger.Log(this.Name, "Ошибка! " + Device.LastErrorMessage);
 
                     long actIndex = GetActualIndex();
                     // сдвигаем
@@ -863,7 +908,8 @@ namespace Karst
                     // TODO: Maybe move it upper to empty space even if there is no connection
                     // Clean arrays in advance (fix issue with previous data in cycled array)
                     long cleanToIndex = GetActualIndex(DateTime.Now.AddMinutes(30));
-                    for (long j = actIndex; j < cleanToIndex; j++)
+                    //for (long j = Math.Max(actIndex, Index); j < cleanToIndex; j++)
+                    for (long j = Math.Max(actIndex,Index); j < cleanToIndex; j++)      //1.0.0.20
                     {
                         // TODO: optimize performance here, it can be smarter with Array.Clear (implement it for CycleArray like in `CombinedSignals.CopyZero`)
                         X[j] = 0;
@@ -888,10 +934,66 @@ namespace Karst
                     lastSigs = sigs;
                     // Аккумулятор - суммируем для нахождения среднего
                     double batt = 0.0;
+                    double value = 0.0; //v1.0.0.36
+                    double MaxValue = 0.0;  //v1.0.0.36
                     //for (int i = 0; i < addLength; i++) batt += (double)(sigs[i].AllSignals[3] + 2048) / 4096 * 21.14;
-                    for (int i = 0; i < addLength; i++) batt += ((double)sigs[i].AllSignals[3] + 2048 + 372.5) * (0.8 / 180);
+                    //if (this.Device.TypeInputData > 0)   //1.0.0.29
+                    //     for (int i = 0; i < addLength; i++) batt += (double)sigs[i].AllSignals[3];// + 2048 + 372.5) * (0.8 / 180); //для старого железа
+                    //else  //для новой платы со знаковыми значениями с ацп
+                    //    for (int i = 0; i < addLength; i++) batt += (double)sigs[i].AllSignals[3];// / 2048 * (9530 / 604) * 1.118 + 1.5; //1.0.0.29
+
+                    if (this.Device.TypeInputData > 0)  //для старого железа  //->1.0.0.30
+                    {
+                        if (this.HWVersion == "002")     //ADXL354 + AD7888
+                        {
+                            if (this.Device.VmaxKdivAkkum == 0) this.Device.VmaxKdivAkkum = 15.349;  //3.3В*(953+261)/261 
+                            if (this.Device.VoffsAkkum == 0) this.Device.VoffsAkkum = 2.5; //v1.0.0.36
+                            for (int i = 0; i < addLength; i++)
+                            {
+                                value = ((double)sigs[i].AllSignals[3] + 2048) / 4096.0 * this.Device.VmaxKdivAkkum + this.Device.VoffsAkkum;
+                                if (MaxValue < value)   //v1.0.0.36
+                                    MaxValue = value;
+                                //v1.0.0.41 if (value * (i + 1) < batt) //v1.0.0.36
+                                //v1.0.0.41 value = batt / (i + 1);
+                                batt += value;
+                            }
+                        }
+                        else  //старое железо HWVersion == "---" или MMA1270 + AD7888 HWVersion == "003"
+                        {
+                            if (this.Device.VmaxKdivAkkum == 0) this.Device.VmaxKdivAkkum = 18.347;  //5.0В*(953+357)/357
+                            if (this.Device.VoffsAkkum == 0) this.Device.VoffsAkkum = 4.65; //v1.0.0.36
+                            for (int i = 0; i < addLength; i++)
+                            {
+                                value = ((double)sigs[i].AllSignals[3] + 2048) / 4096.0 * this.Device.VmaxKdivAkkum + this.Device.VoffsAkkum;
+                                if (MaxValue < value)   //v1.0.0.36
+                                    MaxValue = value;
+                                //v1.0.0.41 if (value * (i + 1) < batt) //v1.0.0.36
+                                //v1.0.0.41 value = batt / (i + 1);
+                                batt += value;
+                            }
+                        }
+                    }
+                    else  //для новой платы со знаковыми значениями с ацп ADXL355 HWVersion == "001"
+                    {
+                        if (this.Device.VmaxKdivAkkum == 0) this.Device.VmaxKdivAkkum = 16.778;  //1.0В*(9530 + 604)/604
+                        if (this.Device.VoffsAkkum == 0) this.Device.VoffsAkkum = 1.1; //v1.0.0.36
+                        for (int i = 0; i < addLength; i++)
+                        { 
+                            value = (double)sigs[i].AllSignals[3] / 2048.0 * this.Device.VmaxKdivAkkum + this.Device.VoffsAkkum;
+                            if (MaxValue < value) //v1.0.0.36
+                                MaxValue = value;
+                            //v1.0.0.41 if (value * (i + 1) < batt) //v1.0.0.36 если значение меньше текущего среднего
+                            //v1.0.0.41 value = batt / (i + 1);     //то берем среднее - поджимаем наверх - отсекаем сопли-просадки
+                            batt += value;
+                        }
+                    }  //<-1.0.0.30
+
                     // напряжение с аккумулятора на вывод
-                    if (addLength > 0) BatteryVolts = batt / addLength;
+                    if (addLength > 0)
+                    {
+                        if (BatteryVolts > 0) BatteryVolts = (BatteryVolts + batt / addLength)*0.5;    //v1.0.0.36  усредняем с предыдущими показаниями
+                        else BatteryVolts = batt / addLength;    //v1.0.0.36
+                    }
                     else BatteryVolts = 0;
 
                     if (WasClearPage && Status != InquirerStatus.Downloading)   // в прошлый раз была успешно получена пустая страница, а теперь получена полная, значит данные актуальны
@@ -911,7 +1013,7 @@ namespace Karst
                             LastSyncTime = DateTime.Now;
                         }
                     }
-
+                    //App.Logger.Log(this.Name, " actIndex="+ actIndex+ " SafeIndex=" + SafeIndex+ " addLength=" + addLength);    //1.0.0.20
                     //// Для фильтра: думать над временем. Index указывает на последние поступившие данные, но фильтр отстает
                     Index = SafeIndex + addLength;
                     // --- Index обновлен, появились новые данные
@@ -1020,23 +1122,23 @@ namespace Karst
             {
                 if (!(exc is TaskCanceledException))
                 {
-                    string msg = App.Logger.LogError(this.Name + ": ОШИБКА В ПОТОКЕ! Программа будет перезапущена.", exc);
-                    Thread.Sleep(10000); //v1.0.0.13 //MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    string msg = App.Logger.LogError(this.Name + ": ОШИБКА В ПОТОКЕ! Программа будет завершена.", exc);
+                    /*Thread.Sleep(10000); //v1.0.0.13 //MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                     if (App.DemoMode)
                         System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath, " -DEMO"); // to start new instance of application
                     else
-                        System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath); // to start new instance of application
+                        System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath); // to start new instance of application*/ //v1.0.0.28
                     System.Diagnostics.Process.GetCurrentProcess().Kill();
                 }
             }
             catch (Exception exc)
             {
-                string msg = App.Logger.LogError(this.Name + ": СЕРЬЕЗНАЯ ОШИБКА В ПОТОКЕ! Программа будет перезапущена.", exc);
-                Thread.Sleep(10000); //v1.0.0.13 //MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                string msg = App.Logger.LogError(this.Name + ": СЕРЬЕЗНАЯ ОШИБКА В ПОТОКЕ! Программа будет завершена.", exc);
+                /*Thread.Sleep(10000); //v1.0.0.13 //MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 if (App.DemoMode)
                     System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath, " -DEMO"); // to start new instance of application
                 else
-                    System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath);
+                    System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath);*/ //v1.0.0.28
 
                 System.Diagnostics.Process.GetCurrentProcess().Kill();
             }
@@ -1122,9 +1224,12 @@ namespace Karst
                 //X[j] = (int)dX * 1000 / Adc1000mg + Xoffset;
                 //Y[j] = (int)dY * 1000 / Adc1000mg + Yoffset;
                 //Z[j] = (int)dZ * 1000 / Adc1000mg * Zsign + Zoffset;
-                X[j] = sigs[i].AllSignals[Xmap] * 1000 / Adc1000mg + Xoffset;
-                Y[j] = sigs[i].AllSignals[Ymap] * 1000 / Adc1000mg + Yoffset;
-                Z[j] = (sigs[i].AllSignals[Zmap] * 1000 / Adc1000mg + Zoffset) * Zsign;
+                X[j] = sigs[i].AllSignals[Xmap] * 1000 / Math.Abs(Adc1000mg) + Xoffset; //1.0.0.21
+                Y[j] = sigs[i].AllSignals[Ymap] * 1000 / Math.Abs(Adc1000mg) + Yoffset; //1.0.0.21
+                Z[j] = (sigs[i].AllSignals[Zmap] * 1000 / Math.Abs(Adc1000mg) + Zoffset) * Zsign;   //1.0.0.21
+
+                //App.Logger.Log(this.Name, "j=" + j + " i=" + i + " Xmap=" + Xmap + " xyzIndex=" + xyzIndex + " count=" + count);//test first point
+                //App.Logger.Log(this.Name, " X[j]="+X[j]+" sigs[i].AllSignals[Xmap]=" + sigs[i].AllSignals[Xmap] + " Adc1000mg=" + Adc1000mg+ " Xoffset="+ Xoffset);//test first point
 
             }
         }

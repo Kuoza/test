@@ -184,8 +184,14 @@ namespace Karst
             get { return _batteryLevel; }
             set
             {
-                _batteryLevel = (value >= -1) ? value : _batteryLevel;   //при отсутствии связи по таймауту(-1) уровень батареи < 0, при отсутствии данных(-2) уровень батареи прежний
-
+                if (value < 0)   //v1.0.0.41
+                {
+                    if (value != -1 && value != -2) _batteryLevel = 0;   //v1.0.0.41
+                    _batteryLevel = (value == -1) ? value : _batteryLevel;  //v1.0.0.41
+                }
+                if (value >= 0) _batteryLevel = value;   //v1.0.0.41
+                if (value > 100) _batteryLevel = 100;   //v1.0.0.41
+                //v1.0.0.41 _batteryLevel = (value >= -1) ? value : _batteryLevel;   //при отсутствии связи по таймауту(-1) уровень батареи < 0, при отсутствии данных(-2) уровень батареи прежний
                 lbBattery.Content = (_batteryLevel >= 0) ? _batteryLevel.ToString("F0") + "%" : "--";
             }
         }

@@ -65,10 +65,10 @@ namespace Karst
             if (!init)
             {
                 App.Logger.Log("ошибка","DIO: Не могу открыть порт " + this.Device.ComPortNumber + " для обмена с IPC CON. "); //1.0.0.9
-                if (App.DemoMode)
+                /*if (App.DemoMode)
                     System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath, " -DEMO"); // to start new instance of application
                 else
-                    System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath); // to start new instance of application
+                    System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath); // to start new instance of application*/ //v1.0.0.28
                 System.Diagnostics.Process.GetCurrentProcess().Kill();
                 //MessageBox.Show("DIO: Не могу открыть порт " + this.Device.ComPortNumber + " для обмена с IPC CON. ", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);1.0.0.9
                 //return;
@@ -125,23 +125,23 @@ namespace Karst
             {
                 if (!(exc is TaskCanceledException))
                 {
-                    string msg = App.Logger.LogError(this.Name + ": ОШИБКА В ПОТОКЕ! Программа будет перезапущена.", exc);
-                    Thread.Sleep(10000); //v1.0.0.13 //MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    string msg = App.Logger.LogError(this.Name + ": ОШИБКА В ПОТОКЕ! Программа будет завершена.", exc);
+                    /*Thread.Sleep(10000); //v1.0.0.13 //MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                     if (App.DemoMode)
                         System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath, " -DEMO"); // to start new instance of application
                     else
-                        System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath); // to start new instance of application
+                        System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath); // to start new instance of application*/ //v1.0.0.28
                     System.Diagnostics.Process.GetCurrentProcess().Kill();
                 }
             }
             catch (Exception exc)
             {
-                string msg = App.Logger.LogError(this.Name + ": СЕРЬЕЗНАЯ ОШИБКА В ПОТОКЕ! Программа будет перезапущена.", exc);
-                Thread.Sleep(10000); //v1.0.0.13 //MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                string msg = App.Logger.LogError(this.Name + ": СЕРЬЕЗНАЯ ОШИБКА В ПОТОКЕ! Программа будет завершена.", exc);
+                /*Thread.Sleep(10000); //v1.0.0.13 //MessageBox.Show(msg, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 if (App.DemoMode)
                     System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath, " -DEMO"); // to start new instance of application
                 else
-                    System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath); // to start new instance of application
+                    System.Diagnostics.Process.Start(System.Windows.Forms.Application.ExecutablePath); // to start new instance of application*/ //v1.0.0.28
                 System.Diagnostics.Process.GetCurrentProcess().Kill();
             }
             finally
